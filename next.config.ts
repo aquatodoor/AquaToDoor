@@ -60,6 +60,11 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 85],
   },
+  // pozele produselor de test se citesc de pe disc: trebuie să ajungă și pe server
+  outputFileTracingIncludes: {
+    "/media/*": ["./resurse/imagini-demo/**/*"],
+    "/og/**": ["./resurse/imagini-demo/**/*"],
+  },
   // slash-ul final îl scoate proxy.ts, în același redirect cu restul
   skipTrailingSlashRedirect: true,
   poweredByHeader: false,

@@ -23,6 +23,9 @@ const tiparCheie = /^(?:produse|oferte|bannere|continut|documente)\/[a-z0-9-]{1,
 // dosarul vine din mediu: nu trebuie urmărit de build ca parte din aplicație
 const radacina = () => resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.DOSAR_IMAGINI || ".date-locale/imagini");
 
+// pozele produselor de test sunt în proiect, pentru magazinul de probă de pe Vercel
+const rezerva = () => resolve(/*turbopackIgnore: true*/ process.cwd(), "resurse/imagini-demo");
+
 export class FisierRespins extends Error {
   readonly cod: "mare" | "tip";
   constructor(cod: "mare" | "tip") {
@@ -80,12 +83,14 @@ export async function salveazaDocument(continut: Buffer, nume: string) {
 /** `null` când cheia nu e validă sau fișierul nu există. */
 export async function citesteFisier(cheie: string) {
   if (!tiparCheie.test(cheie)) return null;
-  const baza = radacina();
-  const cale = resolve(baza, cheie);
-  if (!cale.startsWith(baza + sep)) return null;
-  try {
-    return { continut: await readFile(cale), tip: tipuri[cheie.slice(cheie.lastIndexOf(".") + 1)] };
-  } catch {
-    return null;
+  for (const baza of [radacina(), rezerva()]) {
+    const cale = resolve(baza, cheie);
+    if (!cale.startsWith(baza + sep)) return null;
+    try {
+      return { continut: await readFile(cale), tip: tipuri[cheie.slice(cheie.lastIndexOf(".") + 1)] };
+    } catch {
+      // se încearcă dosarul următor
+    }
   }
+  return null;
 }
