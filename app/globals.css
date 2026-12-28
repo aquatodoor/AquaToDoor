@@ -1,26 +1,474 @@
-@import "tailwindcss";
+/*
+ * Clasele se citesc numai din app/ și componente/. Fără `source(none)`,
+ * Tailwind caută în tot proiectul și compilează și exemplele din teste sau docs.
+ */
+@import "tailwindcss" source(none);
+@source "./";
+@source "../componente";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Culorile vin din config/theme.ts, prin variabilele --tema-* scrise de
+ * componente/tema/StilTema.tsx. Aici numele sunt doar legate de Tailwind.
+ * Paleta și umbrele implicite, cu culorile lor, sunt eliminate.
+ */
+/* ferestre late dar joase (telefon culcat): scena de sus încape pe un ecran */
+@custom-variant jos (@media (width >= 48rem) and (height < 36rem));
+/*
+ * Pagina care începe cu scena de sus. `display: none` e pus de Next.js pe
+ * paginile ascunse (cacheComponents), care altfel ar conta și ele.
+ */
+@custom-variant cu-scena (&:has(> [data-loc-scena]:not([style*="display: none"])));
+@custom-variant fara-scena (&:not(:has(> [data-loc-scena]:not([style*="display: none"]))));
+/* tabletă în picioare: cadrul 2:1 la toată înălțimea ar tăia stropul din dreapta */
+@custom-variant tableta (@media (width >= 48rem) and (width < 64rem) and (orientation: portrait));
+/* ferestre foarte scunde: antet și bară de jos compacte */
+@custom-variant scund (@media (height < 30rem));
+/* telefon culcat: sub tabletă ca lățime, dar mai lat decât înalt */
+@custom-variant culcat (@media (width >= 30rem) and (width < 48rem) and (orientation: landscape));
+
+@theme {
+  --color-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* static: variabilele --color-* există și când le folosește numai un SVG */
+@theme static inline {
+  --color-primary: var(--tema-primary);
+  --color-secondary: var(--tema-secondary);
+  --color-accent: var(--tema-accent);
+  --color-nature: var(--tema-nature);
+  --color-adanc: var(--tema-adanc);
+  --color-spuma: var(--tema-spuma);
+  --color-piatra: var(--tema-piatra);
+  --color-nisip: var(--tema-nisip);
+  --color-fundal: var(--tema-fundal);
+  --color-suprafata: var(--tema-suprafata);
+  --color-ink: var(--tema-ink);
+  --color-succes: var(--tema-succes);
+  --color-avertizare: var(--tema-avertizare);
+  --color-eroare: var(--tema-eroare);
+  --color-fundal-adanc: var(--tema-fundal-adanc);
+  --color-fundal-succes: var(--tema-fundal-succes);
+  --color-fundal-avertizare: var(--tema-fundal-avertizare);
+  --color-fundal-eroare: var(--tema-fundal-eroare);
+  --color-ink-slab: var(--tema-ink-slab);
+  --color-linie: var(--tema-linie);
+  --color-linie-camp: var(--tema-linie-camp);
+  --color-primary-hover: var(--tema-primary-hover);
+  --color-accent-hover: var(--tema-accent-hover);
+  --color-accent-apasat: var(--tema-accent-apasat);
+  --color-fundal-dezactivat: var(--tema-fundal-dezactivat);
+  --color-ink-dezactivat: var(--tema-ink-dezactivat);
+  --color-apa-lumina: var(--tema-apa-lumina);
+  --color-apa: var(--tema-apa);
+  --color-piatra-umbra: var(--tema-piatra-umbra);
+  --color-apa-pal: var(--tema-apa-pal);
+  --color-piatra-pal: var(--tema-piatra-pal);
+  --color-linie-piatra: var(--tema-linie-piatra);
+  --color-voal: var(--tema-voal);
+  --color-umbra: var(--tema-umbra);
+  --color-umbra-adanca: var(--tema-umbra-adanca);
+
+  --shadow-mica: 0 1px 2px var(--tema-umbra), 0 1px 3px var(--tema-umbra);
+  --shadow-medie: 0 2px 4px var(--tema-umbra), 0 8px 20px -6px var(--tema-umbra-adanca);
+  --shadow-mare: 0 4px 8px var(--tema-umbra), 0 24px 48px -16px var(--tema-umbra-adanca);
+
+  /* fonturile vin din componente/tema/fonturi.ts */
+  --font-sans: var(--font-manrope, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+  --font-titlu: var(--font-literata, Georgia), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+ * Scara tipografică fluidă (docs/design.md). Înlocuiește mărimile implicite,
+ * deci `text-3xl` este fluid peste tot. Maximul nu depășește 2,5 x minimul, ca
+ * textul să poată fi mărit din browser.
+ */
+@theme {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.55;
+  --text-base: clamp(1rem, 0.976rem + 0.1vw, 1.0625rem);
+  --text-base--line-height: 1.65;
+  --text-lg: clamp(1.125rem, 1.077rem + 0.21vw, 1.25rem);
+  --text-lg--line-height: 1.55;
+  --text-xl: clamp(1.25rem, 1.154rem + 0.42vw, 1.5rem);
+  --text-xl--line-height: 1.35;
+  --text-2xl: clamp(1.5rem, 1.308rem + 0.85vw, 2rem);
+  --text-2xl--line-height: 1.2;
+  --text-3xl: clamp(1.875rem, 1.538rem + 1.5vw, 2.75rem);
+  --text-3xl--line-height: 1.12;
+  --text-4xl: clamp(2.25rem, 1.673rem + 2.56vw, 3.75rem);
+  --text-4xl--line-height: 1.06;
+  --text-5xl: clamp(2.625rem, 1.66rem + 4.27vw, 5.125rem);
+  --text-5xl--line-height: 1.02;
+  --text-6xl: clamp(3rem, 1.46rem + 6.85vw, 7rem);
+  --text-6xl--line-height: 0.98;
+
+  /* colțuri calme */
+  --radius-camp: 0.375rem;
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-panou: 1rem;
+
+  /* mișcare: scurtă și discretă, numai pe transform și opacity */
+  --ease-apa: cubic-bezier(0.22, 0.8, 0.28, 1);
+  --animate-apare: apare 0.4s var(--ease-apa) both;
+  --animate-reflex: reflex 1.6s var(--ease-apa) infinite;
+
+  @keyframes apare {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+  @keyframes reflex {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* grila de 12 coloane și lățimea comună a secțiunilor */
+@utility cadru {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  /* pe un telefon culcat, conținutul nu intră sub decupajul ecranului */
+  padding-left: max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-left));
+  padding-right: max(clamp(1rem, 4vw, 3rem), env(safe-area-inset-right));
+}
+
+@utility grila {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(0.75rem, 2vw, 2rem);
+}
+
+/*
+ * Titlu care nu rupe cuvinte: scade cât să încapă cel mai lat cuvânt al lui
+ * (--latime, din lib/incape.ts) în `@container`-ul de deasupra. --marime e
+ * mărimea obișnuită; sub --minim nu scade, iar de acolo rămâne ruperea.
+ */
+@utility titlu-incape {
+  font-size: clamp(var(--minim, var(--text-lg)), 100cqi / var(--latime, 1), var(--marime, var(--text-3xl)));
+  line-height: var(--rand, var(--text-3xl--line-height));
+}
+
+/* suprafață închisă: inelul de focus albastru nu s-ar vedea */
+@utility pe-inchis {
+  --inel-focus: var(--tema-suprafata);
+}
+
+@layer base {
+  /* numai temă deschisă */
+  :root {
+    --inaltime-antet: 4rem;
+    color-scheme: light;
+    accent-color: var(--tema-primary);
+  }
+
+  body {
+    background-color: var(--tema-fundal);
+    color: var(--tema-ink);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titlu);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  /* plasă de siguranță pentru text fără loc de rupere (un cod sau o adresă
+     lipită): se rupe numai cuvântul care nu încape singur pe un rând. Titlurile
+     din coloane înguste au pe deasupra clasa `titlu-incape` */
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  li,
+  dd {
+    overflow-wrap: break-word;
+  }
+
+  /* la mărimile de afiș literele groase își pierd desenul: titlurile mari sunt mai subțiri */
+  h1,
+  h2 {
+    font-weight: 400;
+    letter-spacing: -0.022em;
+  }
+
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--tema-linie);
+  }
+
+  ::selection {
+    background-color: var(--tema-apa-lumina);
+    color: var(--tema-ink);
+  }
+
+  ::placeholder {
+    color: var(--tema-ink-slab);
+  }
+
+  /* pe suprafețele închise (clasa pe-inchis) inelul de focus este deschis */
+  :focus-visible {
+    outline: 2px solid var(--inel-focus, var(--tema-primary));
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* sertarul: alunecă din dreapta, iar pe telefon urcă de jos */
+  .sertar {
+    transform: translateY(100%);
+    transition:
+      transform 0.4s var(--ease-apa),
+      overlay 0.4s allow-discrete,
+      display 0.4s allow-discrete;
+  }
+
+  .sertar::backdrop {
+    background-color: var(--tema-voal);
+    opacity: 0;
+    transition:
+      opacity 0.4s var(--ease-apa),
+      overlay 0.4s allow-discrete,
+      display 0.4s allow-discrete;
+  }
+
+  .sertar[open],
+  .sertar[open]::backdrop {
+    transform: none;
+    opacity: 1;
+  }
+
+  @starting-style {
+    .sertar[open] {
+      transform: translateY(100%);
+    }
+
+    .sertar[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .sertar {
+      transform: translateX(100%);
+    }
+
+    @starting-style {
+      .sertar[open] {
+        transform: translateX(100%);
+      }
+    }
+  }
+
+  @media (width >= 64rem) {
+    :root {
+      --inaltime-antet: 4.75rem;
+    }
+  }
+
+  @media (height < 30rem) and (width < 64rem) {
+    :root {
+      --inaltime-antet: 3.25rem;
+    }
+  }
+
+  /* linia de jos intră în înălțime: scena urcă exact cu --inaltime-antet */
+  .antet {
+    position: relative;
+    height: var(--inaltime-antet);
+    border-bottom: 1px solid var(--tema-linie);
+    background-color: var(--tema-suprafata);
+  }
+
+  /*
+   * Pe o pagină care începe cu scena de sus, antetul stă în cerul ei: scena urcă
+   * sub el, iar textul din ea coboară cu aceeași înălțime (--sub-antet).
+   */
+  body:has(main:not([style*="display: none"]) [data-cadru-continut] > [data-loc-scena]:not([style*="display: none"])) {
+    /* data-derulat: antetul lipit sus a ajuns peste restul paginii */
+    .antet:not([data-derulat]):not(:has(details[open])) {
+      border-color: transparent;
+      background-color: transparent;
+    }
+
+    [data-cadru-continut] > [data-loc-scena] {
+      --sub-antet: var(--inaltime-antet);
+      margin-top: calc(-1 * var(--inaltime-antet));
+    }
+  }
+
+  @media (width >= 64rem) {
+    /* lipit sus numai cu JavaScript, care îi pune fondul la derulare */
+    .antet[data-lipit] {
+      position: sticky;
+      top: 0;
+    }
+
+    .antet[data-derulat] {
+      box-shadow: var(--shadow-mica);
+    }
+
+    /* ținta unui salt sau un element focalizat nu ajunge sub antet */
+    :root:has(.antet[data-lipit]) {
+      scroll-padding-top: calc(var(--inaltime-antet) + 0.5rem);
+    }
+  }
+
+  /* numai bara paginii de acum: Next.js ține ascunse și paginile vizitate */
+  @media (width < 64rem) {
+    :root:has([data-bara-jos]:not([style*="display: none"])) {
+      scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+
+    body:has(> [data-bara-jos]:not([style*="display: none"])) [data-subsol-sfarsit] {
+      /* înălțimea barei de jos */
+      padding-bottom: calc(3.75rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  /* filtrele listei de produse: pe telefon urcă de jos (popover, fără JavaScript),
+     pe ecran lat stau în pagină */
+  @media (width < 64rem) {
+    .panou-filtre {
+      position: fixed;
+      inset: auto 0 0 0;
+      width: 100%;
+      max-width: none;
+      max-height: 85dvh;
+      margin: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border: 0;
+      border-radius: var(--radius-panou) var(--radius-panou) 0 0;
+      padding: 1.5rem 1rem max(1rem, env(safe-area-inset-bottom));
+      background-color: var(--tema-suprafata);
+      color: var(--tema-ink);
+      box-shadow: var(--shadow-mare);
+    }
+
+    .panou-filtre:popover-open {
+      animation: apare 0.3s var(--ease-apa) both;
+    }
+
+    .panou-filtre::backdrop {
+      background-color: var(--tema-voal);
+    }
+
+    :root:has(.panou-filtre:popover-open) {
+      overflow: hidden;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .panou-filtre {
+      position: static;
+      display: block;
+      width: auto;
+      margin: 0;
+      overflow: visible;
+      border: 0;
+      padding: 0;
+      background: none;
+      color: inherit;
+    }
+  }
+
+  /* meniul de pe telefon: popover, deci merge și fără JavaScript */
+  .meniu-mobil {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(100%, 26rem);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* un element focalizat nu ajunge sub telefonul și butonul lipite jos */
+    scroll-padding-bottom: 11rem;
+    background-color: var(--tema-suprafata);
+    color: var(--tema-ink);
+    box-shadow: var(--shadow-mare);
+    transform: translateX(100%);
+    transition:
+      transform 0.35s var(--ease-apa),
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+  }
+
+  @media (height < 30rem) {
+    .meniu-mobil {
+      scroll-padding-bottom: 5.5rem;
+    }
+  }
+
+  .meniu-mobil::backdrop {
+    background-color: var(--tema-voal);
+    opacity: 0;
+    transition:
+      opacity 0.35s var(--ease-apa),
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+  }
+
+  .meniu-mobil:popover-open {
+    transform: none;
+  }
+
+  .meniu-mobil:popover-open::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .meniu-mobil:popover-open {
+      transform: translateX(100%);
+    }
+
+    .meniu-mobil:popover-open::backdrop {
+      opacity: 0;
+    }
+  }
+
+  :root:has(.meniu-mobil:popover-open) {
+    overflow: hidden;
+  }
+
+  /* pagina din spate nu se derulează cât sertarul e deschis */
+  :root:has(dialog.sertar[open]) {
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }

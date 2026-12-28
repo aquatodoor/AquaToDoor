@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# capturi si scripturi temporare ale verificatorului
+/.verificare/
+
+# modelul de variabile de mediu se pune în git
+!.env.example
+
+# datele locale: MongoDB, imagini și emailuri de test
+/.date-locale/
+
+# Playwright
+/test-results/
+/playwright-report/

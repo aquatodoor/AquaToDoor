@@ -1,0 +1,664 @@
+/*
+ * Schema bazei de date (docs/arhitectura.md, secțiunea 4). Se aplică cu
+ * `npm run db:push`; Prisma Migrate nu funcționează cu MongoDB.
+ * Sumele sunt întregi, în bani.
+ */
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Tipuri imbricate ----------
+
+type Seo {
+  titlu     String?
+  descriere String?
+  imagineOg String?
+}
+
+type Imagine {
+  cheie      String // calea în stocare, nu URL-ul complet
+  latime     Int
+  inaltime   Int
+  alt        String
+  altRu      String?
+  provizorie Boolean @default(false)
+}
+
+type Intrebare {
+  intrebare String
+  raspuns   String
+}
+
+type Compozitie {
+  calciu        Float?
+  magneziu      Float?
+  sodiu         Float?
+  potasiu       Float?
+  bicarbonati   Float?
+  sulfati       Float?
+  cloruri       Float?
+  nitrati       Float?
+  mineralizare  Float?
+  ph            Float?
+  buletinNr     String?
+  buletinData   DateTime?
+  buletinFisier String?
+}
+
+type ReducereCantitate {
+  deLa    Int
+  procent Int
+}
+
+type ComponentaPachet {
+  produsId  String @db.ObjectId
+  cantitate Int
+}
+
+type TraducereRu {
+  publicat  Boolean     @default(false)
+  nume      String?
+  rezumat   String?
+  continut  String?
+  seo       Seo?
+  intrebari Intrebare[]
+}
+
+type Adresa {
+  localitate String
+  strada     String
+  bloc       String?
+  scara      String?
+  etaj       String?
+  apartament String?
+  interfon   String?
+  detalii    String?
+}
+
+type DateFirma {
+  companieId     String? @db.ObjectId
+  denumire       String
+  idno           String
+  codTva         String?
+  adresaJuridica String?
+}
+
+type LinieComanda {
+  produsId        String  @db.ObjectId
+  sku             String
+  nume            String
+  slug            String
+  imagine         String?
+  volumMl         Int
+  unitati         Int
+  pretLista       Int
+  pretUnitar      Int
+  garantieUnitara Int     @default(0)
+  cantitate       Int
+  total           Int
+  ofertaId        String? @db.ObjectId
+  ofertaNume      String?
+  stocScazut      ComponentaPachet[] // ce s-a scăzut din stoc, pentru anulare
+}
+
+type SchimbareStare {
+  stare   StareComanda
+  la      DateTime
+  deCatre String?
+  nota    String?
+}
+
+type PretNegociat {
+  produsId String @db.ObjectId
+  pret     Int
+}
+
+type IntervalLivrare {
+  zile       Int[] // 1 = luni ... 7 = duminică
+  deLa       String // "09:00", ora Chișinăului
+  panaLa     String
+  capacitate Int?
+}
+
+type Atribuire {
+  sursa    String?
+  mediu    String?
+  campanie String?
+}
+
+// ---------- Enumerări ----------
+
+enum TipProdus {
+  SIMPLU
+  PACHET
+}
+
+enum TipOferta {
+  PROCENT
+  SUMA_FIXA
+  PRET_PACHET
+  CUMPERI_X_PRIMESTI_Y
+  LIVRARE_GRATUITA
+}
+
+enum StareComanda {
+  NOUA
+  CONFIRMATA
+  IN_LIVRARE
+  LIVRATA
+  ANULATA
+  RETURNATA
+}
+
+enum MetodaPlata {
+  NUMERAR_LA_LIVRARE
+  CARD_LA_LIVRARE
+  TRANSFER
+  CARD_ONLINE
+  MIA
+}
+
+enum StarePlata {
+  NEPLATITA
+  IN_ASTEPTARE
+  PLATITA
+  RAMBURSATA
+}
+
+enum StareCerere {
+  NOUA
+  IN_LUCRU
+  INCHISA
+}
+
+enum StarePublicare {
+  CIORNA
+  PUBLICAT
+}
+
+// ---------- Catalog ----------
+
+model Categorie {
+  id           String       @id @default(auto()) @map("_id") @db.ObjectId
+  slug         String       @unique
+  nume         String
+  h1           String
+  introducere  String
+  textJos      String?
+  intrebari    Intrebare[]
+  imagine      Imagine?
+  ordine       Int          @default(0)
+  publicat     Boolean      @default(false)
+  seo          Seo?
+  ru           TraducereRu?
+  esteTest     Boolean      @default(false)
+  creatLa      DateTime     @default(now())
+  actualizatLa DateTime     @updatedAt
+  produse      Produs[]
+}
+
+model Produs {
+  id                String              @id @default(auto()) @map("_id") @db.ObjectId
+  slug              String              @unique
+  sku               String              @unique
+  tip               TipProdus           @default(SIMPLU)
+  nume              String
+  rezumat           String
+  descriere         String
+  categorieId       String              @db.ObjectId
+  categorie         Categorie           @relation(fields: [categorieId], references: [id], onDelete: Restrict)
+  familie           String? // aceeași apă la volume diferite = ProductGroup
+  volumMl           Int // volumul unei sticle
+  unitati           Int                 @default(1) // sticle în bax
+  carbogazoasa      Boolean             @default(false)
+  pret              Int // bani
+  garantie          Int                 @default(0) // ambalaj returnabil, bani
+  stoc              Int                 @default(0) // neutilizat la tip PACHET
+  pragStocMic       Int                 @default(0)
+  componente        ComponentaPachet[] // doar la tip PACHET
+  reduceriCantitate ReducereCantitate[]
+  imagini           Imagine[]
+  model3d           String? // cheia modelului din Task 06
+  compozitie        Compozitie?
+  producator        String?
+  sursaApei         String?
+  intrebari         Intrebare[]
+  asociateIds       String[]            @db.ObjectId
+  popular           Boolean             @default(false)
+  ordine            Int                 @default(0)
+  publicat          Boolean             @default(false)
+  seo               Seo?
+  ru                TraducereRu?
+  esteTest          Boolean             @default(false)
+  creatLa           DateTime            @default(now())
+  actualizatLa      DateTime            @updatedAt
+
+  @@index([publicat, categorieId, ordine])
+  @@index([familie])
+}
+
+model IstoricPret {
+  id       String    @id @default(auto()) @map("_id") @db.ObjectId
+  produsId String    @db.ObjectId
+  pret     Int
+  deLa     DateTime  @default(now())
+  panaLa   DateTime?
+
+  @@index([produsId, deLa(sort: Desc)])
+}
+
+model Oferta {
+  id           String       @id @default(auto()) @map("_id") @db.ObjectId
+  slug         String       @unique
+  tip          TipOferta
+  nume         String
+  rezumat      String
+  continut     String
+  conditii     String
+  valoare      Int // procent, bani sau 0, după tip
+  cumperi      Int?
+  primesti     Int?
+  produseIds   String[]     @db.ObjectId
+  incepeLa     DateTime
+  seTerminaLa  DateTime?
+  recurenta    Boolean      @default(false)
+  retrasaLa    DateTime?
+  inlocuitor   String? // calea spre care trimite o ofertă retrasă
+  imagine      Imagine?
+  ordine       Int          @default(0)
+  publicat     Boolean      @default(false)
+  seo          Seo?
+  ru           TraducereRu?
+  esteTest     Boolean      @default(false)
+  creatLa      DateTime     @default(now())
+  actualizatLa DateTime     @updatedAt
+
+  @@index([publicat, incepeLa, seTerminaLa])
+  @@index([produseIds])
+}
+
+model Banner {
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  pozitie        String // "acasa-principal", "produse-sus"
+  titlu          String
+  text           String?
+  buton          String
+  catre          String // cale internă
+  ofertaId       String?      @db.ObjectId
+  imagineDesktop Imagine
+  imagineMobil   Imagine
+  incepeLa       DateTime
+  seTerminaLa    DateTime?
+  ordine         Int          @default(0)
+  publicat       Boolean      @default(false)
+  ru             TraducereRu?
+  esteTest       Boolean      @default(false)
+  actualizatLa   DateTime     @updatedAt
+
+  @@index([pozitie, publicat, incepeLa])
+}
+
+// ---------- Clienți și vânzare ----------
+
+model Client {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  telefon          String    @unique // format E.164: +373...
+  email            String? // unicitatea: index parțial, vezi 4.4
+  nume             String
+  utilizatorId     String?   @db.ObjectId
+  companieId       String?   @db.ObjectId
+  adrese           Adresa[]
+  acordMarketing   Boolean   @default(false)
+  acordMarketingLa DateTime?
+  esteTest         Boolean   @default(false)
+  creatLa          DateTime  @default(now())
+  actualizatLa     DateTime  @updatedAt
+
+  @@index([email])
+  @@index([companieId])
+}
+
+model Companie {
+  id               String         @id @default(auto()) @map("_id") @db.ObjectId
+  denumire         String
+  idno             String         @unique
+  codTva           String?
+  adresaJuridica   String?
+  reducereProcent  Int            @default(0)
+  preturiNegociate PretNegociat[]
+  contractNr       String?
+  termenPlataZile  Int            @default(0)
+  esteTest         Boolean        @default(false)
+  creatLa          DateTime       @default(now())
+  actualizatLa     DateTime       @updatedAt
+}
+
+model Comanda {
+  id               String           @id @default(auto()) @map("_id") @db.ObjectId
+  numar            Int              @unique
+  cheiePublica     String           @unique // aleatorie, pentru pagina de confirmare
+  cheieIdempotenta String           @unique
+  stare            StareComanda     @default(NOUA)
+  istoric          SchimbareStare[]
+  linii            LinieComanda[]
+  subtotal         Int
+  reducere         Int              @default(0)
+  costLivrare      Int
+  garantii         Int              @default(0)
+  total            Int
+  clientId         String?          @db.ObjectId
+  nume             String
+  telefon          String
+  email            String?
+  firma            DateFirma?
+  adresa           Adresa
+  zonaId           String           @db.ObjectId
+  zonaNume         String
+  livrareData      DateTime
+  livrareInterval  String
+  metodaPlata      MetodaPlata
+  starePlata       StarePlata       @default(NEPLATITA)
+  referintaPlata   String?
+  observatii       String?
+  atribuire        Atribuire?
+  limba            String           @default("ro")
+  esteTest         Boolean          @default(false)
+  creatLa          DateTime         @default(now())
+  actualizatLa     DateTime         @updatedAt
+
+  @@index([stare, creatLa(sort: Desc)])
+  @@index([clientId, creatLa(sort: Desc)])
+  @@index([telefon])
+  @@index([livrareData, zonaId])
+}
+
+model Contor {
+  id      String @id @map("_id")
+  valoare Int
+}
+
+model ZonaLivrare {
+  id            String            @id @default(auto()) @map("_id") @db.ObjectId
+  nume          String            @unique
+  localitati    String[]
+  cost          Int
+  pragGratuit   Int?
+  comandaMinima Int               @default(0)
+  termen        String
+  intervale     IntervalLivrare[]
+  implicita     Boolean           @default(false)
+  activa        Boolean           @default(true)
+  ordine        Int               @default(0)
+  esteTest      Boolean           @default(false)
+  actualizatLa  DateTime          @updatedAt
+}
+
+model CerereOferta {
+  id       String      @id @default(auto()) @map("_id") @db.ObjectId
+  companie String
+  idno     String?
+  persoana String
+  telefon  String
+  email    String?
+  angajati Int?
+  mesaj    String?
+  stare    StareCerere @default(NOUA)
+  esteTest Boolean     @default(false)
+  creatLa  DateTime    @default(now())
+
+  @@index([stare, creatLa(sort: Desc)])
+}
+
+model MesajContact {
+  id       String      @id @default(auto()) @map("_id") @db.ObjectId
+  nume     String
+  contact  String
+  mesaj    String
+  stare    StareCerere @default(NOUA)
+  esteTest Boolean     @default(false)
+  creatLa  DateTime    @default(now())
+
+  @@index([stare, creatLa(sort: Desc)])
+}
+
+type LinieRetur {
+  produsId  String @db.ObjectId
+  nume      String
+  cantitate Int
+}
+
+model CerereRetur {
+  id           String       @id @default(auto()) @map("_id") @db.ObjectId
+  comandaNumar Int // scris de client
+  comandaId    String?      @db.ObjectId // completat dacă numărul și telefonul se potrivesc
+  nume         String
+  telefon      String
+  email        String?
+  linii        LinieRetur[]
+  motiv        String
+  imagini      Imagine[] // produs deteriorat
+  stare        StareCerere  @default(NOUA)
+  esteTest     Boolean      @default(false)
+  creatLa      DateTime     @default(now())
+
+  @@index([stare, creatLa(sort: Desc)])
+  @@index([comandaId])
+}
+
+type LinieCos {
+  produsId  String @db.ObjectId
+  cantitate Int
+}
+
+model CosSalvat {
+  id            String     @id @default(auto()) @map("_id") @db.ObjectId
+  cheie         String     @unique // aleatorie, pentru linkul de revenire
+  email         String
+  acordLa       DateTime
+  acordText     String // formularea acceptată de client
+  linii         LinieCos[]
+  limba         String     @default("ro")
+  emailTrimisLa DateTime?
+  comandaId     String?    @db.ObjectId // completat când coșul devine comandă
+  dezabonatLa   DateTime?
+  expiraLa      DateTime // ștergere automată, vezi 4.4
+  esteTest      Boolean    @default(false)
+  creatLa       DateTime   @default(now())
+  actualizatLa  DateTime   @updatedAt
+
+  @@index([email])
+  @@index([emailTrimisLa, comandaId, actualizatLa])
+}
+
+model Recenzie {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  produsId  String   @db.ObjectId
+  comandaId String   @db.ObjectId
+  autor     String
+  nota      Int
+  text      String
+  aprobata  Boolean  @default(false)
+  esteTest  Boolean  @default(false)
+  creatLa   DateTime @default(now())
+
+  @@unique([comandaId, produsId])
+  @@index([produsId, aprobata])
+}
+
+// ---------- Conținut ----------
+
+model Autor {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  slug      String    @unique
+  nume      String
+  functie   String?
+  biografie String?
+  imagine   Imagine?
+  esteTest  Boolean   @default(false)
+  articole  Articol[]
+}
+
+model CategorieBlog {
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
+  slug        String       @unique
+  nume        String
+  introducere String
+  seo         Seo?
+  ru          TraducereRu?
+  esteTest    Boolean      @default(false)
+  articole    Articol[]
+}
+
+model Articol {
+  id           String         @id @default(auto()) @map("_id") @db.ObjectId
+  slug         String         @unique
+  titlu        String
+  rezumat      String
+  continut     String // Markdown
+  imagine      Imagine?
+  surse        String[]
+  autorId      String         @db.ObjectId
+  autor        Autor          @relation(fields: [autorId], references: [id], onDelete: Restrict)
+  categorieId  String         @db.ObjectId
+  categorie    CategorieBlog  @relation(fields: [categorieId], references: [id], onDelete: Restrict)
+  produseIds   String[]       @db.ObjectId
+  stare        StarePublicare @default(CIORNA)
+  publicatLa   DateTime?
+  seo          Seo?
+  ru           TraducereRu?
+  esteTest     Boolean        @default(false)
+  creatLa      DateTime       @default(now())
+  actualizatLa DateTime       @updatedAt
+
+  @@index([stare, publicatLa(sort: Desc)])
+  @@index([categorieId, stare, publicatLa(sort: Desc)])
+}
+
+model PaginaStatica {
+  id           String       @id @default(auto()) @map("_id") @db.ObjectId
+  slug         String       @unique
+  titlu        String
+  continut     String
+  intrebari    Intrebare[]
+  seo          Seo?
+  ru           TraducereRu?
+  esteTest     Boolean      @default(false)
+  actualizatLa DateTime     @updatedAt
+}
+
+model Redirect {
+  id      String   @id @default(auto()) @map("_id") @db.ObjectId
+  deLa    String   @unique // cale fără limbă, litere mici, fără slash final
+  catre   String
+  automat Boolean  @default(true)
+  creatLa DateTime @default(now())
+
+  @@index([catre])
+}
+
+model Setari {
+  id                  String   @id @map("_id")
+  litriPePersoanaPeZi Float?
+  sursaConsum         String? // ipoteza afișată la calculator
+  actualizatLa        DateTime @updatedAt
+}
+
+model Jurnal {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  utilizatorId String   @db.ObjectId
+  actiune      String
+  model        String
+  documentId   String
+  detalii      Json?
+  la           DateTime @default(now())
+
+  @@index([model, documentId, la(sort: Desc)])
+}
+
+// ---------- Autentificarea panoului (modelele cerute de Better Auth) ----------
+
+enum Rol {
+  ADMINISTRATOR
+  EDITOR
+  OPERATOR
+}
+
+model User {
+  id               String      @id @default(auto()) @map("_id") @db.ObjectId
+  name             String
+  email            String      @unique
+  emailVerified    Boolean     @default(false)
+  image            String?
+  rol              Rol         @default(OPERATOR)
+  activ            Boolean     @default(true)
+  twoFactorEnabled Boolean     @default(false)
+  esteTest         Boolean     @default(false)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  sessions         Session[]
+  accounts         Account[]
+  twoFactors       TwoFactor[]
+}
+
+model Session {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(auto()) @map("_id") @db.ObjectId
+  accountId             String
+  providerId            String
+  userId                String    @db.ObjectId
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model TwoFactor {
+  id                      String    @id @default(auto()) @map("_id") @db.ObjectId
+  secret                  String
+  backupCodes             String
+  userId                  String    @db.ObjectId
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+
+  @@index([userId])
+  @@index([secret])
+}
