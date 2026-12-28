@@ -34,7 +34,7 @@ for (const javaScriptEnabled of [true, false]) {
       expect(new Set(await atribute(page, "data-volum"))).toEqual(new Set(["9000"]));
 
       await volum.getByText("0,5 L", { exact: true }).click();
-      await page.getByText("Numai cu reducere").click();
+      await page.getByText("Cu reducere").click();
       await expect(page.getByText("Niciun produs cu aceste filtre")).toBeVisible();
       await expect(vizibile(page)).toHaveCount(0);
 
@@ -42,12 +42,12 @@ for (const javaScriptEnabled of [true, false]) {
       await expect(vizibile(page)).toHaveCount(toate);
       await expect(page.getByText("Niciun produs cu aceste filtre")).toBeHidden();
 
-      const ordine = page.getByRole("group", { name: "Ordinea" });
-      await ordine.getByText("Preț mare").click();
+      const ordine = page.getByLabel("Ordinea");
+      await ordine.selectOption({ label: "Preț mare" });
       // cele epuizate stau la sfârșit; în datele de test toate sunt în stoc
       const scumpe = await preturiVazute(page);
       expect(scumpe).toEqual([...scumpe].sort((a, b) => b - a));
-      await ordine.getByText("Preț mic").click();
+      await ordine.selectOption({ label: "Preț mic" });
       const ieftine = await preturiVazute(page);
       expect(ieftine).toEqual([...ieftine].sort((a, b) => a - b));
 

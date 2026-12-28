@@ -56,6 +56,7 @@ Pentru fiecare produs:
 - [ ] **Confirmă localitățile de livrare.** Cât timp nu le știm, titlurile și descrierile spun „în Moldova”, nu „în Chișinău”. După confirmare, orașul intră în titluri, unde se caută cel mai des („livrare apă Chișinău”)
 - [ ] Numele brandului: se adaugă singur la titluri, imagini de distribuire și manifest
 - [ ] Texte proprii pentru categorii (introducere, titlu și descriere în panou). Cele compuse automat sunt corecte, dar generale
+- [ ] **Citește textele celor trei categorii** (introducere, textul de sub grilă și întrebările). Sunt scrise în cod (`dictionare/ro.ts`, `texteCategorii`) și apar cât timp panoul nu are altele. Spun că **confirmăm comanda telefonic** și că **plata se face la livrare**, ca restul site-ului: confirmă că așa lucrezi. O categorie nouă din panou are nevoie de texte proprii
 - [ ] Opțional: titlul și descrierea din Google pentru prima pagină, Produse, Oferte și Blog (panou, „Pagini”). Fără ele se folosesc textele din cod
 - [ ] La lansare, pe server: `MEDIU="productie"`. Orice altă valoare ține tot site-ul în afara Google
 - [ ] DNS și server (Task 24): ambele domenii, cu `www`, trimit spre aplicație și `http`, și `https`, cu antetele `Host` și `X-Forwarded-Proto` neschimbate; redirecturile le face aplicația, într-un singur salt. Certificate SSL pentru toate patru gazdele

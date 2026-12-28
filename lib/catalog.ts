@@ -77,7 +77,7 @@ export function reguliCss(radacina: string, produse: ProdusFiltrabil[]): string 
     ...facete.flatMap(({ filtru, valori }) =>
       valori.map((v) => `${radacina}${bifat(filtru, v)} li[data-produs]:not([data-${filtru}="${v}"]){display:none}`),
     ),
-    ...sortari.map((s) => `${radacina}:has(input[data-sortare][value="${s}"]:checked) li[data-produs]{order:var(--loc-${s})}`),
+    ...sortari.map((s) => `${radacina}:has([data-sortare] option[value="${s}"]:checked) li[data-produs]{order:var(--loc-${s})}`),
   ];
   // combinațiile fără niciun produs arată mesajul
   let combinatii: Alegere[] = [faraFiltre];

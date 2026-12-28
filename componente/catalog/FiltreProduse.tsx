@@ -40,7 +40,24 @@ function eticheta(filtru: Filtru, v: string, t: Dictionar["catalog"], litru: str
 }
 
 const pastila =
-  "inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-control border border-linie-camp bg-suprafata px-4 text-sm font-bold whitespace-nowrap select-none hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:text-suprafata has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+  "inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-control border border-linie-camp bg-suprafata px-4 text-sm font-bold whitespace-nowrap lg:px-3.5 select-none hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:text-suprafata has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+
+/* pe ecran lat fiecare filtru e un singur comutator din segmente, ca toate să încapă pe un rând */
+const grup = "flex flex-wrap gap-2 lg:gap-0 lg:overflow-hidden lg:rounded-control lg:border lg:border-linie-camp";
+const segment =
+  "lg:min-w-11 lg:justify-center lg:rounded-none lg:border-0 lg:px-2.5 lg:has-focus-visible:-outline-offset-2 lg:has-checked:has-focus-visible:outline-suprafata";
+
+/** La mărimea pachetului, pe ecran lat se vede numai numărul; titlul grupului spune restul. */
+function textSegment(filtru: Filtru, v: string, t: Dictionar["catalog"], litru: string) {
+  const text = eticheta(filtru, v, t, litru);
+  if (filtru !== "pachet" || !text.startsWith(v)) return text;
+  return (
+    <>
+      {v}
+      <span className="lg:sr-only">{text.slice(v.length)}</span>
+    </>
+  );
+}
 
 const citeste = (form: HTMLFormElement): Alegere => {
   const bifat = (selector: string) => form.querySelector<HTMLInputElement>(`${selector}:checked`)?.value ?? "";
@@ -49,7 +66,7 @@ const citeste = (form: HTMLFormElement): Alegere => {
     pachet: bifat('[data-filtru="pachet"]'),
     tip: bifat('[data-filtru="tip"]'),
     reducere: bifat('[data-filtru="reducere"]'),
-    sortare: (bifat("[data-sortare]") || "recomandate") as Sortare,
+    sortare: (form.querySelector<HTMLSelectElement>("[data-sortare]")?.value || "recomandate") as Sortare,
   };
 };
 
@@ -82,7 +99,7 @@ export function FiltreProduse({ produse, texte: t, litru }: { produse: ProdusCat
       <style dangerouslySetInnerHTML={{ __html: reguliCss(radacina, produse) }} />
 
       {sePoateSorta && (
-        <div className="mb-4 lg:mb-8">
+        <div className="mb-4 lg:mb-6">
           <div className="flex items-center justify-between gap-4 lg:hidden">
             <button
               type="button"
@@ -99,49 +116,54 @@ export function FiltreProduse({ produse, texte: t, litru }: { produse: ProdusCat
           </div>
 
           <div id={`${id}-panou`} popover="auto" className="panou-filtre">
-            {/* pe ecran lat: filtrele pe un rând; dedesubt numărul în stânga și ordinea în dreapta */}
-            <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-x-8 lg:gap-y-6">
-              {facete.length > 0 && (
-                <div className="flex flex-col gap-5 lg:col-span-2 lg:flex-row lg:flex-wrap lg:gap-x-10 lg:gap-y-4 lg:border-b lg:pb-6">
-                  {facete.map(({ filtru, valori }) => (
-                    <fieldset key={filtru} className="min-w-0">
-                      <legend className="mb-2 text-sm text-ink-slab">{t[filtru]}</legend>
-                      <div className="flex flex-wrap gap-2">
-                        {filtru === "reducere" ? (
-                          <label className={cx(pastila, "gap-2")}>
-                            <input type="checkbox" name={`${id}-${filtru}`} value="da" data-filtru={filtru} className="sr-only" />
-                            <Iconita nume="eticheta" className="size-4" />
-                            {t.cuReducere}
-                          </label>
-                        ) : (
-                          ["", ...valori].map((v) => (
-                            <label key={v} className={pastila}>
-                              <input type="radio" name={`${id}-${filtru}`} value={v} data-filtru={filtru} defaultChecked={!v} className="sr-only" />
-                              {v ? eticheta(filtru, v, t, litru) : filtru === "volum" ? t.toate : t.oricare}
-                            </label>
-                          ))
-                        )}
-                      </div>
-                    </fieldset>
-                  ))}
-                </div>
-              )}
-              <fieldset className="min-w-0 lg:col-start-2 lg:row-start-2 lg:flex lg:items-center lg:gap-3">
-                <legend className="mb-2 text-sm text-ink-slab lg:sr-only">{t.sortare}</legend>
-                <span aria-hidden className="hidden text-sm text-ink-slab lg:block">
+            {/* pe ecran lat totul stă pe un rând, cu ordinea la dreapta, ca produsele să se vadă din primul ecran */}
+            <div className="flex flex-col gap-5 lg:flex-row lg:flex-wrap lg:items-end lg:gap-x-3 lg:gap-y-3">
+              {facete.map(({ filtru, valori }) => (
+                <fieldset key={filtru} className="min-w-0">
+                  <legend className="mb-2 text-sm text-ink-slab">{t[filtru]}</legend>
+                  <div className={grup}>
+                    {filtru === "reducere" ? (
+                      <label className={cx(pastila, segment, "gap-2")}>
+                        <input type="checkbox" name={`${id}-${filtru}`} value="da" data-filtru={filtru} className="sr-only" />
+                        <Iconita nume="eticheta" className="size-4 lg:hidden" />
+                        {t.cuReducere}
+                      </label>
+                    ) : (
+                      ["", ...valori].map((v) => (
+                        <label key={v} className={cx(pastila, segment)}>
+                          <input type="radio" name={`${id}-${filtru}`} value={v} data-filtru={filtru} defaultChecked={!v} className="sr-only" />
+                          {v ? textSegment(filtru, v, t, litru) : filtru === "volum" ? t.toate : t.oricare}
+                        </label>
+                      ))
+                    )}
+                  </div>
+                </fieldset>
+              ))}
+              {/* ordinea e o listă: patru segmente n-ar mai încăpea lângă filtre */}
+              <div className="min-w-0 lg:ml-auto">
+                <label htmlFor={`${id}-sortare`} className="mb-2 block text-sm text-ink-slab">
                   {t.sortare}
+                </label>
+                <span className="relative block">
+                  <select
+                    id={`${id}-sortare`}
+                    name={`${id}-sortare`}
+                    data-sortare
+                    defaultValue="recomandate"
+                    className="min-h-11 w-full lg:min-h-11.5 cursor-pointer appearance-none rounded-control border border-linie-camp bg-suprafata pr-10 pl-3.5 text-sm font-bold hover:border-ink"
+                  >
+                    {sortari.map((s) => (
+                      <option key={s} value={s}>
+                        {t.sortari[s]}
+                      </option>
+                    ))}
+                  </select>
+                  <Iconita nume="chevron-jos" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2" />
                 </span>
-                <div className="flex flex-wrap gap-2 lg:gap-0 lg:overflow-hidden lg:rounded-control lg:border lg:border-linie-camp">
-                  {sortari.map((s) => (
-                    <label key={s} className={cx(pastila, "lg:rounded-none lg:border-0 lg:has-focus-visible:-outline-offset-2 lg:has-checked:has-focus-visible:outline-suprafata")}>
-                      <input type="radio" name={`${id}-sortare`} value={s} data-sortare defaultChecked={s === "recomandate"} className="sr-only" />
-                      {t.sortari[s]}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1 lg:col-start-1 lg:row-start-2 lg:pt-0">
-                <p data-numar aria-live="polite" className="hidden text-sm text-ink-slab lg:block">
+              </div>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1 lg:basis-full lg:pt-0">
+                {/* pe ecran lat numărul apare numai cât lista e filtrată; totalul e deja sus */}
+                <p data-numar aria-live="polite" className={cx("hidden text-sm text-ink-slab lg:block", !active && "lg:sr-only")}>
                   {numar}
                 </p>
                 <button type="reset" data-sterge className="min-h-11 items-center gap-2 text-sm font-bold text-primary underline underline-offset-4">

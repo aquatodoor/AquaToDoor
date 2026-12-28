@@ -17,7 +17,7 @@ Decizia proprietarului: fără commit-uri. Se execută toate task-urile, în ord
 | 09 Date structurate (JSON-LD) | acceptat | 3 | 275 teste trec. Rich Results Test de rulat după publicare |
 | 10 Antet, subsol, navigație | acceptat | 2 | 298 teste trec. Runda 2 cu verificare ușoară |
 | 11 Pagina principală | acceptat | 2 | Verificare ușoară. Coș minim în lib/cos |
-| 12 Lista de produse și categoriile | în lucru | 0 | |
+| 12 Lista de produse și categoriile | acceptat | 1 | Verificare ușoară. Textele categoriilor completate |
 | 13 Pagina de produs | neînceput | 0 | |
 | 14 Oferte și bannere | neînceput | 0 | |
 | 15 Coș și comandă | neînceput | 0 | |
@@ -78,3 +78,4 @@ Decizia proprietarului: fără commit-uri. Se execută toate task-urile, în ord
 - Mărunte de la 11 pentru final: „Produse populare” dispare la un catalog mic (exclude comanda rapidă); bara de livrare gratuită din calculator ignoră coșul; coroana din stânga nu se rupe mai devreme (cere re-randare).
 - Task 15: cantitatea din coș de limitat la stoc; /cos e încă schelet; coșul are deja lib/cos/ (curataLinii validează ce e salvat în browser).
 - next.config.ts are allowedDevOrigins cu adresele din rețeaua locală, ca proprietarul să vadă site-ul de pe telefon.
+- Task 13/14: căutarea și pagina de produs arată prețul fără ofertă.

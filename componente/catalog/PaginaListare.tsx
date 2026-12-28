@@ -51,7 +51,9 @@ export async function PaginaListare({
   curenta,
   imagine,
   textJos,
+  titluText,
   intrebari = [],
+  titluIntrebari,
 }: {
   dict: Dictionar;
   urma: ReturnType<typeof urmaDe> & { structurat?: boolean };
@@ -63,7 +65,9 @@ export async function PaginaListare({
   /** Fotografia categoriei din panou. */
   imagine?: Parameters<typeof Fotografie>[0]["imagine"];
   textJos?: string | null;
+  titluText?: string;
   intrebari?: { intrebare: string; raspuns: string }[];
+  titluIntrebari?: string;
 }) {
   const [preturi, categorii, zone, prag] = await Promise.all([preturiCuOferta(), listaCategorii(), listaZone(), pragLivrare()]);
   const t = dict.catalog;
@@ -72,13 +76,14 @@ export async function PaginaListare({
   const deVanzare = produse.some((p) => p.inStoc) ? produse.filter((p) => p.inStoc) : produse;
   const deTest = produse.some((p) => p.esteTest);
   const foto = fotografieCap(produse, dict);
+  const lata = !imagine && foto.lata;
   const cap = getImageProps(
     imagine
       ? { src: urlFisier(imagine.cheie), width: imagine.latime, height: imagine.inaltime, alt: imagine.alt, sizes: "(width >= 64rem) 40rem, 100vw" }
       : {
           src: foto.src,
           alt: foto.alt,
-          sizes: foto.lata ? "(width >= 80rem) 74rem, (width >= 64rem) 100vw, 170vw" : "(width >= 64rem) 42rem, 100vw",
+          sizes: foto.lata ? "(width >= 80rem) 74rem, (width >= 64rem) 100vw, 170vw" : "(width >= 48rem) 42rem, 100vw",
         },
   ).props;
   // prețul tăiat este cel fără ofertă, nu un preț vechi
@@ -101,12 +106,19 @@ export async function PaginaListare({
 
   return (
     <div data-lat className="space-y-10 lg:space-y-16">
-      <div className="space-y-6">
+      <div className="space-y-3 sm:space-y-6">
         <div>
           <Breadcrumb {...urma} />
 
-          <div className="relative mt-2 flex flex-col overflow-hidden rounded-panou bg-spuma lg:min-h-96 lg:justify-center">
-            <div className="@container relative z-10 order-1 space-y-4 p-5 sm:p-8 lg:max-w-[48%] lg:p-12">
+          {/* fondul iese din `cadru` cu cât e marginea lui, ca titlul să rămână aliniat cu sigla:
+              sub 80rem e o bandă pe toată lățimea, iar peste, un panou */}
+          <div
+            className={cx(
+              "relative -mx-(--margine) flex flex-col overflow-hidden bg-spuma [--margine:clamp(1rem,4vw,3rem)] sm:mt-2 lg:min-h-96 lg:justify-center min-[80rem]:rounded-panou",
+              !lata && "md:justify-center",
+            )}
+          >
+            <div className={cx("@container relative z-10 order-1 space-y-3 px-(--margine) py-4 sm:space-y-4 sm:py-8 lg:max-w-[48%] lg:py-8", !lata && "md:max-w-[50%] lg:max-w-[48%]")}>
               <h1
                 className="titlu-incape text-balance sm:[--marime:var(--text-4xl)] sm:[--rand:var(--text-4xl--line-height)]"
                 style={incape(titlu)}
@@ -127,10 +139,13 @@ export async function PaginaListare({
               {deTest && <p className="text-xs text-avertizare">{dict.comun.produsDeTest}</p>}
             </div>
             {/* sub 30rem nu apare și nu se descarcă: produsele, cu fotografiile lor, urcă pe primul ecran */}
+            {/* randarea lată acoperă panoul de la `lg`; celelalte stau în dreapta textului de la `md` */}
             <picture
               className={cx(
-                "order-2 block aspect-5/3 max-[30rem]:hidden lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto",
-                !imagine && foto.lata ? "lg:left-0" : "lg:left-[44%] lg:mask-l-from-75%",
+                "order-2 block max-[30rem]:hidden",
+                lata
+                  ? "aspect-2/1 lg:absolute lg:inset-0 lg:aspect-auto"
+                  : "aspect-5/3 md:absolute md:inset-y-0 md:right-0 md:left-[48%] md:aspect-auto md:mask-l-from-75% lg:left-[52%]",
               )}
             >
               <source media="(width < 30rem)" srcSet="data:image/gif;base64,R0lGODlhAQABAAAAACw=" />
@@ -139,7 +154,7 @@ export async function PaginaListare({
                 alt={cap.alt}
                 loading="eager"
                 fetchPriority="high"
-                className={cx("size-full object-cover", !imagine && foto.lata ? "object-[85%_70%] lg:object-[100%_60%]" : "object-[50%_40%]")}
+                className={cx("size-full object-cover", lata ? "object-[85%_70%] lg:object-[100%_55%]" : "object-[50%_58%]")}
               />
             </picture>
           </div>
@@ -161,9 +176,8 @@ export async function PaginaListare({
             ))}
           </ul>
         </nav>
-      </div>
 
-      <section aria-labelledby="lista-titlu" className="mt-6!">
+      <section aria-labelledby="lista-titlu">
         {/* titlul cardurilor este h3: între el și h1 trebuie un h2 */}
         <h2 id="lista-titlu" className="sr-only">
           {dict.sectiuni.produse}
@@ -214,6 +228,7 @@ export async function PaginaListare({
           />
         )}
       </section>
+      </div>
 
       <div className="grila gap-y-10">
         {dupaLitru.length > 1 && (
@@ -223,13 +238,14 @@ export async function PaginaListare({
               {dupaLitru.map((p) => (
                 <li key={p.slug} className="py-3">
                   <div className="flex items-baseline justify-between gap-4">
-                    <Link href={`/produs/${p.slug}`} className="inline-block min-w-0 py-1 wrap-anywhere hover:text-primary">
+                    {/* fără legături: produsul are deja una pe cardul lui, mai sus */}
+                    <span className="min-w-0 wrap-anywhere">
                       {p.nume}
                       <span className="block text-sm text-ink-slab">
                         {p.unitati > 1 && `${p.unitati} × `}
                         {formatLitri(p.volumMl)} {c.card.litru}
                       </span>
-                    </Link>
+                    </span>
                     <span className="font-titlu text-xl whitespace-nowrap tabular-nums">
                       {formatLei(peLitru(p))} {c.moneda}
                       <span className="text-sm text-ink-slab">{c.card.peLitru}</span>
@@ -272,7 +288,7 @@ export async function PaginaListare({
       {paragrafe.length > 0 && (
         <section aria-labelledby="text-titlu" className="grila gap-y-4">
           <div className="col-span-12 lg:col-span-4">
-            <TitluSectiune id="text-titlu" titlu={t.text} />
+            <TitluSectiune id="text-titlu" titlu={titluText ?? t.text} />
           </div>
           <div className="col-span-12 space-y-4 lg:col-span-8 lg:border-t lg:pt-6">
             {paragrafe.map((p, i) => (
@@ -287,7 +303,7 @@ export async function PaginaListare({
       {intrebari.length > 0 && (
         <section aria-labelledby="intrebari-titlu" className="grila gap-y-6">
           <div className="col-span-12 lg:col-span-4">
-            <TitluSectiune id="intrebari-titlu" titlu={t.intrebari} />
+            <TitluSectiune id="intrebari-titlu" titlu={titluIntrebari ?? t.intrebari} />
           </div>
           <div className="col-span-12 lg:col-span-8">
             <Acordeon grup="intrebari-lista" elemente={intrebari.map((i) => ({ titlu: i.intrebare, continut: <p>{i.raspuns}</p> }))} />

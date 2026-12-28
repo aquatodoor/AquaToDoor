@@ -1,3 +1,92 @@
+/** Textele unei categorii cât timp panoul nu are altele; `text` are paragrafele despărțite de un rând gol. */
+export type TexteCategorie = {
+  introducere: string;
+  titluText: string;
+  text: string;
+  titluIntrebari: string;
+  intrebari: { intrebare: string; raspuns: string }[];
+};
+
+/** Cheia este slugul categoriei. Numai fapte care se pot verifica: volume, calcule și cum merge comanda. */
+const texteCategorii: Partial<Record<string, TexteCategorie>> = {
+  "apa-9-litri": {
+    introducere: "Un bidon de 9 litri ține cât șase sticle de 1,5 litri, într-un singur recipient, pentru bucătărie sau birou.",
+    titluText: "Cât cântărește și cât loc ocupă un bidon de 9 litri",
+    text: [
+      "Un litru de apă cântărește aproximativ un kilogram, deci un bidon de 9 litri are cam 9 kg numai din apă, la care se adaugă ambalajul. Două bidoane înseamnă 18 litri și în jur de 18 kg, iar patru înseamnă 36 de litri și în jur de 36 kg.",
+      "Ca volum, 9 litri de apă umplu un cub cu latura de aproximativ 21 cm. Bidonul ocupă mai mult, pentru că are pereți, gât și capac și nu este un cub. Înainte să comanzi mai multe, hotărăște unde le pui: pe podea sau pe un raft care ține greutatea lor.",
+      "Ca să compari un bidon cu un pachet de sticle, uită-te la prețul pe litru, adică prețul produsului împărțit la numărul de litri din el. Îl vezi pe fiecare card, așa că nu trebuie să faci tu calculul.",
+      "Ține bidoanele într-un loc curat și uscat, ferit de soare direct și de surse de căldură, departe de detergenți, vopsele sau carburanți. După ce torni, pune capacul la loc și urmează indicațiile de pe etichetă.",
+    ].join("\n\n"),
+    titluIntrebari: "Întrebări despre bidoanele de 9 litri",
+    intrebari: [
+      { intrebare: "Câte pahare ies dintr-un bidon de 9 litri?", raspuns: "36 de pahare de 250 ml sau 45 de pahare de 200 ml." },
+      {
+        intrebare: "Cum comand bidoane de 9 litri?",
+        raspuns: "Alegi cantitatea, apeși „Adaugă” și trimiți comanda din coș. Te sunăm ca să confirmăm adresa și intervalul de livrare.",
+      },
+      {
+        intrebare: "Cât costă livrarea și când plătesc?",
+        raspuns: "Plătești la livrare, după ce comanda a fost confirmată telefonic. Costul transportului și termenul depind de zonă și le găsești pe pagina „Livrare și returnare”.",
+      },
+      {
+        intrebare: "Câte bidoane să comand o dată?",
+        raspuns: "Împarte litrii comandați la litrii folosiți într-o zi. De exemplu, la un consum de 4,5 litri pe zi, un bidon ajunge două zile, iar patru bidoane ajung opt zile.",
+      },
+    ],
+  },
+  "sticle-mici": {
+    introducere: "Sticle de pus în geantă, în mașină sau pe masa de ședință. Compară-le după litri și preț pe litru, nu după numărul de sticle.",
+    titluText: "Cum compari sticlele mici: de la bucăți la litri",
+    text: [
+      "La sticlele mici, numărul de bucăți nu spune câtă apă primești. 12 sticle de 0,5 litri fac 6 litri, iar 6 sticle de 1,5 litri fac 9 litri: a doua variantă are pe jumătate atâtea sticle și de o dată și jumătate mai multă apă.",
+      "Prețul pe litru arată cât plătești de fapt pentru apă: prețul produsului împărțit la toți litrii din el. Îl vezi pe fiecare card, iar când în listă sunt mai multe produse, le poți ordona după el.",
+      "La cărat, socotește cam un kilogram pentru fiecare litru: un pachet cu 6 litri are în jur de 6 kg de apă, fără ambalaj. Pentru un eveniment, înmulțește numărul de oameni cu sticlele pe care vrei să le aibă fiecare, apoi împarte la câte sunt într-un pachet și rotunjește în sus.",
+      "Păstrează sticlele într-un loc răcoros, uscat și ferit de soare direct, departe de produse cu miros puternic. Nu le lăsa în mașina încinsă și urmează indicațiile de pe etichetă.",
+    ].join("\n\n"),
+    titluIntrebari: "Întrebări despre sticlele mici",
+    intrebari: [
+      {
+        intrebare: "Câte pachete îmi trebuie pentru o întâlnire cu 20 de oameni?",
+        raspuns: "Depinde de câte sticle are pachetul. La o sticlă de persoană ajung două pachete de 12; la două sticle de persoană ai nevoie de 40, adică patru pachete de 12.",
+      },
+      {
+        intrebare: "Pot comanda sticle și bidoane în aceeași comandă?",
+        raspuns: "Da. Pui în coș produse din orice categorie și le trimiți într-o singură comandă.",
+      },
+      {
+        intrebare: "Cum ajung sticlele la mine?",
+        raspuns: "După ce trimiți comanda, te sunăm ca să confirmăm adresa și intervalul de livrare. Plătești când primești apa.",
+      },
+    ],
+  },
+  pachete: {
+    introducere: "Mai multe sticle sau bidoane într-un singur produs. La fiecare vezi câte bucăți are, ce volum are una și cât costă litrul.",
+    titluText: "Ce verifici la un pachet de apă înainte să-l pui în coș",
+    text: [
+      "Trei lucruri spun ce cumperi: câte bucăți are pachetul, volumul uneia și totalul în litri. De exemplu, 2 bidoane de 9 litri fac 18 litri, iar 6 sticle de 1,5 litri fac 9 litri.",
+      "Un pachet nu este automat mai ieftin pe litru. Compară prețul pe litru de pe cardul lui cu cel al aceluiași volum luat la bucată, atunci când magazinul îl vinde și așa.",
+      "Gândește-te și la loc și la cărat: fiecare litru de apă înseamnă cam un kilogram, deci un pachet cu 18 litri are peste 18 kg cu tot cu ambalaj. Pregătește dinainte un loc uscat, ferit de soare, cât mai aproape de locul în care îl vei folosi.",
+      "Așază pachetele pe o suprafață plană, departe de surse de căldură și de produse cu miros puternic, fără alte greutăți deasupra, și urmează indicațiile de pe etichetă.",
+    ].join("\n\n"),
+    titluIntrebari: "Întrebări despre pachetele de apă",
+    intrebari: [
+      {
+        intrebare: "Câte zile îmi ajunge un pachet?",
+        raspuns: "Împarte litrii din pachet la consumul zilnic al casei sau al biroului. 18 litri, la un consum de 3 litri pe zi, ajung 6 zile.",
+      },
+      {
+        intrebare: "Pot comanda mai multe pachete o dată?",
+        raspuns: "Da. Alegi cantitatea pe cardul produsului și o poți adăuga în coș alături de alte produse.",
+      },
+      {
+        intrebare: "Cum comand un pachet și când plătesc?",
+        raspuns: "Îl pui în coș și trimiți comanda. Te sunăm pentru adresă și interval, iar plata o faci la livrare.",
+      },
+    ],
+  },
+};
+
 /** Toate textele de interfață în română. Componentele nu conțin text scris direct. */
 export const ro = {
   comun: {
@@ -208,6 +297,7 @@ export const ro = {
       "Bidoane, sticle mici și pachete de apă potabilă. La fiecare vezi prețul și prețul pe litru, iar comanda o confirmăm telefonic.",
     /** Cât timp o categorie nu are introducere scrisă în panou; `{nume}` e numele ei. */
     introducereCategorie: "{nume}: alegi cantitatea, vezi prețul pe litru și comanzi online, cu livrare la ușă.",
+    categoriiImplicite: texteCategorii,
     cifre: { produse: "Produse", deLa: "Prețul de la", peLitru: "Litrul de la" },
     categorii: "Categorii",
     toate: "Toate",
@@ -225,7 +315,7 @@ export const ro = {
     deBucati: "{n} de bucăți",
     oricare: "Oricare",
     reducere: "Reducere",
-    cuReducere: "Numai cu reducere",
+    cuReducere: "Cu reducere",
     sortare: "Ordinea",
     sortari: { recomandate: "Recomandate", ieftine: "Preț mic", scumpe: "Preț mare", litru: "Preț pe litru" },
     numar: { unu: "1 produs", multe: "{n} produse", deMulte: "{n} de produse" },

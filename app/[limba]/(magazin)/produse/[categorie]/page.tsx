@@ -40,7 +40,10 @@ export default async function Categorie({ params }: PageProps<"/[limba]/produse/
   }
 
   const [dict, produse] = await Promise.all([getDictionar(), listaProduse(slug)]);
-  const introducere = categorie.introducere || dict.catalog.introducereCategorie.replace("{nume}", () => categorie.nume);
+  // ce e scris în panou are prioritate, câmp cu câmp; altfel textele din dicționar
+  const implicit = dict.catalog.categoriiImplicite[slug];
+  const introducere =
+    categorie.introducere || implicit?.introducere || dict.catalog.introducereCategorie.replace("{nume}", () => categorie.nume);
   return (
     <>
       <DateStructurate
@@ -66,8 +69,10 @@ export default async function Categorie({ params }: PageProps<"/[limba]/produse/
         produse={produse}
         curenta={categorie.slug}
         imagine={categorie.imagine}
-        textJos={categorie.textJos}
-        intrebari={categorie.intrebari}
+        textJos={categorie.textJos || implicit?.text}
+        titluText={categorie.textJos ? undefined : implicit?.titluText}
+        intrebari={categorie.intrebari.length ? categorie.intrebari : implicit?.intrebari}
+        titluIntrebari={categorie.intrebari.length ? undefined : implicit?.titluIntrebari}
       />
     </>
   );
