@@ -1,40 +1,38 @@
 /**
- * Iconița site-ului: inițiala în Literata peste o linie de nivel. Provizorie până
- * există un logo. Aceeași la toate mărimile; numai cadrul diferă.
+ * Iconița site-ului: semnul din siglă pe alb. Același desen la toate mărimile;
+ * numai cadrul diferă.
  */
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
+import { cadre, siglaData } from "@/config/sigla";
 import { culoriHex } from "@/lib/culoare";
 
-const literata = readFile(join(process.cwd(), "resurse/fonturi/literata-400.ttf"));
+/** Cât din latură ocupă semnul, pe lățime. */
+const LATIME = 0.84;
 
 async function png(marime: number, rotunjit: boolean, continut: number) {
   "use cache";
   cacheLife("max");
 
-  const c = culoriHex();
-  const u = (marime / 512) * continut;
+  const latime = Math.round(marime * LATIME * continut);
   const desen = new ImageResponse(
     (
       <div
         style={{
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
           width: "100%",
           height: "100%",
           borderRadius: rotunjit ? (marime * 96) / 512 : 0,
-          backgroundColor: c.primary,
+          backgroundColor: culoriHex().suprafata,
         }}
       >
-        <div style={{ display: "flex", fontFamily: "Literata", fontSize: 340 * u, lineHeight: 1, color: c.suprafata }}>A</div>
-        <div style={{ display: "flex", width: 240 * u, height: 28 * u, marginTop: 8 * u, backgroundColor: c.secondary }} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse desenează numai <img> */}
+        <img src={siglaData("semn")} width={latime} height={Math.round((latime * cadre.semn.inaltime) / cadre.semn.latime)} alt="" />
       </div>
     ),
-    { width: marime, height: marime, fonts: [{ name: "Literata", data: await literata, weight: 400 }] },
+    { width: marime, height: marime },
   );
   return new Uint8Array(await desen.arrayBuffer());
 }

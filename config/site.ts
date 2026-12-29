@@ -11,7 +11,7 @@ export const DE_COMPLETAT = "[DE COMPLETAT]";
 
 export const site = {
   brand: {
-    nume: DE_COMPLETAT,
+    nume: "AquaToDoor",
   },
   domeniu: {
     /** Singurul domeniu cu conținut indexabil. */

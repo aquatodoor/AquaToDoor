@@ -76,6 +76,8 @@ export const fisiereFaraLimba = [
   "/favicon.ico",
   "/pictograma-192.png",
   "/pictograma-maskable.png",
+  "/sigla.svg",
+  "/sigla.png",
   "/manifest.webmanifest",
   "/sitemap.xml",
   "/robots.txt",

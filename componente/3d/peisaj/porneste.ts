@@ -4,11 +4,11 @@
  * cursor, iar primul plan alunecă față de munți; apa care curge e un film randat
  * din aceeași scenă. Se descarcă numai când secțiunea e aproape de ecran.
  */
-import { peisaje, type NumePeisaj } from "./peisaje";
-import { PUNCTE, VARFURI } from "./shadere";
+import { peisaje, type NumeScena } from "./peisaje";
+import { APA, PUNCTE, VARFURI } from "./shadere";
 
 export type OptiuniPeisaj = {
-  peisaj: NumePeisaj;
+  peisaj: NumeScena;
   gazda: HTMLElement;
   img: HTMLImageElement;
   semnal: AbortSignal;
@@ -40,11 +40,11 @@ async function deschideFilm(url: string): Promise<HTMLVideoElement> {
   return video;
 }
 
-function program(gl: WebGL2RenderingContext): WebGLProgram {
+function program(gl: WebGL2RenderingContext, puncte: string): WebGLProgram {
   const p = gl.createProgram();
   for (const [tip, sursa] of [
     [gl.VERTEX_SHADER, VARFURI],
-    [gl.FRAGMENT_SHADER, PUNCTE],
+    [gl.FRAGMENT_SHADER, puncte],
   ] as const) {
     const s = gl.createShader(tip)!;
     gl.shaderSource(s, sursa);
@@ -59,12 +59,12 @@ function program(gl: WebGL2RenderingContext): WebGLProgram {
 const pozitie = (valoare: string, liber: number) => (valoare.endsWith("%") ? (parseFloat(valoare) / 100) * liber : parseFloat(valoare));
 
 export async function porneste({ peisaj, gazda, img, semnal, laPrimulCadru, laRenuntare, ignoraCadenta }: OptiuniPeisaj): Promise<() => void> {
-  const date = peisaje[peisaj];
-  const strat = img.naturalWidth > img.naturalHeight ? date.lat : date.inalt;
+  const date = peisaj === "subsol" ? null : peisaje[peisaj];
+  const strat = date && (img.naturalWidth > img.naturalHeight ? date.lat : date.inalt);
   const [foto, harta, video] = await Promise.all([
     imagine(img.currentSrc),
-    imagine(strat.harta),
-    strat.film ? deschideFilm(strat.film.url) : null,
+    strat && imagine(strat.harta),
+    strat?.film ? deschideFilm(strat.film.url) : null,
   ]);
   const inchideFilm = () => {
     if (!video) return;
@@ -87,7 +87,7 @@ export async function porneste({ peisaj, gazda, img, semnal, laPrimulCadru, laRe
   }
   gazda.append(panza);
 
-  const p = program(gl);
+  const p = program(gl, date ? PUNCTE : APA);
   gl.useProgram(p);
   const varfuri = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, varfuri);
@@ -109,29 +109,32 @@ export async function porneste({ peisaj, gazda, img, semnal, laPrimulCadru, laRe
     gl.uniform1i(loc(nume), unitate);
     return t;
   };
-  const texturi = [textura(0, "foto", foto, true), textura(1, "harta", harta)];
+  const texturi = [textura(0, "foto", foto, true)];
+  if (harta) texturi.push(textura(1, "harta", harta));
   if (video) texturi.push(textura(2, "film", video));
-  gl.uniform4fv(loc("locFilm"), strat.film?.loc ?? [0, 0, 1, 1]);
+  gl.uniform4fv(loc("locFilm"), strat?.film?.loc ?? [0, 0, 1, 1]);
   gl.uniform1f(loc("areFilm"), video ? 1 : 0);
   gl.uniform1f(loc("raport"), foto.naturalWidth / foto.naturalHeight);
-  gl.uniform1f(loc("adancime"), date.adancime);
-  gl.uniform1f(loc("fund"), date.fund);
-  gl.uniform1f(loc("vant"), date.vant);
-  gl.uniform1f(loc("nori"), date.nori);
-  gl.uniform1f(loc("unde"), date.unde);
+  if (date) for (const nume of ["adancime", "fund", "vant", "nori", "unde"] as const) gl.uniform1f(loc(nume), date[nume]);
 
-  // aceeași așezare ca `object-fit: cover` al fotografiei
+  // aceeași așezare ca `object-fit: cover` al fotografiei; la subsol fotografia iese mult
+  // din fâșie, deci pânza acoperă numai fâșia
   let calitate = 1;
   const aseaza = () => {
     const cadru = img.getBoundingClientRect();
     const parinte = gazda.getBoundingClientRect();
-    const { width: w, height: hh } = cadru;
+    const fereastra = date ? cadru : parinte;
+    const { width: w, height: hh } = fereastra;
     if (!w || !hh) return;
-    Object.assign(panza.style, { left: `${cadru.left - parinte.left}px`, top: `${cadru.top - parinte.top}px`, width: `${w}px`, height: `${hh}px` });
+    Object.assign(panza.style, { left: `${fereastra.left - parinte.left}px`, top: `${fereastra.top - parinte.top}px`, width: `${w}px`, height: `${hh}px` });
     const densitate = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(PIXELI / (w * hh))) * calitate;
     panza.width = Math.round(w * densitate);
     panza.height = Math.round(hh * densitate);
     gl.viewport(0, 0, panza.width, panza.height);
+    if (!date) {
+      gl.uniform4f(u.asezare, (cadru.left - parinte.left) / w, (cadru.top - parinte.top) / hh, cadru.width / w, cadru.height / hh);
+      return;
+    }
     const scara = Math.max(w / foto.naturalWidth, hh / foto.naturalHeight);
     const [lat, inalt] = [foto.naturalWidth * scara, foto.naturalHeight * scara];
     const [px = "50%", py = "50%"] = getComputedStyle(img).objectPosition.split(" ");

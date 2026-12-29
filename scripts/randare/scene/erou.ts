@@ -4,12 +4,11 @@
  * stânga liberă pentru titlu) și unul 4:5 pentru telefon. Compoziția pe
  * verticală e aceeași, deci o fereastră mai îngustă decât cadrul taie numai apă.
  */
-import { BufferAttribute, BufferGeometry, Mesh, Scene } from "three";
+import { BufferAttribute, BufferGeometry, Mesh, Scene, SRGBColorSpace, TextureLoader } from "three";
 import { PhysicalCamera } from "three-gpu-pathtracer/src/objects/PhysicalCamera.js";
 import { geometrieApa, inaltimeApa } from "../../../lib/3d/apa";
 import { asazaCamera, esteLat } from "../../../lib/3d/camera-erou";
-import { creeazaBidon, raportEticheta } from "../../../lib/3d/bidon";
-import { eticheta } from "../../../lib/3d/eticheta";
+import { creeazaBidon } from "../../../lib/3d/bidon";
 import { apa, picatura } from "../../../lib/3d/materiale";
 import { picaturi } from "../../../lib/3d/picaturi";
 import { CADRE_PE_SECUNDA, CADRU_FOTO } from "../../../lib/3d/secventa";
@@ -17,7 +16,6 @@ import { geometriePicaturi, stropire } from "../../../lib/3d/strop";
 import { culoare } from "../../../lib/3d/materiale";
 import { cer, directie } from "./cer";
 import { aseaza, fund, incarcaPietre, piatra, udata } from "./natura";
-import { textEticheta } from "./texte";
 
 /** Momentul simulării pe care îl arată fotografia statică: șuvițele sus, abia rupându-se. */
 export const MOMENT_FOTO = CADRU_FOTO / CADRE_PE_SECUNDA;
@@ -35,7 +33,10 @@ export async function erou(raport: number, { moment: t = MOMENT_FOTO, plat = fal
   scene.add(lespede);
 
   const baza = cota - 0.012;
-  const bidon = creeazaBidon({ textura: eticheta(textEticheta("9 L"), raportEticheta) });
+  const eticheta = await new TextureLoader().loadAsync("/cache/etichete/eticheta-9-erou.png");
+  eticheta.colorSpace = SRGBColorSpace;
+  eticheta.anisotropy = 8;
+  const bidon = creeazaBidon({ textura: eticheta });
   bidon.position.y = baza;
   bidon.rotation.y = -0.12;
   scene.add(bidon);

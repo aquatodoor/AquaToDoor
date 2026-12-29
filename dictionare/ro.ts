@@ -192,7 +192,7 @@ export const ro = {
   seo: {
     pagini: {
       acasa: {
-        titlu: "Livrare de apă potabilă în Moldova: bidoane și sticle",
+        titlu: "Livrare de apă potabilă în Moldova, bidoane 9 L",
         descriere:
           "Comandă online apă potabilă cu livrare la ușă: bidoane de 9 litri, sticle mici și pachete. Vezi prețul pe litru, confirmăm telefonic, plătești la livrare.",
       },
@@ -217,12 +217,12 @@ export const ro = {
           "Cum ajunge apa la tine: zonele de livrare, costul transportului, pragul de livrare gratuită, intervalele orare și ce faci cu un produs deteriorat.",
       },
       contact: {
-        titlu: "Contact: comandă apă potabilă la telefon sau email",
+        titlu: "Contact: comandă apă potabilă la telefon",
         descriere:
           "Telefon, email și program de lucru. Sună sau scrie-ne pentru o comandă de apă potabilă, o întrebare despre livrare ori o ofertă pentru firma ta.",
       },
       despre: {
-        titlu: "Despre noi, sursa apei potabile și analizele de laborator",
+        titlu: "Despre noi, sursa apei și analize de laborator",
         descriere:
           "Cine vinde și ce apă livrează: sursa apei, producătorul, compoziția minerală din buletinul de analiză și documentele care însoțesc produsele.",
       },
@@ -398,6 +398,7 @@ export const ro = {
     },
     descriere: "Despre produs",
     sursa: "Sursa apei",
+    marca: "Marca",
     producator: "Producător",
     buletin: "Buletinul de analiză (PDF)",
     livrare: "Cât costă livrarea și când ajunge",

@@ -6,6 +6,9 @@ test.describe.configure({ mode: "default" });
 const LIBER = "scena=3d&cadenta=libera";
 const scena = (page: Page, nume: string) => page.locator(`[data-peisaj=${nume}] [data-scena]`);
 
+/** Fără fâșia de apă a subsolului, care merge și lângă un peisaj. */
+const scene = (page: Page) => page.locator("canvas:not([data-subsol] canvas)");
+
 async function porneste(page: Page, nume: string) {
   await page.locator(`[data-peisaj=${nume}] img`).scrollIntoViewIfNeeded();
   await page.locator(`[data-peisaj=${nume}]`).evaluate((e) => e.scrollIntoView({ block: "center" }));
@@ -25,14 +28,14 @@ for (const [ecran, width, height] of [
     await page.goto(`/?${LIBER}`);
     for (const nume of ["vale", "izvor", "lac"]) {
       await porneste(page, nume);
-      await expect(page.locator("canvas")).toHaveCount(1);
+      await expect(scene(page)).toHaveCount(1);
       const img = (await page.locator(`[data-peisaj=${nume}] img`).boundingBox())!;
       const panza = (await page.locator(`[data-peisaj=${nume}] canvas`).boundingBox())!;
       for (const cheie of ["x", "y", "width", "height"] as const) expect(Math.abs(img[cheie] - panza[cheie]), `${nume} ${cheie}`).toBeLessThan(1.5);
     }
     // înapoi: cea dinainte pornește din nou
     await porneste(page, "vale");
-    await expect(page.locator("canvas")).toHaveCount(1);
+    await expect(scene(page)).toHaveCount(1);
     expect(erori).toEqual([]);
   });
 }
@@ -49,6 +52,28 @@ test("fără JavaScript se văd fotografia, titlul și butonul", async ({ browse
   }
   await context.close();
 });
+
+for (const cale of ["/contact", "/ru"]) {
+  test(`apa de deasupra subsolului se mișcă: ${cale}`, async ({ page }) => {
+    const erori: string[] = [];
+    page.on("console", (m) => m.type() === "error" && erori.push(m.text()));
+    page.on("pageerror", (e) => erori.push(e.message));
+    await page.goto(`${cale}?${LIBER}`);
+    const fasie = page.locator("[data-subsol] [data-scena]");
+    await fasie.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await expect(fasie).toHaveAttribute("data-scena", "animata", { timeout: 30_000 });
+    await page.waitForTimeout(5000);
+    const inainte = await fasie.screenshot();
+    await page.waitForTimeout(700);
+    expect((await fasie.screenshot()).equals(inainte)).toBe(false);
+    const [f, c] = [(await fasie.boundingBox())!, (await fasie.locator("canvas").boundingBox())!];
+    for (const k of ["x", "y", "width", "height"] as const) expect(Math.abs(f[k] - c[k])).toBeLessThan(1.5);
+    // departe de ecran se închide
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(fasie.locator("canvas")).toHaveCount(0);
+    expect(erori).toEqual([]);
+  });
+}
 
 test("cu mișcare redusă rămân fotografiile", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ reducedMotion: "reduce", baseURL });

@@ -56,8 +56,7 @@ const adresa = (strada: string | undefined) =>
 export function organizatie(s: Site = site, { cuDateleFirmei = false } = {}): Nod {
   const scurt = {
     ...organizatieScurta(s),
-    // sigla provizorie este inițiala brandului, deci fără brand nu există siglă
-    logo: completat(s.brand.nume) ? absolut("/pictograma-192.png") : undefined,
+    logo: completat(s.brand.nume) ? absolut("/sigla.png") : undefined,
   };
   if (!cuDateleFirmei) return nod("OnlineStore", scurt);
   const telefon = completat(s.contact.telefon);
@@ -216,8 +215,9 @@ export type ProdusStructurat = {
   esteTest: boolean;
   /** Codul afișat pe pagină; Google îl cere la fiecare variantă. */
   sku: string;
-  /** Numai când pagina le arată. */
+  /** Brandul de pe etichetă; se trimite numai dacă pagina îl arată. */
   marca?: string;
+  /** Numai când pagina le arată. */
   livrare?: LivrareStructurata[];
   retur?: ReturStructurat;
 };

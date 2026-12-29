@@ -1,6 +1,6 @@
 # Surse ale imaginilor
 
-Imaginile din `resurse/randari/` sunt randări proprii (modele construite în cod, `lib/3d/`). În scene se folosesc următoarele resurse externe, descărcate de `scripts/randare/resurse.mts` în `.date-locale/` și necomise.
+Imaginile din `resurse/randari/` sunt randări proprii (modele construite în cod, `lib/3d/` și `scripts/produse/`). Sigla de pe etichete este a proprietarului; textul lor e scris cu Montserrat (OFL). În scene se folosesc următoarele resurse externe, descărcate de `scripts/randare/resurse.mts` în `.date-locale/` și necomise.
 
 | Resursă | Folosire | Sursă | Licență |
 |---|---|---|---|

@@ -11,6 +11,7 @@ import { chromium } from "@playwright/test";
 import sharp from "sharp";
 import { CADRE_AMORSA, CADRE_PE_SECUNDA, CADRE_STROP, CADRU_FOTO } from "../../lib/3d/secventa.ts";
 import { amprentaTema } from "../../lib/culoare.ts";
+import { deseneazaEtichete, dosarEtichete } from "../produse/eticheta.mts";
 import { film } from "./filme.mts";
 import { imagini } from "./lista.mts";
 import { aduResurse, dosarResurse } from "./resurse.mts";
@@ -32,6 +33,9 @@ if (!alese.length) {
 }
 
 await aduResurse();
+await deseneazaEtichete();
+// WebGPU nu primește texturi peste 8192 px
+await sharp(join(dosarEtichete, "eticheta-9.png")).resize({ width: 5120 }).toFile(join(dosarEtichete, "eticheta-9-erou.png"));
 const { server, url } = await porneste();
 const browser = await chromium.launch({
   channel: "chromium",

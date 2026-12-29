@@ -1,10 +1,11 @@
 /**
- * Subsolul: o fâșie de apă liniștită din scena de sus, apoi categoriile,
+ * Subsolul: o fâșie de apă din scena de sus, care se mișcă, apoi categoriile,
  * ofertele, informațiile, documentele, contactele și datele juridice. Ce nu e
  * completat în config/site.ts nu apare.
  */
 import Image from "next/image";
 import Link from "@/componente/magazin/Legatura";
+import { PornitorScena } from "@/componente/3d/PornitorScena";
 import { fotografii } from "@/componente/grafica/fotografii";
 import { ButonAlegere } from "@/componente/legal/Consimtamant";
 import { SelectorLimba } from "@/componente/magazin/SelectorLimba";
@@ -66,6 +67,7 @@ export async function Subsol({ dict: primit }: { dict?: Dictionar }) {
           sizes="(width >= 90rem) 190vw, (width >= 24rem) 267vw, 64rem"
           className="absolute right-0 bottom-0 w-[max(190%,64rem,min(267%,240rem))] max-w-none translate-x-[41%]"
         />
+        <PornitorScena peisaj="subsol" permiteForta={process.env.MEDIU !== "productie"} />
         <div className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-fundal to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-spuma to-transparent" />
       </div>
@@ -73,7 +75,7 @@ export async function Subsol({ dict: primit }: { dict?: Dictionar }) {
       <div className="bg-spuma">
         <div className="cadru grila gap-y-10 pt-6 pb-10 lg:pt-10 lg:pb-14">
           <div className="col-span-12 space-y-4 lg:col-span-4">
-            <LegaturaAcasa dict={dict} className="text-3xl!" />
+            <LegaturaAcasa dict={dict} className="[--sigla:2.5rem]" />
             <p className="max-w-xs">{t.text}</p>
             <address className="space-y-1 not-italic">
               {telefon && (

@@ -24,7 +24,6 @@ const tipuri: Record<string, string> = {
   ".gltf": "model/gltf+json",
   ".jpg": "image/jpeg",
   ".png": "image/png",
-  ".ttf": "font/ttf",
 };
 
 /** `/x` → fișierul din proiect; extensia TypeScript se poate omite, ca în import. */

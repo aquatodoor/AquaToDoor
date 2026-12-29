@@ -17,7 +17,9 @@ import { Acordeon } from "@/componente/ui/Acordeon";
 import { Breadcrumb } from "@/componente/ui/Breadcrumb";
 import { Iconita } from "@/componente/ui/Iconita";
 import { rute } from "@/config/rute";
+import { site } from "@/config/site";
 import { getDictionar } from "@/dictionare";
+import { completat } from "@/lib/contacte";
 import { preturiCuOferta, pretProdus } from "@/lib/date/in-limba";
 import { parametriSlug } from "@/lib/date/parametri";
 import { getProdus, listaProduse } from "@/lib/date/in-limba";
@@ -153,7 +155,9 @@ export default async function Pagina({ params }: PageProps<"/[limba]/produs/[slu
     ...(produs.garantie > 0 ? [{ nume: t.fapte.garantie, valoare: pune(t.fapte.garantieValoare, { suma: formatLei(produs.garantie) }) }] : []),
   ];
 
+  const marca = completat(site.brand.nume);
   const sursa = [
+    ...(marca ? [{ nume: t.marca, valoare: marca }] : []),
     ...(produs.sursaApei ? [{ nume: t.sursa, valoare: produs.sursaApei }] : []),
     ...(produs.producator ? [{ nume: t.producator, valoare: produs.producator }] : []),
   ];
@@ -224,6 +228,7 @@ export default async function Pagina({ params }: PageProps<"/[limba]/produs/[slu
               pret: pret.totaluri[0],
               descriere: produs.descriere || produs.rezumat,
               marime,
+              marca,
               livrare: livrareDinZone(zone),
             },
             // numele familiei e scris în română, deci grupul nu se declară în altă limbă

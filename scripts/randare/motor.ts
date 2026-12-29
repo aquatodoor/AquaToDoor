@@ -30,14 +30,6 @@ export type Cerere = {
 
 export type CerereSecventa = Omit<Cerere, "strat"> & { cadre: number; pas: number };
 
-async function fonturi() {
-  const lista = [
-    new FontFace("Literata", "url(/resurse/fonturi/literata-400.ttf)"),
-    new FontFace("Manrope", "url(/resurse/fonturi/manrope-500.ttf)"),
-  ];
-  for (const font of lista) document.fonts.add(await font.load());
-}
-
 const trimite = (nume: string, blob: Blob) => fetch(`/salveaza?nume=${nume}`, { method: "POST", body: blob });
 
 /** Un trasor de raze pe o pânză de mărimea dată, cu reglajele tuturor imaginilor site-ului. */
@@ -219,5 +211,4 @@ function secventa() {
 }
 secventa();
 
-await fonturi();
 window.gataDeRandare = true;

@@ -11,12 +11,14 @@ import valeInalt from "@/resurse/peisaje/vale-inalt-harta.webp";
 import valeLat from "@/resurse/peisaje/vale-lat-harta.webp";
 
 export type NumePeisaj = "vale" | "izvor" | "lac";
+/** `subsol`: fâșia de apă de deasupra subsolului. Nu are straturi, numai undele din shader (APA). */
+export type NumeScena = NumePeisaj | "subsol";
 type Strat = {
   harta: string;
   /** Filmul apei și locul lui în cadru: x, y, lățime, înălțime, de la 0 la 1. */
   film?: { url: string; loc: readonly number[] };
 };
-type Peisaj = {
+export type Peisaj = {
   lat: Strat;
   inalt: Strat;
   /** Cât se mișcă primul plan față de fundal, din lățimea cadrului. */

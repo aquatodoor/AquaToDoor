@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef } from "react";
 import { anuntaPeCeilalti, elibereaza, inscrie, ocupa, type Scena } from "./coordonator";
-import type { NumePeisaj } from "./peisaj/peisaje";
+import type { NumeScena } from "./peisaj/peisaje";
 
 type Navigator_ = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
 
@@ -25,7 +25,7 @@ function areGrafica(oriceFel: boolean): boolean {
 
 const miscareRedusa = () => matchMedia("(prefers-reduced-motion: reduce)");
 
-export function PornitorScena({ permiteForta = false, peisaj }: { permiteForta?: boolean; /** Fără nume pornește scena de sus. */ peisaj?: NumePeisaj }) {
+export function PornitorScena({ permiteForta = false, peisaj }: { permiteForta?: boolean; /** Fără nume pornește scena de sus. */ peisaj?: NumeScena }) {
   const gazda = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,6 +44,9 @@ export function PornitorScena({ permiteForta = false, peisaj }: { permiteForta?:
       if (miscareRedusa().matches || n.connection?.saveData) return;
       if ((n.deviceMemory ?? 8) < 4 || (n.hardwareConcurrency || 8) < 4) return;
     }
+
+    // fâșia de apă a subsolului e mică și ușoară: merge și lângă o altă scenă
+    const insotitoare = peisaj === "subsol";
 
     let anulare: AbortController | null = null;
     let opreste: (() => void) | null = null;
@@ -74,7 +77,7 @@ export function PornitorScena({ permiteForta = false, peisaj }: { permiteForta?:
         renuntat = true;
         return;
       }
-      if (!ocupa(scena)) return;
+      if (!insotitoare && !ocupa(scena)) return;
       const control = (anulare = new AbortController());
       try {
         await img.decode();
@@ -114,12 +117,13 @@ export function PornitorScena({ permiteForta = false, peisaj }: { permiteForta?:
       inchide,
       incearca: () => void deschide(),
     };
-    const retrage = inscrie(scena);
+    const retrage = insotitoare ? () => {} : inscrie(scena);
 
     const observator = new IntersectionObserver(
       ([intrare]) => {
         aproape = intrare.isIntersecting;
         if (aproape) void deschide();
+        else if (anulare && insotitoare) inchide();
         else if (anulare) anuntaPeCeilalti(scena);
       },
       // și treptele de pe drum: o scenă care așteaptă lângă alta mai încearcă pe măsură ce intră în ecran

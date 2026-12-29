@@ -1,5 +1,6 @@
 /**
- * Culorile se scriu numai în config/theme.ts. Rulează în `npm run lint`.
+ * Culorile se scriu numai în config/theme.ts (cele ale siglei, în config/sigla.ts).
+ * Rulează în `npm run lint`.
  *
  * Eșuează dacă găsește în alt loc:
  * - culori hex (și 0x cu 6 cifre) sau funcții de culoare, inclusiv în clasele
@@ -31,7 +32,7 @@ const dosareIgnorate = new Set([
   "node_modules", ".git", ".next", ".claude", ".date-locale", ".verificare",
   "docs", "out", "build", "coverage", "test-results", "playwright-report",
 ]);
-const fisiereIgnorate = new Set(["config/theme.ts", "package-lock.json", "next-env.d.ts"]);
+const fisiereIgnorate = new Set(["config/theme.ts", "config/sigla.ts", "package-lock.json", "next-env.d.ts"]);
 const extensii = /\.(?:[cm]?[jt]sx?|s?css|svg|json|html|webmanifest)$/;
 
 /** Numele paletelor implicite, citite din versiunea instalată de Tailwind. */

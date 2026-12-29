@@ -4,17 +4,19 @@
  * (diametru 2,06, înălțime 4,1), iar baza stă la y = 0.
  */
 import {
+  BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   CatmullRomCurve3,
   CylinderGeometry,
   DoubleSide,
   Group,
   Mesh,
   MeshPhysicalMaterial,
-  TorusGeometry,
-  TubeGeometry,
   Vector3,
   type Texture,
 } from "three";
+import { culoriSigla } from "../../config/sigla";
 import { apa, pet, picatura, plastic } from "./materiale";
 import { picaturi } from "./picaturi";
 import { neted, nervura, rotatie, type Punct } from "./rotatie";
@@ -67,68 +69,125 @@ function profilApa(corp: Punct[], nivel: number, spatiu: number): Punct[] {
   return [...puncte, [razaSus, nivel], [razaSus * 0.96, nivel - 0.012], [razaSus * 0.5, nivel - 0.014], [0, nivel - 0.014]];
 }
 
-function maner(): Group {
-  const grup = new Group();
-  const material = plastic("primary");
-
-  const inel = new Mesh(new TorusGeometry(0.262, 0.034, 20, 120), material);
-  inel.rotation.x = Math.PI / 2;
-  inel.position.y = 3.69;
-  grup.add(inel);
-
-  // toarta: o bandă arcuită prinsă de colier, rabatată spre spate
-  const arc = new CatmullRomCurve3(
+/** Toarta: o bandă lată cu muchii rotunjite, prinsă de colier și rabatată spre spate. */
+function toarta(): BufferGeometry {
+  const linie = new CatmullRomCurve3(
     [
-      [-0.27, 0],
-      [-0.5, 0.2],
-      [-0.55, 0.5],
-      [-0.34, 0.7],
-      [0, 0.74],
-      [0.34, 0.7],
-      [0.55, 0.5],
-      [0.5, 0.2],
-      [0.27, 0],
+      [-0.3, 0],
+      [-0.44, 0.05],
+      [-0.57, 0.2],
+      [-0.6, 0.42],
+      [-0.5, 0.62],
+      [-0.28, 0.71],
+      [0, 0.73],
+      [0.28, 0.71],
+      [0.5, 0.62],
+      [0.6, 0.42],
+      [0.57, 0.2],
+      [0.44, 0.05],
+      [0.3, 0],
     ].map(([x, y]) => new Vector3(x, y, 0)),
   );
-  const banda = new TubeGeometry(arc, 160, 0.052, 20, false);
-  banda.scale(1, 1, 1.9);
-  const brat = new Group();
-  brat.add(new Mesh(banda, material));
-  brat.position.y = 3.69;
-  grup.add(brat);
-  grup.userData.brat = brat;
-  return grup;
+  const PASI = 240;
+  const CONTUR = 36;
+  const rotunjit = (v: number) => Math.sign(v) * Math.abs(v) ** 0.55;
+  const pozitii = new Float32Array((PASI + 1) * CONTUR * 3);
+  const indici: number[] = [];
+  for (let i = 0; i <= PASI; i++) {
+    const p = linie.getPoint(i / PASI);
+    const d = linie.getTangent(i / PASI);
+    // sus, unde se apucă, banda e mai lată și mai groasă
+    const sus = p.y > 0.5 ? Math.exp(-((p.x / 0.3) ** 2)) : 0;
+    // la prindere se îngustează cât colierul
+    const capat = Math.min(1, Math.max(0, p.y / 0.18));
+    for (let j = 0; j < CONTUR; j++) {
+      const unghi = (j / CONTUR) * Math.PI * 2;
+      const grosime = (0.026 + 0.012 * sus) * rotunjit(Math.sin(unghi));
+      const latime = (0.032 + 0.043 * capat + 0.045 * sus) * rotunjit(Math.cos(unghi));
+      pozitii.set([p.x - d.y * grosime, p.y + d.x * grosime, latime], (i * CONTUR + j) * 3);
+      if (i === PASI) continue;
+      const a = i * CONTUR + j;
+      const b = i * CONTUR + ((j + 1) % CONTUR);
+      indici.push(a, a + CONTUR, b, b, a + CONTUR, b + CONTUR);
+    }
+  }
+  const geometrie = new BufferGeometry();
+  geometrie.setAttribute("position", new BufferAttribute(pozitii, 3));
+  // trasorul cere coordonate de textură la toate plasele
+  geometrie.setAttribute("uv", new BufferAttribute(new Float32Array((PASI + 1) * CONTUR * 2), 2));
+  geometrie.setIndex(indici);
+  geometrie.computeVertexNormals();
+  return geometrie;
 }
 
-export function capac(raza = 0.268, inaltime = 0.24, y = 3.88): Group {
+/** Capacul cu zimți, inelul de siguranță prins cu puntițe și gulerul gâtului. */
+function capac(): Group {
   const grup = new Group();
-  const material = plastic("primary");
+  const material = plastic(culoriSigla.capac);
+  const RAZA = 0.27;
+  const SUS = 0.25;
+  const GAT = 0.232;
+  // inelul de siguranță stă chiar pe colier
+  const y = 3.8;
   const forma = neted(
     [
-      [raza - 0.012, y],
-      [raza, y + 0.03],
-      [raza, y + inaltime * 0.6],
-      [raza, y + inaltime - 0.035],
-      [raza - 0.02, y + inaltime - 0.006],
-      [raza * 0.7, y + inaltime],
-      [raza * 0.35, y + inaltime + 0.002],
-      [0, y + inaltime + 0.002],
+      [GAT - 0.004, y + 0.006],
+      [RAZA - 0.016, y],
+      [RAZA, y + 0.022],
+      [RAZA, y + SUS * 0.5],
+      [RAZA - 0.002, y + SUS - 0.045],
+      [RAZA - 0.012, y + SUS - 0.016],
+      [RAZA - 0.04, y + SUS],
+      [RAZA * 0.6, y + SUS + 0.001],
+      [RAZA * 0.3, y + SUS + 0.001],
+      [0, y + SUS + 0.001],
     ],
-    60,
+    170,
   );
   grup.add(
     new Mesh(
-      rotatie(forma, 420, (r, inaltimePunct, unghi) =>
-        // zimții pentru prindere, numai pe lateral
-        inaltimePunct < y + inaltime - 0.04 && r > raza - 0.015 ? r * (1 + 0.016 * Math.tanh(Math.sin(unghi * 64) * 3)) : r,
+      // zimții pentru prindere, numai pe lateral
+      rotatie(forma, 720, (r, h, unghi) =>
+        h > y + 0.035 && h < y + SUS - 0.045 && r > RAZA - 0.02 ? r * (1 + 0.013 * Math.tanh(Math.sin(unghi * 72) * 2.5)) : r,
       ),
       material,
     ),
   );
-  const siguranta = new Mesh(new CylinderGeometry(raza * 0.97, raza * 0.97, 0.06, 96, 1, true), material);
-  siguranta.material = material;
-  siguranta.position.y = y - 0.05;
-  grup.add(siguranta);
+  const inel = neted(
+    [
+      [GAT + 0.006, y - 0.088],
+      [RAZA - 0.014, y - 0.088],
+      [RAZA - 0.002, y - 0.075],
+      [RAZA - 0.001, y - 0.015],
+      [RAZA - 0.006, y - 0.007],
+      [GAT + 0.002, y - 0.007],
+    ],
+    60,
+  );
+  grup.add(new Mesh(rotatie(inel, 240), material));
+  for (let k = 0; k < 10; k++) {
+    const unghi = (k / 10) * Math.PI * 2 + 0.2;
+    const punte = new Mesh(new BoxGeometry(0.02, 0.022, 0.02), material);
+    punte.position.set((RAZA - 0.014) * Math.cos(unghi), y - 0.004, (RAZA - 0.014) * Math.sin(unghi));
+    punte.rotation.y = -unghi;
+    grup.add(punte);
+  }
+  const colier = neted(
+    [
+      [0.236, 3.655],
+      [0.3, 3.652],
+      [0.318, 3.668],
+      [0.318, 3.69],
+      [0.3, 3.704],
+      [0.236, 3.704],
+    ],
+    50,
+  );
+  grup.add(new Mesh(rotatie(colier, 200), material));
+  const brat = new Mesh(toarta(), material);
+  brat.position.y = 3.68;
+  brat.rotation.set(-0.62, 0.12, 0);
+  grup.add(brat);
   return grup;
 }
 
@@ -144,8 +203,6 @@ export function creeazaBidon({
 }): Group {
   const grup = new Group();
   grup.name = "bidon-9l";
-  // urma pe suprafața pe care stă: jumătăți de laturi și raza colțurilor
-  grup.userData.talpa = [0.98, 0.98, 0.98];
   const corp = neted(profil, 420);
   const geometrie = rotatie(corp, 200, razaCorp);
   grup.add(new Mesh(geometrie, pet()));
@@ -158,9 +215,6 @@ export function creeazaBidon({
   grup.add(hartie);
 
   grup.add(capac());
-  const prindere = maner();
-  prindere.userData.brat.rotation.set(-0.85, 0.35, 0);
-  grup.add(prindere);
 
   if (condens) {
     grup.add(
@@ -177,6 +231,3 @@ export function creeazaBidon({
   }
   return grup;
 }
-
-/** Raportul etichetei (lățime pe înălțime), pentru textură. */
-export const raportEticheta = (2 * Math.PI * (ETICHETA.raza + 0.006)) / (ETICHETA.sus - ETICHETA.jos);

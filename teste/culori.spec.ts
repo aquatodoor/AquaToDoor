@@ -77,19 +77,22 @@ test("theme-color și manifestul vin din temă", async ({ page, request }) => {
   expect(manifest.icons[0].src).toBe(`/icon?v=${amprentaTema()}`);
 });
 
-test("iconița este desenată cu culorile temei", async ({ page }) => {
+test("iconița este semnul din siglă, pe alb", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^\/icon\b/);
   const { latime, culori } = await pixeli(page, "/icon", [
-    // fondul, bara literei și linia de sub ea
+    // fondul, apoi A și D
     [20, 256],
-    [256, 299],
-    [256, 430],
+    [160, 230],
+    [400, 170],
   ]);
   expect(latime).toBe(512);
-  aceeasiCuloare(culori[0], "primary", 2);
-  aceeasiCuloare(culori[1], "suprafata", 2);
-  aceeasiCuloare(culori[2], "secondary", 2);
+  aceeasiCuloare(culori[0], "suprafata", 2);
+  // albastrul siglei: canalul albastru domină
+  for (const [r, g, b] of culori.slice(1)) {
+    expect(b).toBeGreaterThan(150);
+    expect(b - Math.max(r, g)).toBeGreaterThan(40);
+  }
 });
 
 test("imaginea Open Graph este desenată cu culorile temei", async ({ page }) => {
@@ -100,10 +103,11 @@ test("imaginea Open Graph este desenată cu culorile temei", async ({ page }) =>
   // amprenta temei, apoi cea a titlului
   expect(search).toMatch(new RegExp(`^\\?v=${amprentaTema()}-[0-9a-f]{8}$`));
 
-  // fundalul este fotografia de sus; din temă vin linia de deasupra titlului și textul
-  const imagine = await pixeli(page, pathname + search, [[108, 92]]);
+  // fundalul este fotografia de sus, cu sigla deasupra titlului; din temă vine culoarea textului
+  const imagine = await pixeli(page, pathname + search, [[96, 88]]);
   expect([imagine.latime, imagine.inaltime]).toEqual([1200, 630]);
-  aceeasiCuloare(imagine.culori[0], "primary", 2);
+  const [r, , b] = imagine.culori[0];
+  expect(b - r).toBeGreaterThan(60);
 
   // titlul este scris cu ink: cel puțin un punct de pe mijlocul primului rând
   const titlu = await pixeli(

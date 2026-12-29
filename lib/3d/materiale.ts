@@ -46,30 +46,6 @@ export const apa = (distanta = 14) =>
 export const picatura = () =>
   fizic({ color: culoare("suprafata"), roughness: 0, transmission: 1, ior: 1.333, thickness: 0.05 });
 
-export const sticlaPahar = () =>
-  fizic({
-    color: culoare("suprafata"),
-    roughness: 0,
-    transmission: 1,
-    ior: 1.5,
-    thickness: 0.06,
-    attenuationColor: culoare("apa-pal", 0.4),
-    attenuationDistance: 3,
-  });
-
 /** Capacul și mânerul: polietilenă colorată. */
-export const plastic = (nume: NumeCuloare = "primary") =>
-  fizic({ color: culoare(nume), roughness: 0.32, ior: 1.5, clearcoat: 0.4, clearcoatRoughness: 0.2 });
-
-/** Folia termocontractibilă a baxului: ușor lăptoasă, cu luciu tăios. */
-export const folie = () =>
-  fizic({
-    color: culoare("suprafata"),
-    roughness: 0.12,
-    transmission: 0.975,
-    ior: 1.65,
-    clearcoat: 1,
-    clearcoatRoughness: 0.025,
-    thickness: 0,
-    side: DoubleSide,
-  });
+export const plastic = (hex: string) =>
+  fizic({ color: new Color(hex), roughness: 0.32, ior: 1.5, clearcoat: 0.4, clearcoatRoughness: 0.2 });

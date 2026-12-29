@@ -14,7 +14,8 @@ test.describe.configure({ mode: "default" });
 /** Plafonul din PROMPT.md, Task 06. */
 const PLAFON_GZIP = 300 * 1024;
 
-const scena = (page: Page) => page.locator("[data-scena]");
+/** Scena de sus; apa animată din subsol are testele ei în peisaj.spec.ts. */
+const scena = (page: Page) => page.locator("[data-scena]:not([data-subsol] *)");
 
 /** Adresele scripturilor cerute de pagină. */
 function scripturi(page: Page) {
@@ -49,7 +50,7 @@ for (const [nume, latime, inaltime] of [
     page.on("pageerror", (e) => erori.push(e.message));
     await animata(page);
     const img = await page.locator("[data-loc-scena] img").boundingBox();
-    const panza = await page.locator("[data-scena] canvas").boundingBox();
+    const panza = await scena(page).locator("canvas").boundingBox();
     for (const cheie of ["x", "y", "width", "height"] as const) {
       expect(Math.abs(img![cheie] - panza![cheie]), cheie).toBeLessThan(1.5);
     }
@@ -151,7 +152,7 @@ test("pe un dispozitiv care nu ține pasul rămâne imaginea", async ({ page }) 
   });
   // aici revenirea pentru cadență rămâne pornită: ea este cea verificată
   await animata(page, "/design-system?scena=3d");
-  await expect(page.locator("[data-scena] canvas")).toHaveCount(0, { timeout: 30_000 });
+  await expect(scena(page).locator("canvas")).toHaveCount(0, { timeout: 30_000 });
   await expect(scena(page)).toHaveAttribute("data-scena", "statica");
   await expect(page.locator("[data-loc-scena] img")).toBeVisible();
 });
@@ -168,7 +169,12 @@ test("în afara ecranului randarea se oprește", async ({ page }) => {
 test("la navigare repetată nu se adună contexte grafice", async ({ page }) => {
   await page.addInitScript(() => {
     const vii: WebGL2RenderingContext[] = [];
-    Object.assign(window, { contexteVii: () => vii.filter((c) => !c.isContextLost()).length });
+    // apa din subsolul paginii deschise are contextul ei; unul rămas de la o pagină închisă se numără
+    const alSubsolului = (c: WebGL2RenderingContext) => {
+      const panza = c.canvas as HTMLCanvasElement;
+      return panza.isConnected && panza.closest("[data-subsol]") !== null;
+    };
+    Object.assign(window, { contexteVii: () => vii.filter((c) => !c.isContextLost() && !alSubsolului(c)).length });
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) {
       const context = (original as (...x: unknown[]) => unknown).apply(this, a);
@@ -187,7 +193,7 @@ test("la navigare repetată nu se adună contexte grafice", async ({ page }) => 
     await expect.poll(vii, { timeout: 10_000 }).toBe(0);
     await page.goBack();
     await expect(scena(page)).toHaveAttribute("data-scena", "animata", { timeout: 30_000 });
-    await expect(page.locator("canvas")).toHaveCount(1);
+    await expect(scena(page).locator("canvas")).toHaveCount(1);
     await expect.poll(vii).toBe(1);
   }
 });

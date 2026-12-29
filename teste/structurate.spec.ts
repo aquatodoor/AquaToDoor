@@ -47,11 +47,15 @@ test("datele necompletate ale firmei nu se publică", () => {
   // cât timp config/site.ts nu are date reale
   if (site.contact.adresaPunctLucru === DE_COMPLETAT) {
     expect(afacereLocala()).toBeNull();
-    for (const camp of ["telephone", "address", "legalName", "taxID", "sameAs", "logo"]) {
+    for (const camp of ["telephone", "address", "legalName", "taxID", "sameAs"]) {
       expect(organizatie()).not.toHaveProperty(camp);
     }
-    expect(organizatie().name).toBe("apapotabila.md");
   }
+  expect(organizatie()).toMatchObject({ name: "AquaToDoor", logo: `${RADACINA}/sigla.png` });
+  // fără nume de brand rămâne domeniul, fără siglă
+  const faraBrand = organizatie({ ...site, brand: { nume: DE_COMPLETAT } });
+  expect(faraBrand.name).toBe("apapotabila.md");
+  expect(faraBrand).not.toHaveProperty("logo");
 
   // cât timp nicio pagină nu le arată, datele completate rămân în afara paginilor
   expect(Object.keys(organizatie(completa)).sort()).toEqual(["@id", "@type", "logo", "name", "url"]);
@@ -97,6 +101,8 @@ test("produsul: preț, disponibilitate și preț pe litru; livrare și retur num
   for (const camp of ["shippingDetails", "hasMerchantReturnPolicy", "aggregateRating", "review", "brand"]) {
     expect(text).not.toContain(`"${camp}"`);
   }
+
+  expect(produs({ ...exemplu, marca: "AquaToDoor" })[0].brand).toEqual({ "@type": "Brand", name: "AquaToDoor" });
 
   const [complet] = produs({
     ...exemplu,

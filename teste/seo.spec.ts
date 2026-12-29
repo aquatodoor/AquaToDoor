@@ -273,6 +273,23 @@ test("metadata este în head, fără hreflang cât timp există o singură limb�
   expect(html).not.toContain("hreflang");
 });
 
+test("sigla: în antet cu numele brandului, ca fișier și în datele structurate", async ({ page, request }) => {
+  await page.goto("/");
+  const sigla = page.locator("header img[src^='/sigla.svg']");
+  await expect(sigla).toHaveAttribute("alt", "AquaToDoor");
+  expect(await sigla.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "AquaToDoor");
+  expect(await page.locator('script[type="application/ld+json"]').allInnerTexts()).toEqual(
+    expect.arrayContaining([expect.stringContaining(`"logo":"${PRINCIPAL}/sigla.png"`)]),
+  );
+
+  const png = await request.get("/sigla.png");
+  expect(png.headers()["content-type"]).toBe("image/png");
+  const { width, height } = await sharp(await png.body()).metadata();
+  // Google cere cel puțin 112 x 112
+  expect(Math.min(width!, height!)).toBeGreaterThanOrEqual(112);
+});
+
 test("iconițele și manifestul", async ({ request }) => {
   const manifest = await (await request.get("/manifest.webmanifest")).json();
   expect(manifest.icons.map((i: { sizes: string }) => i.sizes)).toEqual(["512x512", "192x192", "512x512"]);
@@ -600,7 +617,8 @@ test("titlurile se compară literal: parantezele și semnele nu sunt expresii re
     // titlul compus al unui produs și cel implicit al unei pagini fixe
     const html = await (await request.get("/produs/produs-de-test-9-litri")).text();
     await refuzata(`Ca produsul ${id}`, html.match(/<title>(.*?)<\/title>/)![1], "/produs/produs-de-test-9-litri");
-    await refuzata(`Ca produsele ${id}`, ro.seo.pagini.produse.titlu, "/produse");
+    const produse = await (await request.get("/produse")).text();
+    await refuzata(`Ca produsele ${id}`, produse.match(/<title>(.*?)<\/title>/)![1], "/produse");
   } finally {
     await db.categorieBlog.deleteMany({ where: { OR: [{ nume: { endsWith: id } }, { id: existenta.id }] } });
     await invalideaza(baseURL!);

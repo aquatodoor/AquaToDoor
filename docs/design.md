@@ -28,7 +28,8 @@ node scripts/randare/randeaza.mts erou --ciorna   una, mică și rapidă
 - Scriptul rulează `.ts` fără build, deci numai sintaxă care se poate șterge (fără `enum`, fără câmpuri declarate în constructor).
 - Prin bidon se vede ce e în spate, răsturnat: un obiect mic și închis în fundal arată ca o impuritate în apă. Din același motiv, în compozițiile cu mai multe produse bidonul nu stă în fața altuia.
 - Semne care trădează o randare și se evită: picături la pași egali, dale repetate sau caustice în caroiaj (fundul se presară, lumina vine din zgomot), obiecte fără umbră de contact, coroane de stropi simetrice.
-- Etichetele se citesc la fel de clar oriunde: peste ele folia baxului este netedă și fără reflexe tari, iar sticlele din spate nu lasă să se vadă o etichetă pe jumătate (`lib/3d/sticla.ts`).
+- Produsele (`npm run produse`) sunt randate cu Blender: `scripts/produse/produs.py` construiește bidonul, sticlele, baxul și paharul, `eticheta.mts` desenează eticheta cu sigla. Cere `BLENDER=calea spre blender.exe` și o placă RTX. Aceeași etichetă stă și pe bidonul din scena de sus.
+- Etichetele se citesc clar oriunde, inclusiv prin folia baxului.
 
 ## 2. Tipografie
 
@@ -125,7 +126,7 @@ Componentele client sunt numai cele cu interacțiune: `AdaugaInCos`, `SelectorCa
 
 ### Imaginea de distribuire
 
-`componente/grafica/ImagineOg.tsx`: scena de sus (`resurse/randari/og-fundal.jpg`), cu titlul paginii în cer și domeniul dedesubt. Ruta `/og` o trimite ca JPEG (circa 100 KB); ca PNG, cu fotografie în fundal, trecea de 600 KB. Imaginile se desenează la build, într-o funcție cu `"use cache"`.
+`componente/grafica/ImagineOg.tsx`: scena de sus (`resurse/randari/og-fundal.jpg`), cu sigla și titlul paginii în cer și domeniul dedesubt. Ruta `/og` o trimite ca JPEG (circa 100 KB); ca PNG, cu fotografie în fundal, trecea de 600 KB. Imaginile se desenează la build, într-o funcție cu `"use cache"`.
 
 ## 7. Mișcare
 
@@ -147,6 +148,7 @@ Scurtă și discretă (`ease-apa`), numai pe `transform` și `opacity`: `animate
 - Cerute de proprietar: munți, verdeață și izvor, realiste. Valea și izvorul sunt pe prima pagină; lacul încheie prima pagină, `/produse` și `/blog` (`AjutorCantitate`). Textul nu stă niciodată peste brazi sau stânci: `componente/magazin/Peisaj.tsx` are pentru asta patru așezări.
 - Sunt scene Blender construite în cod (`scripts/peisaje/`), cu modele scanate, relief real și, la izvor, apă simulată fizic. Browserul primește fotografia randată, o hartă mică (adâncime, frunziș, apă) și filmul apei. Motorul e WebGL direct, fără three.
 - Mișcarea: camera alunecă puțin la derulare și după cursor, frunzișul tremură, umbrele norilor trec, apa curge. Pornește de la zero, după topire. Condițiile în care rămâne fotografia sunt cele de mai sus.
+- Apa de deasupra subsolului se mișcă pe toate paginile, cu același motor și un shader al ei (`APA`): undele tulbură fundul și lumina se plimbă pe el. E mică, deci e singura care poate merge lângă altă scenă; departe de ecran se închide.
 - Sunt imagini de prezentare. Textul de lângă ele nu spune și nu sugerează că apa vândută vine de acolo.
 
 **Prima pagină (`app/[limba]/(magazin)/page.tsx`, `componente/acasa/`)**
@@ -171,4 +173,4 @@ Scurtă și discretă (`ease-apa`), numai pe `transform` și `opacity`: `animate
 - `FurnizorToast` e în layout-ul magazinului; sub `lg` mesajele stau deasupra barei de jos.
 - Un antet lipit sus (Task 10) trebuie să țină cont de mesajele toast, care pe telefon apar sus.
 - Fonturile imaginilor Open Graph sunt în `resurse/fonturi/`; un caracter nou în afara latinei și chirilicei cere refacerea fișierelor.
-- Logoul și numele brandului lipsesc: etichetele din randări au numai volumul și „apă potabilă”.
+- Sigla AquaToDoor stă în `config/sigla.ts`, cu culorile ei (nu urmează tema). De acolo ies `/sigla.svg` (antet, meniu, subsol), `/sigla.png` (datele structurate), iconițele, imaginile de distribuire și etichetele produselor.

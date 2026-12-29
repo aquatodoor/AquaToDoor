@@ -17,8 +17,8 @@ Pașii de lansare și ce e deja verificat: `docs/lansare.md`.
 
 Se completează într-un singur fișier, `config/site.ts`. Ce nu se aplică (de exemplu codul TVA sau Viber) rămâne șir gol: `""`. `npm run check:launch` arată ce mai lipsește.
 
-- [ ] Numele comercial al brandului
-- [ ] Eticheta reală a produselor. În imagini e una neutră, numai cu volumul și „apă potabilă”
+- [x] Numele comercial al brandului: AquaToDoor
+- [ ] Eticheta reală a produselor. În imagini e una desenată cu sigla ta, volumul, „apă potabilă” și adresa site-ului; trimite-o pe cea tipărită, dacă arată altfel
 - [ ] Denumirea juridică, IDNO, adresa juridică
 - [ ] Codul TVA, dacă firma e plătitoare
 - [ ] Telefon și email pentru clienți
@@ -27,7 +27,7 @@ Se completează într-un singur fișier, `config/site.ts`. Ce nu se aplică (de 
 - [ ] Rețele sociale, Viber, Telegram, WhatsApp, dacă există. Se scriu ca legături (`https://wa.me/373…`, `https://t.me/nume`, `viber://chat?number=%2B373…`); un număr simplu nu apare pe site
 - [ ] Pentru harta de pe `/contact`: `coordonate` în `config/site.ts`, ca "47.0245, 28.8323" (în Google Maps, clic dreapta pe loc). Fără adresa punctului de lucru, secțiunea „Unde ne găsești” nu apare; fără coordonate, apare adresa fără hartă. Harta e de la OpenStreetMap și se încarcă numai la clic: de trecut în politica de cookies și confidențialitate (Task 20)
 - [ ] Mesajele din pagina de contact vin în panou, la „Mesaje”, și ca notificare (email și Telegram, cu numele, telefonul sau emailul și textul): intră în politica de confidențialitate (Task 20). Confirmă că răspunzi la ele
-- [ ] Logo, dacă există
+- [x] Logo: redesenat ca vector după imaginea trimisă (`config/sigla.ts`). Dacă ai fișierul original (SVG, AI sau PDF), trimite-l
 
 ## Produse (înainte de lansare)
 
@@ -74,7 +74,7 @@ Fără chei, mesajele nu pleacă nicăieri: în dezvoltare se scriu în fișiere
 ## Căutare și distribuire (SEO)
 
 - [ ] **Confirmă localitățile de livrare.** Cât timp nu le știm, titlurile și descrierile spun „în Moldova”, nu „în Chișinău”. După confirmare, orașul intră în titluri, unde se caută cel mai des („livrare apă Chișinău”)
-- [ ] Numele brandului: se adaugă singur la titluri, imagini de distribuire și manifest
+- [x] Numele brandului: apare în titluri, imagini de distribuire și manifest
 - [ ] Texte proprii pentru categorii (introducere, titlu și descriere în panou). Cele compuse automat sunt corecte, dar generale
 - [ ] **Citește textele celor trei categorii** (introducere, textul de sub grilă și întrebările). Sunt scrise în cod (`dictionare/ro.ts`, `texteCategorii`) și apar cât timp panoul nu are altele. Spun că **confirmăm comanda telefonic** și că **plata se face la livrare**, ca restul site-ului: confirmă că așa lucrezi. O categorie nouă din panou are nevoie de texte proprii
 - [ ] Opțional: titlul și descrierea din Google pentru prima pagină, Produse, Oferte și Blog (panou, „Pagini”). Fără ele se folosesc textele din cod
@@ -157,7 +157,7 @@ Se aplică varianta recomandată. Spune dacă vrei altfel; schimbarea e ieftină
 | Cât de devreme se programează o livrare | cu cel mult 60 de zile înainte | alt număr de zile |
 | Comandă anulată sau returnată | la anulare stocul revine singur; la retur îl corectezi tu, după ce verifici marfa | stocul revine și la retur |
 | Imaginile încărcate | până există Cloudflare R2, stau pe discul calculatorului sau serverului | |
-| Iconița și imaginea de distribuire | iconiță provizorie (inițiala „A” peste o linie); la distribuire, fotografia produsului sau a ofertei lângă titlu, iar pe paginile fără fotografie scena de sus | logoul tău, dacă există; din panou poți pune o imagine proprie pentru fiecare pagină |
+| Iconița și imaginea de distribuire | iconița este semnul din siglă; la distribuire, sigla, fotografia produsului sau a ofertei lângă titlu, iar pe paginile fără fotografie scena de sus | din panou poți pune o imagine proprie pentru fiecare pagină |
 
 ## Livrare și returnare (înainte de lansare)
 

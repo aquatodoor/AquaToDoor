@@ -1,3 +1,4 @@
+import { cadre, siglaData } from "@/config/sigla";
 import { culoriHex } from "@/lib/culoare";
 
 /*
@@ -8,7 +9,12 @@ import { culoriHex } from "@/lib/culoare";
  */
 
 const domeniu = { display: "flex", fontFamily: "Manrope", fontSize: 28 };
-const linie = (culoare: string) => ({ display: "flex", width: 72, height: 8, backgroundColor: culoare });
+const LATIME_SIGLA = 340;
+
+const Sigla = () => (
+  // eslint-disable-next-line @next/next/no-img-element -- ImageResponse desenează numai <img>
+  <img src={siglaData()} width={LATIME_SIGLA} height={Math.round((LATIME_SIGLA * cadre.intreaga.inaltime) / cadre.intreaga.latime)} alt="" />
+);
 
 function Titlu({ text, marime, culoare }: { text: string; marime: number; culoare: string }) {
   return (
@@ -37,8 +43,8 @@ export function ImagineOg({ titlu, semnatura, fundal }: { titlu: string; semnatu
     <div style={{ display: "flex", position: "relative", width: "100%", height: "100%", backgroundColor: c.spuma }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse desenează numai <img> */}
       <img src={fundal} width={1200} height={630} alt="" style={{ position: "absolute", top: 0, left: 0 }} />
-      <div style={{ display: "flex", flexDirection: "column", width: 680, padding: "88px 0 0 72px" }}>
-        <div style={linie(c.primary)} />
+      <div style={{ display: "flex", flexDirection: "column", width: 680, padding: "64px 0 0 72px" }}>
+        <Sigla />
         <Titlu text={titlu} marime={titlu.length > 45 ? 56 : 68} culoare={c.ink} />
         <div style={{ ...domeniu, marginTop: 24, fontSize: 30, color: c.ink }}>{semnatura}</div>
       </div>
@@ -90,11 +96,11 @@ export function ImagineOgFoto({
           flexDirection: "column",
           justifyContent: "space-between",
           width: 640,
-          padding: "88px 0 64px 72px",
+          padding: "64px 0 64px 72px",
         }}
       >
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={linie(c.primary)} />
+          <Sigla />
           <Titlu text={titlu} marime={titlu.length > 45 ? 50 : 62} culoare={c.ink} />
           {detaliu && (
             <div style={{ display: "flex", marginTop: 28, fontFamily: "Manrope", fontSize: 32, lineHeight: 1.4, color: c.ink }}>
