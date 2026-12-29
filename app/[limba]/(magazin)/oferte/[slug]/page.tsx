@@ -20,7 +20,7 @@ import { getRedirect } from "@/lib/date/redirecturi";
 import { listaZone, pragLivrare } from "@/lib/date/in-limba";
 import { cx } from "@/lib/cx";
 import { incape } from "@/lib/incape";
-import { formatLei, formatLitri, procentReducere } from "@/lib/preturi/format";
+import { formatLei, formatMarime, procentReducere } from "@/lib/preturi/format";
 import { pune } from "@/lib/seo/compune";
 import { metadataNegasit, metadataOferta } from "@/lib/seo/pagini";
 
@@ -269,9 +269,9 @@ export default async function Pagina({ params }: PageProps<"/[limba]/oferte/[slu
                     </Link>
                   </h3>
                   <p className="text-sm text-ink-slab">
-                    {p.unitati > 1 && `${p.unitati} × `}
-                    {formatLitri(p.volumMl)} {dict.componente.card.litru}
-                    {!incheiata && `, ${pune(t.bucati, { n: String(p.cantitate) })}`}
+                    {[formatMarime(p.volumMl, p.unitati, dict.componente.card), incheiata ? "" : pune(t.bucati, { n: String(p.cantitate) })]
+                      .filter(Boolean)
+                      .join(", ")}
                   </p>
                 </div>
                 {deCumparat && (

@@ -71,7 +71,7 @@ Dacă recipientul se returnează, păstrează-l la umbră și într-un loc curat
 
 ## Cât să comanzi ca să nu stea mult
 
-O comandă potrivită consumului înseamnă mai puțin spațiu ocupat și apă care nu stă luni întregi în debara. Calculează [câtă apă îți trebuie pe săptămână](/blog/cata-apa-sa-comanzi-pentru-familie), apoi alege [bidoane de 9 litri](/produse/apa-9-litri), [sticle mici](/produse/sticle-mici) sau [pachete](/produse/pachete). Pentru birouri există pagina [pentru companii](/pentru-companii).
+O comandă potrivită consumului înseamnă mai puțin spațiu ocupat și apă care nu stă luni întregi în debara. Calculează [câtă apă îți trebuie pe săptămână](/blog/cata-apa-sa-comanzi-pentru-familie), apoi alege [bidoane de 9 litri](/produse/bidoane), [sticle mici](/produse/sticle-mici) sau [pachete](/produse/pachete). Pentru birouri există pagina [pentru companii](/pentru-companii).
 
 ## Surse
 

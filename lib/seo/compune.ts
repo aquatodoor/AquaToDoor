@@ -5,7 +5,7 @@
  */
 import type { IdRuta } from "@/config/rute";
 import type { Dictionar } from "@/dictionare/ro";
-import { formatLei, formatLitri, pretPeLitru } from "@/lib/preturi/format";
+import { formatLei, formatLitri, formatMarime, pretPeLitru } from "@/lib/preturi/format";
 import { cuBrand } from "@/lib/seo/nume";
 import { compuneDescriere, compuneTitlu, curata, descriere, taie, titlu } from "@/lib/seo/text";
 
@@ -21,16 +21,14 @@ export const efectiv = (seo: { titlu?: string | null; descriere?: string | null 
   descriere: seo?.descriere || compus.descriere,
 });
 
-/** `9 L` sau `12 × 0,5 L`. */
-export function cantitate(volumMl: number, unitati: number, dict: Dictionar) {
-  return `${unitati > 1 ? `${unitati} × ` : ""}${formatLitri(volumMl)} ${dict.componente.card.litru}`;
-}
+/** `9 L`, `12 × 0,5 L` sau `50 buc.`. */
+export const cantitate = (volumMl: number, unitati: number, dict: Dictionar) => formatMarime(volumMl, unitati, dict.componente.card);
 
 /** Ce lipsește din nume ca să se vadă cât se cumpără; gol când numele spune deja. */
 export function lipsaCantitate(nume: string, volumMl: number, unitati: number, dict: Dictionar) {
   const litri = formatLitri(volumMl).replace(",", "[.,]");
   const volum = new RegExp(`(?<![\\d.,])(${litri}\\s*(l|litri|litru)|${volumMl}\\s*ml)(?![\\p{L}\\d])`, "iu");
-  if (!volum.test(nume)) return cantitate(volumMl, unitati, dict);
+  if (volumMl > 0 && !volum.test(nume)) return cantitate(volumMl, unitati, dict);
   const bucati = new RegExp(
     `(?<![\\d.,])${unitati}\\s*(×|x(?!\\p{L})|buc|sticle|bidoane)|(pachet|bax|set) (de )?${unitati}(?!\\d)`,
     "iu",
@@ -54,7 +52,8 @@ export function textProdus(
   p: { nume: string; volumMl: number; unitati: number; pret: number; rezumat: string },
   dict: Dictionar,
 ): TextSeo {
-  const { adaosTitlu, propozitii, produs } = dict.seo;
+  const { adaosTitlu, propozitii } = dict.seo;
+  const produs = p.pret <= 0 ? dict.seo.produsLaCerere : p.volumMl > 0 ? dict.seo.produs : dict.seo.produsFaraLitri;
   const valori = { pret: formatLei(p.pret), peLitru: formatLei(pretPeLitru(p.pret, p.volumMl, p.unitati)) };
   const numeLa = (maxim: number) => numeCuCantitate(p.nume, p.volumMl, p.unitati, dict, maxim);
   // numele se scurtează cât să încapă și restul primei propoziții

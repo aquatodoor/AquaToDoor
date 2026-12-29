@@ -51,6 +51,7 @@ export default async function PaginaComanda() {
           livrare: { ...c.livrare, moneda: c.moneda },
           fotografie: dict.cos.fotografie,
           litru: c.card.litru,
+          bucati: c.card.bucati,
           moneda: c.moneda,
         }}
       />

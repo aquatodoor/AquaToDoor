@@ -25,14 +25,24 @@ export function leiPentruCamp(bani: number): string {
   return `${Math.floor(bani / 100)}${rest ? `,${String(rest).padStart(2, "0")}` : ""}`;
 }
 
-/** Prețul pe litru, în bani, rotunjit o singură dată. */
+/** Prețul pe litru, în bani, rotunjit o singură dată; 0 când nu există (nu e apă sau n-are preț). */
 export function pretPeLitru(pret: number, volumMl: number, unitati = 1): number {
+  if (volumMl <= 0) return 0;
   return Math.round((pret * 1000) / (volumMl * unitati));
 }
 
 /** `9000` -> `9`, `500` -> `0,5`, `1500` -> `1,5`. */
 export function formatLitri(volumMl: number): string {
   return String(volumMl / 1000).replace(".", ",");
+}
+
+/**
+ * Mărimea de pe card: `9 L`, `12 × 0,5 L` sau, la ce nu e apă (volum 0),
+ * `50 buc.`; goală la o singură bucată.
+ */
+export function formatMarime(volumMl: number, unitati: number, texte: { litru: string; bucati: string }): string {
+  if (volumMl <= 0) return unitati > 1 ? `${unitati} ${texte.bucati}` : "";
+  return `${unitati > 1 ? `${unitati} × ` : ""}${formatLitri(volumMl)} ${texte.litru}`;
 }
 
 /** Procentul de reducere dintre prețul vechi real și cel actual. */

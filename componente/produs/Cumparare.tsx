@@ -32,6 +32,8 @@ export type TexteCumparare = {
   treapta: string;
   treaptaUna: string;
   total: string;
+  /** La ce nu e apă. */
+  totalFaraLitri: string;
   garantie: string;
   faraLivrare: string;
   bara: string;
@@ -144,10 +146,12 @@ export function Cumparare({
             </s>
           )}
         </p>
-        <p>
-          <span className="block text-sm text-ink-slab">{texte.peLitru}</span>
-          <span className="font-titlu text-2xl whitespace-nowrap tabular-nums">{lei(pretPeLitru(pret, volumMl, unitati))}</span>
-        </p>
+        {volumMl > 0 && (
+          <p>
+            <span className="block text-sm text-ink-slab">{texte.peLitru}</span>
+            <span className="font-titlu text-2xl whitespace-nowrap tabular-nums">{lei(pretPeLitru(pret, volumMl, unitati))}</span>
+          </p>
+        )}
       </div>
 
       {oferte.length > 0 && (
@@ -208,7 +212,7 @@ export function Cumparare({
             </div>
             <p aria-live="polite" className="text-sm text-ink-slab">
               <span className="font-bold text-ink">
-                {texte.total
+                {(volumMl > 0 ? texte.total : texte.totalFaraLitri)
                   .replace("{n}", String(cantitate))
                   .replace("{litri}", String((volumMl * unitati * cantitate) / 1000).replace(".", ","))}
                 : <span data-total>{lei(total)}</span>
@@ -235,8 +239,7 @@ export function Cumparare({
             <span className="block font-titlu text-2xl whitespace-nowrap tabular-nums scund:text-lg">{lei(inStoc ? total : pret)}</span>
             <span className="block truncate text-xs text-ink-slab">
               {cantitate > 1 ? `${cantitate} × ${formatLei(Math.round(total / cantitate))} ${texte.moneda}` : texte.peBucata}
-              {" · "}
-              {formatLei(pretPeLitru(total, volumMl, unitati * cantitate))} {texte.peLitruScurt}
+              {volumMl > 0 && ` · ${formatLei(pretPeLitru(total, volumMl, unitati * cantitate))} ${texte.peLitruScurt}`}
             </span>
           </p>
           {inStoc ? (

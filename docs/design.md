@@ -8,29 +8,22 @@ Regulile după care arată site-ul. Toate componentele sunt vizibile la `/design
 
 | Ce | Cum |
 |---|---|
-| Imaginea de sus | pe toată lățimea, bidonul așezat pe o piatră udă în apă limpede, soare cald; titlul HTML stă în cerul ei și pe telefon culcat (`culcat:`); coloana de text rămâne liberă (`componente/magazin/Erou.tsx`) |
+| Imaginea de sus | pe toată lățimea, bidonul așezat pe o piatră udă în apă limpede, soare cald; titlul HTML stă în cerul ei și pe telefon culcat (`culcat:`); coloana de text rămâne fără stropi (`componente/magazin/Erou.tsx`) |
 | Fotografiile de produs | fond deschis albăstrui, aceeași lumină și același unghi, format 4:5, umbră de contact și oglindire în apă; o poză cu paharul, ca reper de mărime |
 | Interfața | suprafețe albe, linii subțiri, colțuri mici și egale, fără ornamente |
 
-Nu facem: frunze sau alt decor vegetal desenat (vegetația apare numai în peisajele randate, la fel de reală ca restul), ilustrații vectoriale (sticle, pietre, picături desenate), gradiente decorative și pete difuze, sticlă mată, rânduri de trei carduri identice cu iconiță, temă întunecată, emoji.
+Nu facem: frunze sau alt decor vegetal desenat (vegetația apare numai în fotografii), ilustrații vectoriale (sticle, pietre, picături desenate), gradiente decorative și pete difuze, sticlă mată, rânduri de trei carduri identice cu iconiță, temă întunecată, emoji.
 
 ## 1.1 Imaginile
 
-Sunt randări proprii, făcute cu Blender (path tracing), nu fotografiile produselor reale; se înlocuiesc cu acestea când există. Sursele și licențele: `docs/surse-imagini.md`.
+Numai imagini statice: proprietarul a cerut poze foarte bune, fără animații și fără scene 3D în pagină (29 decembrie 2026). Sursele și licențele: `docs/surse-imagini.md`.
 
-Regia, cerută de proprietar după d-ora.md, dar pe culori deschise: produsul stă pe o stâncă udă cu mușchi și plante, într-un lac de munte, cu un inel subțire de lumină în spate și apă calmă, cu unde line. Lângă stâncă sar stropi mici și limpezi, mai deși jos și rari sus; fără jeturi mari, pe care proprietarul le-a respins (29 decembrie 2026). Tema: natură, sănătate, viață. Lămâia și paharul cu apă apar unde e loc. Piatra și plantele vin din scanări reale, la scara lor; nimic desenat.
-
-```
-NATURA=... BLENDER=... npm run produse                          toate, la calitate finală
-node scripts/produse/randeaza.mts banner-bidon --ciorna         una, mică și rapidă
-```
-
-- Cum se pregătește dosarul cu modele: `scripts/produse/README.md`. Rezultatul se salvează în `resurse/randari/` și `resurse/erou/` și se comite.
-- La cadrele cu text (scena de sus, bannere) stânga rămâne apă și munte, iar pagina pune peste ea o ceață din `spuma`.
-- Prin bidon se vede ce e în spate, răsturnat: un obiect mic și închis în fundal arată ca o impuritate în apă. Din același motiv, în compozițiile cu mai multe produse bidonul nu stă în fața altuia.
-- Semne care trădează o randare și se evită: picături la pași egali, dale repetate sau caustice în caroiaj (fundul se presară, lumina vine din zgomot), obiecte fără umbră de contact, coroane de stropi simetrice.
-- `scripts/produse/produs.py` construiește bidonul, sticlele, baxul și paharul, `decor.py` decorul, `eticheta.mts` eticheta cu sigla.
+- **Scena de sus** rămâne cea de la început, bidonul pe piatra udă în apă simplă: proprietarul a încercat altele și a cerut-o înapoi. A fost randată cu un trasor propriu, scos din proiect odată cu animația; codul e în istoricul git (`scripts/randare`, commit 8748981).
+- **Peisajele** sunt fotografii adevărate, cu apă albastră sau turcoaz și limpede, nu verde de la oglindirea pădurii.
+- **Produsele, ofertele și bannerele** (`npm run produse`, Blender, placă RTX): produsul e construit în cod, stânca e scanată și uscată, cu culorile ei, iar în spate stă o fotografie. O singură lumină, cerul fotografiat. Fără mușchi sau plante așezate din calculator, fără stropi, inele de lumină și fructe, respinse de proprietar; paharul cu apă rămâne. La bannere stânga e liberă, iar pagina pune peste ea o ceață din `spuma`.
+- Ce trădează o randare și se evită: piatră lucioasă ca lutul ud, doi sori, alb ars, reflexii mărunte pe folie, goluri negre sub stâncă, obiecte fără umbră de contact.
 - Etichetele se citesc clar oriunde, inclusiv prin folia baxului.
+- Nu sunt fotografiile produselor reale și se înlocuiesc cu acestea când există.
 
 ## 2. Tipografie
 
@@ -86,7 +79,7 @@ Numai din `config/theme.ts` și `config/nuante.ts`. Perechile text–fundal perm
 |---|---|
 | `accent` | **numai cumpărare și oferte**: „Adaugă”, „Comandă”, eticheta de reducere. Dacă apare în altă parte, nu mai înseamnă nimic |
 | `primary` | brand, linkuri, focus, acțiuni care nu cumpără |
-| `secondary`, `apa*` | apă: niveluri, selecție de text, scene 3D |
+| `secondary`, `apa*` | apă: niveluri, selecție de text |
 | `adanc` | stare apăsată |
 | `nisip`, `piatra*` | panouri calde, margini |
 | `spuma`, `fundal`, `suprafata` | fundaluri luminoase |
@@ -135,28 +128,18 @@ Scurtă și discretă (`ease-apa`), numai pe `transform` și `opacity`: `animate
 
 ## 8. Ce urmează
 
-**Scena vie (Task 06, `componente/3d/`)**
-- Nu redesenează scena în timp real: un model randat în browser arată mai slab decât fotografia. Peste fotografia din `<picture>` stă o pânză WebGL cu același motor ca al peisajelor: fotografia cu adâncime, frunzele care tremură și filmul apei.
-- Filmul e o buclă de 4 s din aceeași scenă și aceeași cameră: unde line care pornesc de la stâncă și stropi care zboară pe arcul lor; toate se întorc de unde au plecat. Începe exact cu clipa fotografiei. Bidonul și stânca rămân pixelii fotografiei.
-- Straturile sunt în `resurse/erou/`, câte unul pentru cadrul lat, înalt și panoramic; `npm run check:3d` verifică să existe și să fie sub 900 KB.
-- Rămâne fotografia: mișcare redusă, economisire de date, sub 4 GB sau 4 nuclee, fără WebGL2 cu placă grafică reală, dacă browserul nu redă singur filmul sau dacă se pierde contextul. Sub 42 de cadre pe secundă scena trece la 70% din rezoluție, iar dacă nici așa nu ține pasul rămâne fotografia. `?scena=3d|static` forțează varianta (nu în producție).
-- O scenă se pune cu `<PornitorScena peisaj="…" />` lângă `<picture>`; e activă cel mult una (`componente/3d/coordonator.ts`): următoarea pornește când cea veche s-a depărtat de ecran sau i se mai vede doar o margine.
-
-**Peisajele (`componente/magazin/Peisaj.tsx`, `componente/3d/peisaj/`)**
-- Cerute de proprietar: munți, verdeață și izvor, realiste. Valea și izvorul sunt pe prima pagină; lacul încheie prima pagină, `/produse` și `/blog` (`AjutorCantitate`). Textul nu stă niciodată peste brazi sau stânci: `componente/magazin/Peisaj.tsx` are pentru asta patru așezări.
-- Sunt scene Blender construite în cod (`scripts/peisaje/`), cu modele scanate, relief real și, la izvor, apă simulată fizic. Browserul primește fotografia randată, o hartă mică (adâncime, frunziș, apă) și filmul apei. Motorul e WebGL direct.
-- Mișcarea: camera alunecă puțin la derulare și după cursor, frunzișul tremură, umbrele norilor trec, apa curge. Pornește de la zero, după topire. Condițiile în care rămâne fotografia sunt cele de mai sus.
-- Apa de deasupra subsolului se mișcă pe toate paginile, cu același motor și un shader al ei (`APA`): undele tulbură fundul și lumina se plimbă pe el. E mică, deci e singura care poate merge lângă altă scenă; departe de ecran se închide.
-- Sunt imagini de prezentare. Textul de lângă ele nu spune și nu sugerează că apa vândută vine de acolo.
+**Peisajele (`componente/magazin/Peisaj.tsx`)**
+- Valea și izvorul sunt pe prima pagină; lacul încheie prima pagină, `/produse` și `/blog` (`AjutorCantitate`). Textul nu stă peste brazi sau stânci: componenta are pentru asta trei așezări.
+- Textul de lângă ele nu spune și nu sugerează că apa vândută vine de acolo.
 
 **Prima pagină (`app/[limba]/(magazin)/page.tsx`, `componente/acasa/`)**
 - O secțiune fără date reale nu apare. Capul unei secțiuni: `TitluSectiune` (linie, titlu, o frază concretă).
 - Comanda rapidă e o foaie de comandă cu rânduri joase, nu carduri; primul „Adaugă” rămâne în primele două ecrane de telefon (`teste/acasa.spec.ts`).
 - Produsele populare se trag cu degetul pe telefon; categoriile stau ca pe un raft, cu lățimi 5/4/3 și aceeași linie de jos.
-- Pe tabletă în picioare (`tableta:`) fotografia de sus stă jos, la 28rem, ca stânca să nu fie tăiată; la 1024-1279 px produsul e la 30% în `object-position`.
+- Pe tabletă în picioare (`tableta:`) fotografia de sus stă jos, la 28rem; la 1024-1279 px produsul e la 30% în `object-position`.
 
 **Pentru companii (`componente/companii/`)**
-- Scena de sus este randarea de birou, fără 3D: stă în dreapta, iese din grilă și se pierde în fond. Fondul secțiunii urmează culorile randării.
+- Imaginea de sus este `oferta-birou`: stă în dreapta, iese din grilă și se pierde în fond. Fondul secțiunii urmează culorile randării.
 - Calculatorul desenează nivelul apei din stoc pe patru săptămâni (dinți de fierăstrău); reducerile la volum coboară în trepte.
 
 **Lista de produse și categoriile (`componente/catalog/`)**

@@ -1,8 +1,8 @@
 import "server-only";
-/** Disponibilitatea arătată pe site: un pachet depinde de componentele lui (4.2). */
+/** Disponibilitatea arătată pe site: un pachet depinde de componentele lui (4.2); fără preț nu se poate comanda. */
 import { prisma } from "./client";
 
-type CuStoc = { tip: string; stoc: number; componente: { produsId: string; cantitate: number }[] };
+type CuStoc = { tip: string; pret: number; stoc: number; componente: { produsId: string; cantitate: number }[] };
 
 export async function calculeazaDisponibilitate<P extends CuStoc>(produse: P[]): Promise<(P & { inStoc: boolean })[]> {
   const ids = [...new Set(produse.flatMap((p) => (p.tip === "PACHET" ? p.componente.map((c) => c.produsId) : [])))];
@@ -11,8 +11,9 @@ export async function calculeazaDisponibilitate<P extends CuStoc>(produse: P[]):
   return produse.map((p) => ({
     ...p,
     inStoc:
-      p.tip === "PACHET" && p.componente.length
+      p.pret > 0 &&
+      (p.tip === "PACHET" && p.componente.length
         ? p.componente.every((c) => (stoc.get(c.produsId) ?? 0) >= c.cantitate)
-        : p.stoc > 0,
+        : p.stoc > 0),
   }));
 }

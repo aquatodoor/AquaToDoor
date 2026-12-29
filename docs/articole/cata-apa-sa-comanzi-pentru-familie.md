@@ -40,7 +40,7 @@ Cele trei coloane sunt scenarii de planificare, nu recomandări de consum.
 | 4 | 4 | 5 | 7 |
 | 5 | 4 | 6 | 8 |
 
-Vezi formatele și prețurile la [apă în bidoane de 9 litri](/produse/apa-9-litri).
+Vezi formatele și prețurile la [apă în bidoane de 9 litri](/produse/bidoane).
 
 ## Ce spun valorile de referință despre consum
 

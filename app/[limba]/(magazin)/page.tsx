@@ -95,9 +95,9 @@ export default async function Acasa() {
   const rapide = [...inStoc].sort((a, b) => (vanzari[b.slug] ?? 0) - (vanzari[a.slug] ?? 0)).slice(0, 3);
   // fără repetiții: ce e deja în comanda rapidă nu mai apare o dată
   const populare = produse.filter((p) => p.popular && !rapide.includes(p)).slice(0, 4);
-  const ieftin = [...inStoc].sort((a, b) => peLitru(a) - peLitru(b));
+  const ieftin = inStoc.filter((p) => p.volumMl > 0).sort((a, b) => peLitru(a) - peLitru(b));
   const oferteActive = oferte.filter((o) => o.pret !== null).slice(0, 2);
-  const categoriiPline = categorii.filter((c) => c.dePret !== null);
+  const categoriiPline = categorii.filter((c) => c.produse > 0);
   const intrebari = dinPanou.length ? dinPanou.slice(0, 6) : intrebariImplicite(dict, zone);
 
   const textErou = ieftin[0]
@@ -128,6 +128,7 @@ export default async function Acasa() {
         titlu={t.vale.titlu}
         text={t.vale.text}
         alt={dict.componente.peisaje.vale}
+        credit={dict.componente.crediteFoto.vale}
         buton={{ eticheta: t.vale.buton, href: rute.produse.cale }}
       />
 
@@ -139,6 +140,7 @@ export default async function Acasa() {
         titlu={t.izvor.titlu}
         text={t.izvor.text}
         alt={dict.componente.peisaje.izvor}
+        credit={dict.componente.crediteFoto.izvor}
         buton={{ eticheta: t.izvor.buton, href: rute.produse.cale }}
         legatura={ieftin.length > 0 ? { eticheta: t.izvor.calculeaza, href: "#calculator" } : undefined}
       />

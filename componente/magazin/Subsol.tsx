@@ -1,11 +1,10 @@
 /**
- * Subsolul: o fâșie de apă din scena de sus, care se mișcă, apoi categoriile,
+ * Subsolul: o fâșie de apă din scena de sus, apoi categoriile,
  * ofertele, informațiile, documentele, contactele și datele juridice. Ce nu e
  * completat în config/site.ts nu apare.
  */
 import Image from "next/image";
 import Link from "@/componente/magazin/Legatura";
-import { PornitorScena } from "@/componente/3d/PornitorScena";
 import { fotografii } from "@/componente/grafica/fotografii";
 import { ButonAlegere } from "@/componente/legal/Consimtamant";
 import { SelectorLimba } from "@/componente/magazin/SelectorLimba";
@@ -57,17 +56,16 @@ export async function Subsol({ dict: primit }: { dict?: Dictionar }) {
 
   return (
     <footer data-subsol className="mt-12 lg:mt-20">
-      {/* din fotografia panoramică se vede numai fâșia de jos, cu lumina
+      {/* apa din scena de sus: din fotografia panoramică se vede numai fâșia de jos, cu lumina
           pe fund; marginea din dreapta a ferestrei stă înaintea pietrei, la orice lățime.
           240rem e lățimea reală a imaginii: până acolo nu se mărește. */}
       <div aria-hidden className="relative h-28 overflow-hidden sm:h-36 lg:h-52">
         <Image
-          src={fotografii.apaSubsol}
+          src={fotografii.erouPanoramic}
           alt=""
           sizes="(width >= 90rem) 190vw, (width >= 24rem) 267vw, 64rem"
           className="absolute right-0 bottom-0 w-[max(190%,64rem,min(267%,240rem))] max-w-none translate-x-[41%]"
         />
-        <PornitorScena peisaj="subsol" permiteForta={process.env.MEDIU !== "productie"} />
         <div className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-fundal to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-spuma to-transparent" />
       </div>

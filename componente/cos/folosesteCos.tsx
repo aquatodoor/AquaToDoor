@@ -6,10 +6,10 @@ import { useState } from "react";
 import type { LinieSertar } from "@/componente/cos/LiniiCos";
 import { puneCantitate, stergeDinCos, useCos, useDetaliiCos } from "@/lib/cos/depozit";
 import type { CosSocotit } from "@/lib/date/cos";
-import { formatLei, formatLitri } from "@/lib/preturi/format";
+import { formatLei, formatMarime } from "@/lib/preturi/format";
 import { urlFisier } from "@/lib/stocare/url";
 
-export type TexteLinie = { moneda: string; peBucata: string; litru: string; deTest: string; fotografie: string };
+export type TexteLinie = { moneda: string; peBucata: string; litru: string; bucati: string; deTest: string; fotografie: string };
 
 type Imagine = CosSocotit["linii"][number]["imagine"];
 
@@ -17,9 +17,6 @@ export function ImagineProdus({ imagine, nume, sizes = "4rem" }: { imagine: Imag
   if (!imagine) return null;
   return <Image src={urlFisier(imagine.cheie)} width={imagine.latime} height={imagine.inaltime} alt={nume} sizes={sizes} />;
 }
-
-export const marime = (volumMl: number, unitati: number, litru: string) =>
-  `${unitati > 1 ? `${unitati} × ` : ""}${formatLitri(volumMl)} ${litru}`;
 
 /**
  * Rândurile coșului de acum, cu datele ultimului răspuns. O cantitate abia
@@ -40,7 +37,7 @@ export function useRanduriCos(texte: TexteLinie) {
         nume: l.nume,
         href: `/produs/${slug}`,
         detalii: [
-          marime(l.volumMl, l.unitati, texte.litru),
+          formatMarime(l.volumMl, l.unitati, texte),
           `${formatLei(l.pretUnitar)} ${texte.moneda} ${texte.peBucata}`,
           l.oferta,
           l.esteTest ? texte.deTest : null,

@@ -13,7 +13,7 @@ import { emailValid } from "@/lib/comenzi/reguli";
 import { entitati, campurile, type IdSectiune } from "@/lib/panou/entitati";
 import { valideaza, valoriDin, type Erori } from "@/lib/panou/valideaza";
 import { valoriGoale, type Camp, type Optiune, type SursaOptiuni, type Valori } from "@/lib/panou/tipuri";
-import { formatLei, formatLitri, pretPeLitru } from "@/lib/preturi/format";
+import { formatLei, formatMarime, pretPeLitru } from "@/lib/preturi/format";
 import { formatData, formatDataOra, pentruCampDataOra } from "@/lib/timp";
 import { are } from "@/lib/roluri";
 import { cereRol, type Utilizator } from "@/lib/auth/sesiune";
@@ -163,8 +163,10 @@ const carlige: Record<IdSectiune, Carlig> = {
       titlu: s(doc.nume),
       detalii: [
         nume.categorii.get(s(doc.categorieId)) ?? "",
-        `${n(doc.unitati) > 1 ? `${n(doc.unitati)} × ` : ""}${formatLitri(n(doc.volumMl))} L`,
-        `${formatLei(n(doc.pret))} ${t.comun.moneda} (${formatLei(pretPeLitru(n(doc.pret), n(doc.volumMl), n(doc.unitati)))} ${t.comun.peLitru})`,
+        formatMarime(n(doc.volumMl), n(doc.unitati), { litru: "L", bucati: t.comun.buc }),
+        n(doc.pret)
+          ? `${formatLei(n(doc.pret))} ${t.comun.moneda}${n(doc.volumMl) ? ` (${formatLei(pretPeLitru(n(doc.pret), n(doc.volumMl), n(doc.unitati)))} ${t.comun.peLitru})` : ""}`
+          : t.produs.laCerere,
         doc.tip === "PACHET" ? t.produs.tipuri.PACHET : `${n(doc.stoc)} ${t.produs.inStoc}`,
         ...(doc.tip !== "PACHET" && n(doc.stoc) <= n(doc.pragStocMic) ? [n(doc.stoc) ? t.produs.stocMic : t.produs.epuizat] : []),
       ],

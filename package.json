@@ -15,7 +15,6 @@
     "capturi": "node scripts/capturi.mts",
     "check:culori": "node scripts/check-culori.mts",
     "check:contrast": "node scripts/check-contrast.mts",
-    "check:3d": "node scripts/check-3d.mts",
     "db:dev": "node scripts/db-dev.mts",
     "db:push": "node scripts/db-push.mts",
     "db:seed": "node scripts/db-seed.mts",

@@ -77,7 +77,7 @@ test("fără acord nu se încarcă nimic; la retragere se șterg cookie-urile", 
 test("o comandă apare în evenimente o singură dată și în raportul din panou", async ({ page }) => {
   await faraGoogle(page);
   await page.setExtraHTTPHeaders({ "x-forwarded-for": "10.22.0.1" });
-  const categorie = await db.categorie.findFirstOrThrow({ where: { slug: "apa-9-litri" } });
+  const categorie = await db.categorie.findFirstOrThrow({ where: { slug: "bidoane" } });
   const nume = `Bidon de analiză ${nr}`;
   await db.produs.create({
     data: { slug, sku: slug, nume, rezumat: "test", descriere: `Numai pentru testul analizei ${nr}.`, categorieId: categorie.id, volumMl: 9000, pret: 4000, stoc: 20, publicat: true, esteTest: true, ordine: 900 },

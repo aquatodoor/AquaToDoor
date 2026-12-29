@@ -71,7 +71,7 @@ Parola bazei și cheile nu se trimit prin conversații sau email. Cele care au f
 
 1. În Atlas: cluster de producție separat de probă (Flex are o copie pe zi; planul gratuit M0 nu are), utilizator cu drepturi numai pe această bază, acces de rețea limitat la server unde se poate (pe Vercel adresele nu sunt fixe).
 2. De pe un calculator de încredere, cu `DATABASE_URL` de producție setat în consolă: `npm run db:push`, apoi `npm run panou:admin -- adresa@domeniu "Nume"`. `npm run db:seed` nu se rulează.
-3. În panou: categorii, produse, zone, pagini, bannere. Categoriile au exact cele trei adrese din `lib/date/date-test.ts` (`apa-9-litri`, `sticle-mici`, `pachete`): de ele țin textele din cod și linkurile de pe pagina pentru companii. Apoi `POST /api/invalideaza`.
+3. Catalogul: `node scripts/catalog.mts` arată ce ar pune în bază, iar cu `scrie` pune categoriile, produsele, pozele provizorii și termenul de livrare. Prețurile lipsă („preț la cerere”) se completează în panou. Categoriile păstrează adresele din `lib/date/date-test.ts`: de ele țin textele din cod și linkurile de pe pagina pentru companii. Apoi `POST /api/invalideaza`.
 
 ## 5. DNS și SSL
 

@@ -64,7 +64,7 @@ export async function socotesteCos(cerute: LinieCerere[], localitate?: string, l
   for (const { slug, cantitate } of cerute) dorite.set(slug, Math.min(MAXIM_BUCATI, (dorite.get(slug) ?? 0) + cantitate));
 
   const [inRomana, zoneBaza] = await Promise.all([
-    prisma.produs.findMany({ where: { publicat: true }, orderBy: [{ ordine: "asc" }, { nume: "asc" }] }),
+    prisma.produs.findMany({ where: { publicat: true, pret: { gt: 0 } }, orderBy: [{ ordine: "asc" }, { nume: "asc" }] }),
     dorite.size ? zoneActive() : Promise.resolve([] as ZonaLivrare[]),
   ]);
   const vandute = inRomana.map((p) => produsInLimba(p, limba) ?? p);

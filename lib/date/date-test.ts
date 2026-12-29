@@ -8,9 +8,13 @@
 
 /** Categoriile sunt structura reală a magazinului, nu date de test. */
 export const categorii = [
-  { slug: "apa-9-litri", nume: "Apă în bidoane de 9 litri", esteTest: false },
   { slug: "sticle-mici", nume: "Apă în sticle mici", esteTest: false },
+  { slug: "sticle-medii", nume: "Apă în sticle medii", esteTest: false },
+  { slug: "bidoane", nume: "Apă în bidoane", esteTest: false },
   { slug: "pachete", nume: "Pachete de apă", esteTest: false },
+  { slug: "dozatoare-hotfrost", nume: "Dozatoare și coolere HotFrost", esteTest: false },
+  { slug: "pompe-si-accesorii", nume: "Pompe și accesorii", esteTest: false },
+  { slug: "pahare", nume: "Pahare de unică folosință", esteTest: false },
 ];
 
 export const produse = [
@@ -18,7 +22,7 @@ export const produse = [
     slug: "produs-de-test-9-litri",
     descriere: "Text de probă pentru bidonul de 9 litri. Produsul nu este de vânzare.",
     nume: "Produs de test, 9 litri",
-    categorie: "apa-9-litri",
+    categorie: "bidoane",
     sku: "TEST-9L",
     volumMl: 9000,
     unitati: 1,
@@ -85,7 +89,7 @@ export const banner = {
   esteTest: true,
 };
 
-export const zona = { nume: "Zonă de test", localitati: ["Localitate de test"], cost: 3000, termen: "a doua zi", esteTest: true };
+export const zona = { nume: "Zonă de test", localitati: ["Localitate de test"], cost: 3000, termen: "1-3 zile lucrătoare", esteTest: true };
 
 export const categoriiBlog = [{ slug: "categorie-de-test", nume: "Categorie de test", esteTest: true }];
 

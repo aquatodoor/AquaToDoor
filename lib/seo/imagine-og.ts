@@ -5,7 +5,7 @@ import type { ContinutOg } from "@/lib/seo/og-continut";
 export const dimensiuneOg = { width: 1200, height: 630 };
 
 /** Se mărește când se schimbă desenul din componente/grafica/ImagineOg.tsx. */
-const VERSIUNE_DESEN = 4;
+const VERSIUNE_DESEN = 5;
 
 export function esteRutaCuImagine(id: string): id is IdRuta {
   return (ruteCuImagine as string[]).includes(id);

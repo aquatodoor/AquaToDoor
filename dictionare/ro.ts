@@ -11,32 +11,6 @@ export type TexteCategorie = {
 
 /** Cheia este slugul categoriei. Numai fapte care se pot verifica: volume, calcule și cum merge comanda. */
 const texteCategorii: Partial<Record<string, TexteCategorie>> = {
-  "apa-9-litri": {
-    introducere: "Un bidon de 9 litri ține cât șase sticle de 1,5 litri, într-un singur recipient, pentru bucătărie sau birou.",
-    titluText: "Cât cântărește și cât loc ocupă un bidon de 9 litri",
-    text: [
-      "Un litru de apă cântărește aproximativ un kilogram, deci un bidon de 9 litri are cam 9 kg numai din apă, la care se adaugă ambalajul. Două bidoane înseamnă 18 litri și în jur de 18 kg, iar patru înseamnă 36 de litri și în jur de 36 kg.",
-      "Ca volum, 9 litri de apă umplu un cub cu latura de aproximativ 21 cm. Bidonul ocupă mai mult, pentru că are pereți, gât și capac și nu este un cub. Înainte să comanzi mai multe, hotărăște unde le pui: pe podea sau pe un raft care ține greutatea lor.",
-      "Ca să compari un bidon cu un pachet de sticle, uită-te la prețul pe litru, adică prețul produsului împărțit la numărul de litri din el. Îl vezi pe fiecare card, așa că nu trebuie să faci tu calculul.",
-      "Ține bidoanele într-un loc curat și uscat, ferit de soare direct și de surse de căldură, departe de detergenți, vopsele sau carburanți. După ce torni, pune capacul la loc și urmează indicațiile de pe etichetă.",
-    ].join("\n\n"),
-    titluIntrebari: "Întrebări despre bidoanele de 9 litri",
-    intrebari: [
-      { intrebare: "Câte pahare ies dintr-un bidon de 9 litri?", raspuns: "36 de pahare de 250 ml sau 45 de pahare de 200 ml." },
-      {
-        intrebare: "Cum comand bidoane de 9 litri?",
-        raspuns: "Alegi cantitatea, apeși „Adaugă” și trimiți comanda din coș. Te sunăm ca să confirmăm adresa și intervalul de livrare.",
-      },
-      {
-        intrebare: "Cât costă livrarea și când plătesc?",
-        raspuns: "Plătești la livrare, după ce comanda a fost confirmată telefonic. Costul transportului și termenul depind de zonă și le găsești pe pagina „Livrare și returnare”.",
-      },
-      {
-        intrebare: "Câte bidoane să comand o dată?",
-        raspuns: "Împarte litrii comandați la litrii folosiți într-o zi. De exemplu, la un consum de 4,5 litri pe zi, un bidon ajunge două zile, iar patru bidoane ajung opt zile.",
-      },
-    ],
-  },
   "sticle-mici": {
     introducere: "Sticle de pus în geantă, în mașină sau pe masa de ședință. Compară-le după litri și preț pe litru, nu după numărul de sticle.",
     titluText: "Cum compari sticlele mici: de la bucăți la litri",
@@ -61,6 +35,89 @@ const texteCategorii: Partial<Record<string, TexteCategorie>> = {
         raspuns: "După ce trimiți comanda, te sunăm ca să confirmăm adresa și intervalul de livrare. Plătești când primești apa.",
       },
     ],
+  },
+  bidoane: {
+    introducere: "Bidoane de 6, 9 și 19 litri: pentru familie, pentru gătit și pentru dozatorul de acasă sau de la birou.",
+    titluText: "Ce bidon alegi: 6, 9 sau 19 litri",
+    text: [
+      "Bidonul de 6 litri se cară cel mai ușor și încape pe blatul din bucătărie. Cel de 9 litri ține cât șase sticle de 1,5 litri, într-un singur recipient. Cel de 19 litri se pune pe dozator, deci se potrivește la birou și în casele unde apa se bea și caldă, și rece.",
+      "Un litru de apă cântărește aproximativ un kilogram. Un bidon de 6 litri are cam 6 kg numai din apă, unul de 9 litri cam 9 kg, iar unul de 19 litri cam 19 kg, la care se adaugă ambalajul. Hotărăște dinainte unde le pui: pe podea sau pe un raft care ține greutatea lor.",
+      "Ca să compari un bidon cu un pachet de sticle, uită-te la prețul pe litru, adică prețul produsului împărțit la numărul de litri din el. Îl vezi pe fiecare card cu preț, așa că nu trebuie să faci tu calculul.",
+      "Ține bidoanele într-un loc curat și uscat, ferit de soare direct și de surse de căldură, departe de detergenți, vopsele sau carburanți. După ce torni, pune capacul la loc și urmează indicațiile de pe etichetă.",
+    ].join("\n\n"),
+    titluIntrebari: "Întrebări despre bidoane",
+    intrebari: [
+      {
+        intrebare: "Câte pahare ies dintr-un bidon?",
+        raspuns: "La pahare de 250 ml: 24 dintr-un bidon de 6 litri, 36 din cel de 9 litri și 76 din cel de 19 litri.",
+      },
+      {
+        intrebare: "Ce bidon îmi trebuie pentru dozator?",
+        raspuns: "Dozatoarele cu bidon sunt făcute pentru cel de 19 litri. Dacă ai deja un aparat, verifică în instrucțiuni ce bidon primește.",
+      },
+      {
+        intrebare: "Cât costă livrarea și când plătesc?",
+        raspuns: "Plătești la livrare, după ce comanda a fost confirmată telefonic. Costul transportului și termenul depind de zonă și le găsești pe pagina „Livrare și returnare”.",
+      },
+      {
+        intrebare: "Câte bidoane să comand o dată?",
+        raspuns: "Împarte litrii comandați la litrii folosiți într-o zi. De exemplu, la un consum de 4,5 litri pe zi, un bidon de 9 litri ajunge două zile, iar patru bidoane ajung opt zile.",
+      },
+    ],
+  },
+  "sticle-medii": {
+    introducere: "Sticle de 1, 1,5 și 2 litri, pentru masa de acasă și pentru birou: destulă apă pentru câteva pahare, fără dozator.",
+    titluText: "1, 1,5 sau 2 litri: cum alegi",
+    text: [
+      "O sticlă de 1 litru umple patru pahare de 250 ml, una de 1,5 litri umple șase, iar una de 2 litri umple opt. Pentru o masă în patru, o sticlă de 1 litru înseamnă câte un pahar de fiecare.",
+      "Sticla de 1 litru încape ușor în ușa frigiderului și în rucsac. Cea de 2 litri iese mai rar din dulap, dar e mai grea când torni. Cea de 1,5 litri stă între ele.",
+      "Păstrează sticlele într-un loc răcoros, uscat și ferit de soare direct. După deschidere, ține sticla închisă, la frigider, și urmează indicațiile de pe etichetă.",
+    ].join("\n\n"),
+    titluIntrebari: "Întrebări despre sticlele medii",
+    intrebari: [
+      { intrebare: "Câte pahare ies dintr-o sticlă?", raspuns: "La pahare de 250 ml: 4 din sticla de 1 litru, 6 din cea de 1,5 litri și 8 din cea de 2 litri." },
+      {
+        intrebare: "Sticle medii sau bidon?",
+        raspuns: "Sticlele se pun pe masă și în frigider. Bidonul are mai puțin ambalaj la aceeași cantitate de apă, dar cere un loc al lui. Mulți le combină.",
+      },
+    ],
+  },
+  "dozatoare-hotfrost": {
+    introducere: "Dozatoare și coolere HotFrost pentru bidonul de 19 litri: apă rece și apă caldă, la birou sau acasă.",
+    titluText: "Cum alegi un dozator de apă",
+    text: [
+      "Modelele de podea stau singure, lângă perete. Cele de masă se pun pe blat și ocupă mai puțin loc, dar bidonul se ridică mai sus la schimbare.",
+      "Răcirea cu compresor răcește mai repede și mai multă apă, deci se potrivește unui birou cu mulți oameni. Răcirea electronică ajunge pentru o casă sau pentru o echipă mică.",
+      "Lasă câțiva centimetri liberi în spatele aparatului, ține-l departe de soare direct și de calorifer și curăță-l regulat, după instrucțiunile producătorului.",
+    ].join("\n\n"),
+    titluIntrebari: "Întrebări despre dozatoare",
+    intrebari: [
+      { intrebare: "Ce bidon se pune pe dozator?", raspuns: "Bidonul de 19 litri. Îl găsești la categoria de bidoane." },
+      { intrebare: "Cum aflu prețul și modelul potrivit?", raspuns: "Scrie-ne câți oameni beau apă și unde stă aparatul. Îți răspundem cu modelele disponibile și prețul lor." },
+    ],
+  },
+  "pompe-si-accesorii": {
+    introducere: "Pompe pentru bidon și accesorii: torni apă direct din bidon, fără să-l ridici și fără dozator.",
+    titluText: "Pompă manuală sau electrică",
+    text: [
+      "Pompa manuală se fixează pe gâtul bidonului și scoate apa când apeși. Nu are nevoie de curent, deci merge și la țară, și pe terasă.",
+      "Pompa electrică are acumulator și pornește de la un buton. E mai comodă când umpli oale sau carafe.",
+      "Înainte de prima folosire și la fiecare schimbare de bidon, spală tubul și capul pompei după instrucțiunile producătorului.",
+    ].join("\n\n"),
+    titluIntrebari: "Întrebări despre pompe",
+    intrebari: [
+      { intrebare: "Se potrivește pompa la bidonul meu?", raspuns: "Contează diametrul gâtului. Scrie-ne ce bidon ai și îți spunem înainte să comanzi." },
+    ],
+  },
+  pahare: {
+    introducere: "Pahare de unică folosință pentru birou, evenimente și lângă dozator.",
+    titluText: "Câte pahare îți trebuie",
+    text: [
+      "Un pahar de 180 ml, umplut până aproape de margine, folosește cam 1 litru de apă la fiecare cinci sau șase pahare. Un bidon de 19 litri ajunge la aproximativ 105 pahare.",
+      "Pentru un eveniment, socotește două sau trei pahare de fiecare om, apoi împarte la 50, câte sunt într-un set, și rotunjește în sus.",
+    ].join("\n\n"),
+    titluIntrebari: "Întrebări despre pahare",
+    intrebari: [{ intrebare: "Câte pahare sunt într-un set?", raspuns: "50 de pahare de 180 ml." }],
   },
   pachete: {
     introducere: "Mai multe sticle sau bidoane într-un singur produs. La fiecare vezi câte bucăți are, ce volum are una și cât costă litrul.",
@@ -194,12 +251,12 @@ export const ro = {
       acasa: {
         titlu: "Livrare de apă potabilă în Moldova, bidoane 9 L",
         descriere:
-          "Comandă online apă potabilă cu livrare la ușă: bidoane de 9 litri, sticle mici și pachete. Vezi prețul pe litru, confirmăm telefonic, plătești la livrare.",
+          "Apă potabilă cu livrare la ușă: bidoane de 6, 9 și 19 litri, sticle și pachete, plus dozatoare. Vezi prețul pe litru, confirmăm telefonic, plătești la livrare.",
       },
       produse: {
         titlu: "Apă potabilă: bidoane, sticle și pachete, cu prețuri",
         descriere:
-          "Toate produsele într-un loc: bidoane de 9 litri, sticle mici și pachete de apă potabilă, cu preț în lei, preț pe litru și disponibilitate. Livrare la ușă.",
+          "Sticle de la 0,25 la 2 litri, bidoane de 6, 9 și 19 litri, pachete, dozatoare HotFrost, pompe și pahare. Preț în lei, preț pe litru și livrare la ușă.",
       },
       oferte: {
         titlu: "Oferte și reduceri la apă potabilă, cu livrare la ușă",
@@ -292,6 +349,8 @@ export const ro = {
       "Comandă online.",
     ],
     produs: "{nume}: {pret} lei, adică {peLitru} lei pe litru.",
+    produsFaraLitri: "{nume}: {pret} lei.",
+    produsLaCerere: "{nume}, cu preț la cerere.",
     categorie: "{nume}: preț în lei și preț pe litru la fiecare produs.",
     oferta: "{nume}: {include}.",
     ofertaPret: "Preț {pret} lei în loc de {lista} lei.",
@@ -312,7 +371,7 @@ export const ro = {
   catalog: {
     /** Introducerea listei tuturor produselor. */
     introducere:
-      "Bidoane, sticle mici și pachete de apă potabilă. La fiecare vezi prețul și prețul pe litru, iar comanda o confirmăm telefonic.",
+      "Apă potabilă de la 0,25 la 19 litri, dozatoare HotFrost, pompe și pahare. Vezi prețul pe litru, iar comanda o confirmăm telefonic.",
     /** Cât timp o categorie nu are introducere scrisă în panou; `{nume}` e numele ei. */
     introducereCategorie: "{nume}: alegi cantitatea, vezi prețul pe litru și comanzi online, cu livrare la ușă.",
     categoriiImplicite: texteCategorii,
@@ -354,6 +413,7 @@ export const ro = {
     galerie: "Fotografiile produsului",
     fotografia: "Fotografia {n} din {total}",
     peBucata: "pe bucată",
+    peSet: "pe set",
     peLitru: "pe litru",
     faraOferta: "Fără ofertă:",
     oferta: "Oferta „{nume}”",
@@ -362,6 +422,9 @@ export const ro = {
     treaptaUna: "1 buc.",
     /** `{n}` bucăți, `{litri}` în total. */
     total: "Total pentru {n} buc. ({litri} L)",
+    totalFaraLitri: "Total pentru {n} buc.",
+    /** Sub „Preț la cerere”. */
+    laCerere: "Scrie-ne ce cantitate vrei. Îți răspundem cu prețul, disponibilitatea și costul livrării.",
     garantie: "plus garanție de ambalaj {suma} lei",
     faraLivrare: "Fără livrare.",
     bara: "Cumpărare",
@@ -462,7 +525,7 @@ export const ro = {
   /** Pagina principală, în ordinea secțiunilor. */
   acasa: {
     erou: {
-      supratitlu: "Bidoane de 9 litri și sticle mici",
+      supratitlu: "De la 0,25 la 19 litri",
       titlu: "Livrare de apă potabilă la ușă",
       /** `{pret}` este cel mai mic preț pe litru din magazin. */
       textPret: "De la {pret} lei pe litru. Confirmăm telefonic, plătești la livrare.",
@@ -551,7 +614,7 @@ export const ro = {
       titlu: "Apă potabilă pentru oficiu și companii",
       text: "Pentru birouri, restaurante, hoteluri și grădinițe.",
       puncte: [
-        "Bidoane de 9 litri și baxuri, aduse la sediu",
+        "Bidoane de 9 și 19 litri și baxuri, aduse la sediu",
         "Factură pe firmă",
         "Cerere de ofertă pentru cantitatea de care ai nevoie",
       ],
@@ -595,7 +658,7 @@ export const ro = {
   /** Pagina pentru companii. Numai ce face magazinul acum; fără clienți, cifre sau termene inventate. */
   firme: {
     introducere:
-      "Bidoane de 9 litri, sticle și baxuri aduse la sediu, în ziua și intervalul pe care le alegi. Factură pe firmă, iar prețul pentru cantitatea voastră vine în ofertă.",
+      "Bidoane de 9 și 19 litri, sticle și baxuri aduse la sediu, în ziua și intervalul pe care le alegi. Factură pe firmă, iar prețul pentru cantitatea voastră vine în ofertă.",
     cere: "Cere ofertă",
     calculeaza: "Calculează necesarul",
     fapte: [
@@ -611,8 +674,8 @@ export const ro = {
       elemente: [
         {
           nume: "Birouri",
-          text: "Bidoane de 9 litri pentru bucătărie și sala de ședințe. Necesarul se socotește pe angajat și pe zi de lucru.",
-          categorie: "apa-9-litri",
+          text: "Bidoane de 19 litri cu dozator și bidoane de 9 litri pentru bucătărie. Necesarul se socotește pe angajat și pe zi de lucru.",
+          categorie: "bidoane",
         },
         {
           nume: "Restaurante",
@@ -627,7 +690,7 @@ export const ro = {
         {
           nume: "Grădinițe",
           text: "Bidoane pentru bucătărie și sălile de grupă. Scrie ce acte despre apă îți trebuie și îți spunem ce putem pune la dispoziție.",
-          categorie: "apa-9-litri",
+          categorie: "bidoane",
         },
         {
           nume: "Săli de sport",
@@ -1150,7 +1213,7 @@ export const ro = {
     moneda: "lei",
     /** Textele alternative ale imaginilor randate. */
     fotografii: {
-      erou: "Bidon de 9 litri cu apă potabilă pe o stâncă cu mușchi, într-un lac de munte",
+      erou: "Bidon de 9 litri cu apă potabilă pe o piatră udă în apă limpede",
       bidon: "Bidon de 9 litri cu apă potabilă",
       bidonPahar: "Bidon de 9 litri lângă un pahar cu apă",
       bax: "Bax de șase sticle de 1,5 litri, în folie cu mâner",
@@ -1159,15 +1222,16 @@ export const ro = {
       oferta: "Un bidon de 9 litri și două baxuri de sticle de 1,5 litri",
       bidoane: "Două bidoane de 9 litri cu apă potabilă",
       banner: "Două baxuri de câte șase sticle de 1,5 litri",
-      bannerBidon: "Bidon de 9 litri, un pahar cu apă și o lămâie pe o stâncă cu mușchi, lângă un lac de munte",
-      sanatate: "Pahar cu apă și o sticlă de 0,5 litri pe o stâncă cu mușchi, lângă lămâi și frunze verzi",
+      bannerBidon: "Bidon de 9 litri și un pahar cu apă pe o stâncă, lângă un lac de munte",
+      sanatate: "Pahar cu apă și o sticlă de 0,5 litri pe o stâncă, lângă un lac de munte",
     },
     /** Imagini de prezentare: nu arată locul de unde vine apa vândută. */
     peisaje: {
-      vale: "Pârâu limpede printre pietre, cu brazi și un munte stâncos în spate",
-      izvor: "Izvor care cade peste o stâncă cu mușchi într-un ochi de apă limpede",
-      lac: "Lac de munte dimineața, cu pădurea și vârfurile oglindite în apă",
+      vale: "Lac de munte albastru-verzui, cu apă limpede la mal și vârfuri stâncoase în spate",
+      izvor: "Râu de munte turcoaz și limpede, între stânci albe cu verdeață",
+      lac: "Lac de munte albastru și liniștit, cu vârfuri înzăpezite oglindite în apă",
     },
+    crediteFoto: { vale: "Foto: Tournasol7, CC BY 4.0, decupată", izvor: "Foto: G.F.S., CC BY 3.0, prelucrată" },
     ajutor: {
       titlu: "Nu știi cât să comanzi?",
       text: "Spune-ne câți sunteți și îți zicem câte bidoane sau pachete ajung.",
@@ -1187,6 +1251,9 @@ export const ro = {
       peLitru: "/L",
       pretVechi: "Preț vechi:",
       litru: "L",
+      bucati: "buc.",
+      laCerere: "Preț la cerere",
+      cerePret: "Întreabă prețul",
       reducere: "Reducere {procent}%",
       inStoc: "În stoc",
       epuizat: "Epuizat",
@@ -1348,7 +1415,7 @@ export const ro = {
       oferta: "Economisești 22 lei",
       descriereReducere: "Reducere 15%",
     },
-    breadcrumb: ["Acasă", "Produse", "Apă în bidoane de 9 litri"],
+    breadcrumb: ["Acasă", "Produse", "Apă în bidoane"],
     intrebari: [
       {
         titlu: "Cum se plătește?",

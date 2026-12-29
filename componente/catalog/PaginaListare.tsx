@@ -27,7 +27,7 @@ import type { ProdusLista } from "@/lib/date/in-limba";
 import { listaZone, pragLivrare } from "@/lib/date/in-limba";
 import { cx } from "@/lib/cx";
 import { incape } from "@/lib/incape";
-import { formatLei, formatLitri, pretPeLitru } from "@/lib/preturi/format";
+import { formatLei, formatMarime, pretPeLitru } from "@/lib/preturi/format";
 import { urlFisier } from "@/lib/stocare/url";
 
 const peLitru = (p: ProdusAcasa) => pretPeLitru(p.pretAcum, p.volumMl, p.unitati);
@@ -35,10 +35,14 @@ const peLitru = (p: ProdusAcasa) => pretPeLitru(p.pretAcum, p.volumMl, p.unitati
 /** Fără fotografie în panou, randarea care seamănă cu ce e în listă. */
 function fotografieCap(produse: ProdusAcasa[], dict: Dictionar) {
   const texte = dict.componente.fotografii;
-  if (produse.length && produse.every((p) => p.volumMl >= 5000)) {
+  const apa = produse.filter((p) => p.volumMl > 0);
+  if (!apa.length && produse[0]?.imagine) {
+    return { src: urlFisier(produse[0].imagine.cheie), alt: produse[0].imagine.alt, lata: false, marime: produse[0].imagine };
+  }
+  if (apa.length && apa.every((p) => p.volumMl >= 5000)) {
     return { src: fotografii.ofertaBidoane, alt: texte.bidoane, lata: false };
   }
-  if (produse.length && produse.every((p) => p.volumMl < 5000)) {
+  if (apa.length && apa.every((p) => p.volumMl < 5000)) {
     return { src: fotografii.bannerBax, alt: texte.banner, lata: true };
   }
   return { src: fotografii.ofertaBirou, alt: texte.oferta, lata: false };
@@ -91,19 +95,22 @@ export async function PaginaListare({
       : {
           src: foto.src,
           alt: foto.alt,
+          ...("marime" in foto && foto.marime ? { width: foto.marime.latime, height: foto.marime.inaltime } : {}),
           sizes: foto.lata ? "(width >= 80rem) 74rem, (width >= 64rem) 100vw, 170vw" : "(width >= 48rem) 42rem, 100vw",
         },
   ).props;
   // prețul tăiat este cel fără ofertă, nu un preț vechi
   const texteCard = { ...textePret(dict).produs, pretVechi: dict.acasa.rapida.faraOferta };
-  const cifre = deVanzare.length
+  const cuPret = deVanzare.filter((p) => p.pretAcum > 0);
+  const apa = cuPret.filter((p) => p.volumMl > 0);
+  const cifre = produse.length
     ? [
         { nume: t.cifre.produse, valoare: String(produse.length) },
-        { nume: t.cifre.deLa, valoare: `${formatLei(Math.min(...deVanzare.map((p) => p.pretAcum)))} ${c.moneda}` },
-        { nume: t.cifre.peLitru, valoare: `${formatLei(Math.min(...deVanzare.map(peLitru)))} ${c.moneda}` },
+        ...(cuPret.length ? [{ nume: t.cifre.deLa, valoare: `${formatLei(Math.min(...cuPret.map((p) => p.pretAcum)))} ${c.moneda}` }] : []),
+        ...(apa.length ? [{ nume: t.cifre.peLitru, valoare: `${formatLei(Math.min(...apa.map(peLitru)))} ${c.moneda}` }] : []),
       ]
     : [];
-  const dupaLitru = [...deVanzare].sort((a, b) => peLitru(a) - peLitru(b));
+  const dupaLitru = [...apa].sort((a, b) => peLitru(a) - peLitru(b));
   const celMaiScump = dupaLitru.length ? peLitru(dupaLitru[dupaLitru.length - 1]) : 0;
   const paragrafe = (textJos ?? "").split(/\n\s*\n/).filter((p) => p.trim());
 
@@ -253,8 +260,7 @@ export async function PaginaListare({
                     <span className="min-w-0 wrap-anywhere">
                       {p.nume}
                       <span className="block text-sm text-ink-slab">
-                        {p.unitati > 1 && `${p.unitati} × `}
-                        {formatLitri(p.volumMl)} {c.card.litru}
+                        {formatMarime(p.volumMl, p.unitati, c.card)}
                       </span>
                     </span>
                     <span className="font-titlu text-xl whitespace-nowrap tabular-nums">

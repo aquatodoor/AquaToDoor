@@ -32,7 +32,7 @@ test.afterAll(async () => {
 });
 
 async function produs(stoc: number, pret = 4000, extra: { garantie?: number } = {}) {
-  const categorie = await db.categorie.findFirstOrThrow({ where: { slug: "apa-9-litri" } });
+  const categorie = await db.categorie.findFirstOrThrow({ where: { slug: "bidoane" } });
   const id = `${nr}-${randomUUID().slice(0, 6)}`;
   const creat = await db.produs.create({
     data: {

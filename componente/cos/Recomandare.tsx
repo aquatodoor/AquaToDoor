@@ -3,18 +3,18 @@
 /** Un singur produs propus lângă coș. */
 import Link from "@/componente/magazin/Legatura";
 import { useState } from "react";
-import { ImagineProdus, marime } from "@/componente/cos/folosesteCos";
+import { ImagineProdus } from "@/componente/cos/folosesteCos";
 import { Buton } from "@/componente/ui/Buton";
 import { adaugaInCos } from "@/lib/cos/depozit";
 import type { CosSocotit } from "@/lib/date/cos";
-import { formatLei } from "@/lib/preturi/format";
+import { formatLei, formatMarime } from "@/lib/preturi/format";
 
 export function Recomandare({
   produs,
   texte,
 }: {
   produs: NonNullable<CosSocotit["recomandare"]>;
-  texte: { adauga: string; seAdauga: string; eroare: string; moneda: string; litru: string; fotografie: string };
+  texte: { adauga: string; seAdauga: string; eroare: string; moneda: string; litru: string; bucati: string; fotografie: string };
 }) {
   const [stare, setStare] = useState<"liber" | "lucru" | "eroare">("liber");
 
@@ -40,7 +40,7 @@ export function Recomandare({
           </Link>
         </p>
         <p className="text-sm">
-          {marime(produs.volumMl, produs.unitati, texte.litru)} ·{" "}
+          {(produs.volumMl > 0 || produs.unitati > 1) && `${formatMarime(produs.volumMl, produs.unitati, texte)} · `}
           <span className="font-bold whitespace-nowrap tabular-nums">
             {formatLei(produs.pret)} {texte.moneda}
           </span>

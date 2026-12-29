@@ -1,7 +1,7 @@
 /**
  * Cele două ieșiri ale temei (docs/arhitectura.md, secțiunea 8):
  * - `variabileCss()`: variabile cu `color-mix()`, pentru CSS, Tailwind și SVG;
- * - `hex()`: aceeași formulă calculată aici, pentru 3D, imagini, email,
+ * - `hex()`: aceeași formulă calculată aici, pentru imagini, email,
  *   manifest și `theme-color`, unde variabilele CSS nu există.
  *
  * teste/culori.spec.ts verifică în browser că cele două dau aceeași culoare.
@@ -103,7 +103,7 @@ export function hex(nume: NumeCuloare): string {
   return alfa < 1 ? inHex(lab) + octet(alfa) : inHex(lab);
 }
 
-/** Toată paleta în hex, de exemplu pentru materialele 3D sau un email. */
+/** Toată paleta în hex, de exemplu pentru un email. */
 export function culoriHex(): Record<NumeCuloare, string> {
   return Object.fromEntries(numeCulori.map((nume) => [nume, hex(nume)])) as Record<NumeCuloare, string>;
 }

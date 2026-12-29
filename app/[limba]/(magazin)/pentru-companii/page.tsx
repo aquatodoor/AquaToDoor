@@ -41,7 +41,7 @@ export default async function PentruCompanii() {
   // în calculator: întâi bidoanele, apoi cel mai mic preț pe litru
   const bidon = (p: (typeof produse)[number]) => p.volumMl >= 5000 && p.unitati === 1;
   const calculator: ProdusFirma[] = cuPret
-    .filter(({ produs }) => produs.inStoc)
+    .filter(({ produs }) => produs.inStoc && produs.volumMl > 0)
     .sort(
       (a, b) =>
         Number(bidon(b.produs)) - Number(bidon(a.produs)) ||
@@ -56,7 +56,7 @@ export default async function PentruCompanii() {
       trepte: pret.trepte,
       esteTest: produs.esteTest,
     }));
-  const reduceri = cuPret.filter(({ pret }) => pret.trepte.length > 1);
+  const reduceri = cuPret.filter(({ produs, pret }) => produs.pret > 0 && produs.volumMl > 0 && pret.trepte.length > 1);
 
   return (
     <>

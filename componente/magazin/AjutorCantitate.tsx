@@ -3,7 +3,7 @@ import { Peisaj } from "@/componente/magazin/Peisaj";
 import { rute } from "@/config/rute";
 import type { Dictionar } from "@/dictionare/ro";
 
-export function AjutorCantitate({ dict, asezare = "plin", className }: { dict: Dictionar; asezare?: "plin" | "panou"; className?: string }) {
+export function AjutorCantitate({ dict, asezare, className }: { dict: Dictionar; asezare?: "sub" | "panou"; className?: string }) {
   const t = dict.componente.ajutor;
   return (
     <Peisaj

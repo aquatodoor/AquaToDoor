@@ -1,19 +1,28 @@
 # Surse ale imaginilor
 
-Imaginile din `resurse/randari/` și `resurse/erou/` sunt randări proprii (`scripts/produse/`): produsele sunt construite în cod, decorul din modele scanate. Sigla de pe etichete este a proprietarului; textul lor e scris cu Montserrat (OFL). Resursele externe, necomise:
+## Fotografii
+
+Peisajele din `resurse/peisaje/` sunt fotografii adevărate, decupate (`scripts/produse/peisaje.mts`). Unde licența cere, numele autorului stă pe pagină, lângă fotografie (`componente/magazin/Peisaj.tsx`).
+
+| Imagine | Ce arată | Sursă | Autor | Licență |
+|---|---|---|---|---|
+| `lac-*`, fundalul produselor | Lake Sherburne, SUA | commons.wikimedia.org/wiki/File:Lake-sherburne-964855.jpg | Glacier National Park (NPS) | domeniu public |
+| `vale-*` | Lac de Cap-de-Long, Franța | commons.wikimedia.org/wiki/File:Lac_de_Cap-de-Long_(22).jpg | Tournasol7 | CC BY 4.0, cu nume pe pagină |
+| `izvor-*` | râul Soča, Slovenia; contrast și saturație puțin mărite | commons.wikimedia.org/wiki/File:Forre_Isonzo_CalCoritenza.JPG | G.F.S. | CC BY 3.0, cu nume pe pagină |
+
+Sunt imagini de prezentare: textul de lângă ele nu spune că apa vândută vine de acolo.
+
+## Randări
+
+Imaginile din `resurse/randari/` sunt randări proprii: produsele sunt construite în cod (`scripts/produse/`). Sigla de pe etichete este a proprietarului; textul lor e scris cu Montserrat (OFL). Se înlocuiesc cu fotografiile produselor reale, când există.
 
 | Resursă | Folosire | Sursă | Licență |
 |---|---|---|---|
-| `namaqualand_boulder_04`, `_05`, `_06` | stâncile | polyhaven.com | CC0 |
-| `moss_01`, `fern_02`, `shrub_sorrel_01`, `nettle_plant`, `grass_medium_02` | mușchi și plante | polyhaven.com | CC0 |
-| `lemon`, `food_lime_01` | lămâi | polyhaven.com | CC0 |
-| `ganges_river_pebbles`, `kloofendal_43d_clear_puresky` | fundul apei, lumina cerului | polyhaven.com | CC0 |
-
-Peisajele din `resurse/peisaje/` sunt tot randări proprii (`scripts/peisaje/`), cu aceste resurse:
-
-| Resursă | Folosire | Sursă | Licență |
-|---|---|---|---|
-| Modele, texturi și ceruri Poly Haven (lista în `scripts/peisaje/descarca.py`) | brazi, iarbă, ferigi, mușchi, pietre, cer | polyhaven.com | CC0 |
-| Terrain Tiles (altitudini, zona Tatra) | forma munților | registry.opendata.aws/terrain-tiles | date deschise; pentru Europa conține EU-DEM, produs cu finanțarea Uniunii Europene (Copernicus), și SRTM |
-
-CC0 permite folosirea comercială fără atribuire. Nu se folosesc fotografii de stoc.
+| `coast_rocks_05` | stânca | polyhaven.com | CC0 |
+| `lago_disola` | lumina cerului | polyhaven.com | CC0 |
+| `rock_face_03` | granulele de pe stânca tocită | polyhaven.com | CC0 |
+| `lebombo` | lumina camerei în care stau dozatoarele | polyhaven.com | CC0 |
+| `laminate_floor_02`, `painted_plaster_wall`, `oak_veneer_01` | parchet, perete, blat | polyhaven.com | CC0 |
+| `potted_plant_04` | planta de lângă dozator | polyhaven.com | CC0 |
+| `qwantani_morning_puresky`, `ganges_river_pebbles`, `kloofendal_43d_clear_puresky` | scena de sus | polyhaven.com | CC0 |
+| `rt_hdr_alb_nrm.tza` (Open Image Denoise) | curățarea de zgomot la scena de sus | github.com/RenderKit/oidn-weights | Apache-2.0 |

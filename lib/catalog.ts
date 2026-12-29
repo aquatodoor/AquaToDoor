@@ -7,6 +7,7 @@ export const sortari = ["recomandate", "ieftine", "scumpe", "litru"] as const;
 export type Sortare = (typeof sortari)[number];
 
 export type ProdusFiltrabil = {
+  /** 0 la ce nu e apă (dozatoare, pompe, pahare): nu intră la filtrele despre apă. */
   volumMl: number;
   unitati: number;
   carbogazoasa: boolean;
@@ -26,16 +27,16 @@ export const filtre = ["volum", "pachet", "tip", "reducere"] as const;
 export type Filtru = (typeof filtre)[number];
 
 export const valoare: Record<Filtru, (p: ProdusFiltrabil) => string> = {
-  volum: (p) => String(p.volumMl),
-  pachet: (p) => String(p.unitati),
-  tip: (p) => (p.carbogazoasa ? "carbogazoasa" : "plata"),
+  volum: (p) => (p.volumMl ? String(p.volumMl) : ""),
+  pachet: (p) => (p.volumMl ? String(p.unitati) : ""),
+  tip: (p) => (!p.volumMl ? "" : p.carbogazoasa ? "carbogazoasa" : "plata"),
   reducere: (p) => (p.redus ? "da" : "nu"),
 };
 
 /** Numai filtrele care pot schimba lista: cele cu cel puțin două valori. */
 export function valoriFiltre(produse: ProdusFiltrabil[]): { filtru: Filtru; valori: string[] }[] {
   return filtre.flatMap((filtru) => {
-    const valori = [...new Set(produse.map(valoare[filtru]))].sort((a, b) => Number(a) - Number(b) || b.localeCompare(a));
+    const valori = [...new Set(produse.map(valoare[filtru]))].filter(Boolean).sort((a, b) => Number(a) - Number(b) || b.localeCompare(a));
     if (valori.length < 2) return [];
     // la reducere nu se cere „numai fără reducere”
     return [{ filtru, valori: filtru === "reducere" ? ["da"] : valori }];
@@ -49,7 +50,8 @@ const chei: Record<Sortare, (p: ProdusFiltrabil) => number> = {
   recomandate: () => 0,
   ieftine: (p) => p.pret,
   scumpe: (p) => -p.pret,
-  litru: (p) => p.peLitru,
+  // fără preț pe litru: după toate cele care îl au
+  litru: (p) => p.peLitru || Number.MAX_SAFE_INTEGER,
 };
 
 /** Locul fiecărui produs în fiecare ordine. Cele epuizate stau mereu la sfârșit. */

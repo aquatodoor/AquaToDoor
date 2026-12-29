@@ -11,7 +11,7 @@
 export const theme = {
   // brand și acțiuni
   primary: "#0B6FB8", // albastrul brandului, butoane secundare, linkuri
-  secondary: "#35BFD6", // apă, accente vizuale, 3D
+  secondary: "#35BFD6", // apă, accente vizuale
   accent: "#FFB23E", // butoanele de cumpărare și ofertele
 
   // natură și materiale

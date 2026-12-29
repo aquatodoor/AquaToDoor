@@ -11,7 +11,7 @@ import { Fotografie } from "@/componente/magazin/Vitrina";
 import { rute } from "@/config/rute";
 import type { Dictionar } from "@/dictionare/ro";
 import { PanaLa } from "@/componente/oferte/PanaLa";
-import { formatLei, formatLitri, pretPeLitru } from "@/lib/preturi/format";
+import { formatLei, formatMarime, pretPeLitru } from "@/lib/preturi/format";
 
 /** Volumul, prețurile și oferta unui produs; `pret` e cel de plată. */
 function Preturi({ p, dict, pret, oferta }: { p: ProdusAcasa; dict: Dictionar; pret: number; oferta?: string | null }) {
@@ -20,13 +20,16 @@ function Preturi({ p, dict, pret, oferta }: { p: ProdusAcasa; dict: Dictionar; p
   return (
     <>
       <p className="text-sm text-ink-slab">
-        {p.unitati > 1 && `${p.unitati} × `}
-        {formatLitri(p.volumMl)} {c.card.litru}
-        <span aria-hidden> · </span>
-        <span className="whitespace-nowrap">
-          {formatLei(pretPeLitru(pret, p.volumMl, p.unitati))} {c.moneda}
-          {c.card.peLitru}
-        </span>
+        {formatMarime(p.volumMl, p.unitati, c.card)}
+        {p.volumMl > 0 && (
+          <>
+            <span aria-hidden> · </span>
+            <span className="whitespace-nowrap">
+              {formatLei(pretPeLitru(pret, p.volumMl, p.unitati))} {c.moneda}
+              {c.card.peLitru}
+            </span>
+          </>
+        )}
       </p>
       <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
         <span className="font-titlu text-3xl whitespace-nowrap tabular-nums">

@@ -80,7 +80,7 @@ test("dublura cu un produs ascuns spune că pagina lui este ascunsă", async ({ 
   const db = new PrismaClient({ datasourceUrl: envTest.DATABASE_URL });
   const nr = Date.now().toString(36);
   const nume = `Apa ascunsa ${nr}`;
-  const categorie = await db.categorie.findFirstOrThrow({ where: { slug: "apa-9-litri" } });
+  const categorie = await db.categorie.findFirstOrThrow({ where: { slug: "bidoane" } });
   const ascuns = await db.produs.create({
     data: {
       slug: `ascuns-${nr}`,

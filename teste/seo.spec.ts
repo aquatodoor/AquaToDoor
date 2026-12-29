@@ -379,7 +379,7 @@ test("date structurate: datele de test nu se publică", async ({ request, baseUR
   for (const cale of ["/produs/produs-de-test-9-litri", "/oferte/oferta-de-test", "/blog/articol-de-test", "/blog/categorie/categorie-de-test"]) {
     expect(await tipuri(cale), cale).toEqual([]);
   }
-  for (const cale of ["/produse", "/produse/apa-9-litri", "/oferte", "/blog"]) {
+  for (const cale of ["/produse", "/produse/bidoane", "/oferte", "/blog"]) {
     const colectie = structurate(await (await request.get(cale)).text()).find((n) => n["@type"] === "CollectionPage")!;
     expect(colectie, cale).toBeDefined();
     expect(colectie, cale).not.toHaveProperty("mainEntity");
@@ -518,7 +518,7 @@ test("date structurate: corespund cu ce se vede pe pagină", async ({ page, requ
 test("pagina 404 duce mai departe: categorii și căutare", async ({ page }) => {
   for (const cale of ["/adresa-care-nu-exista", "/produs/produs-care-nu-exista"]) {
     await page.goto(cale);
-    for (const categorie of ["Apă în bidoane de 9 litri", "Apă în sticle mici", "Pachete de apă"]) {
+    for (const categorie of ["Apă în bidoane", "Apă în sticle mici", "Pachete de apă"]) {
       // în conținut: subsolul are și el legăturile categoriilor
       await expect(page.getByRole("main").getByRole("link", { name: new RegExp(categorie) })).toBeVisible();
     }

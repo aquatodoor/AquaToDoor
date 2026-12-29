@@ -33,7 +33,7 @@ async function invalideaza(baseURL: string) {
 
 /** Un produs numai al testului, ascuns din listele magazinului. */
 async function produs() {
-  const categorie = await db.categorie.findFirstOrThrow({ where: { slug: "apa-9-litri" } });
+  const categorie = await db.categorie.findFirstOrThrow({ where: { slug: "bidoane" } });
   const id = sufix();
   return db.produs.create({
     data: {

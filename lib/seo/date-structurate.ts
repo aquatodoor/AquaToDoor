@@ -227,11 +227,11 @@ export type GrupProduse = { familie: string; variante: { slug: string; esteTest:
 
 /**
  * `Product` cu `Offer`, plus `ProductGroup` când pagina arată și alte mărimi.
- * Gol pentru un produs de test sau fără fotografie (Google cere imaginea la un
+ * Gol pentru un produs de test, fără preț sau fără fotografie (Google cere imaginea la un
  * produs de vânzare, iar fără ea îl raportează ca eroare).
  */
 export function produs(p: ProdusStructurat, grup?: GrupProduse): Nod[] {
-  if (p.esteTest || !p.imagini.length) return [];
+  if (p.esteTest || p.pret <= 0 || !p.imagini.length) return [];
   const url = absolut(`/produs/${p.slug}`);
   const alte = grup?.variante.filter((v) => !v.esteTest && v.slug !== p.slug) ?? [];
   const idGrup = alte.length ? faSlug(grup!.familie) : "";
@@ -243,14 +243,17 @@ export function produs(p: ProdusStructurat, grup?: GrupProduse): Nod[] {
     availability: schema(p.inStoc ? "InStock" : "OutOfStock"),
     itemCondition: schema("NewCondition"),
     // prețul pe litru: cât cuprinde pachetul, raportat la un litru
-    priceSpecification: nod("UnitPriceSpecification", {
-      price: lei(p.pret),
-      priceCurrency: "MDL",
-      referenceQuantity: {
-        ...bucati(p.volumMl, p.unitati),
-        valueReference: { "@type": "QuantitativeValue", value: 1, unitCode: "LTR" },
-      },
-    }),
+    priceSpecification:
+      p.volumMl > 0
+        ? nod("UnitPriceSpecification", {
+            price: lei(p.pret),
+            priceCurrency: "MDL",
+            referenceQuantity: {
+              ...bucati(p.volumMl, p.unitati),
+              valueReference: { "@type": "QuantitativeValue", value: 1, unitCode: "LTR" },
+            },
+          })
+        : undefined,
     seller: organizatieScurta(),
     shippingDetails: p.livrare?.map(livrare),
     hasMerchantReturnPolicy: p.retur ? retur(p.retur) : undefined,

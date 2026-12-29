@@ -18,10 +18,13 @@ export async function categoriiCuPret() {
   return Promise.all(
     (await listaCategorii()).map(async (categorie) => {
       const produse = await listaProduse(categorie.slug);
+      const cuPret = produse.map((p) => p.pret).filter((pret) => pret > 0);
       return {
         ...categorie,
         imagine: categorie.imagine ?? produse.find((p) => p.imagine)?.imagine ?? null,
-        dePret: produse.length ? Math.min(...produse.map((p) => p.pret)) : null,
+        produse: produse.length,
+        /** `null` și când toate produsele au preț la cerere. */
+        dePret: cuPret.length ? Math.min(...cuPret) : null,
       };
     }),
   );
@@ -33,9 +36,9 @@ export async function ListaCategorii({ dict, peRand = false, fara }: { dict: Dic
   const categorii = (await categoriiCuPret()).filter((c) => c.slug !== fara);
 
   return (
-    <ul className={cx("divide-y border-y border-t-ink", peRand && "lg:grid lg:grid-cols-3 lg:divide-x lg:divide-y-0")}>
+    <ul className={cx("divide-y border-y border-t-ink", peRand && "lg:grid lg:grid-cols-2 lg:gap-x-10")}>
       {categorii.map((categorie) => (
-        <li key={categorie.slug} className={cx(peRand && "lg:px-6 lg:first:pl-0 lg:last:pr-0")}>
+        <li key={categorie.slug}>
           <Link href={`${rute.produse.cale}/${categorie.slug}`} className="group flex items-center gap-5 py-4">
             <span className="block aspect-4/5 w-20 shrink-0 overflow-hidden rounded-camp bg-spuma [&>img]:size-full [&>img]:object-cover">
               {/* numele de alături este textul legăturii */}

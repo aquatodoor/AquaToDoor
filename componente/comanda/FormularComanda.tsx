@@ -8,7 +8,7 @@ import Link from "@/componente/magazin/Legatura";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MetodaPlataAlegere, OraLivrare, ZiCalendar } from "@/componente/comanda/Alegeri";
-import { ImagineProdus, marime } from "@/componente/cos/folosesteCos";
+import { ImagineProdus } from "@/componente/cos/folosesteCos";
 import { BaraLivrare } from "@/componente/magazin/BaraLivrare";
 import { Buton } from "@/componente/ui/Buton";
 import { Camp, CampLista, Comutator } from "@/componente/ui/Camp";
@@ -25,7 +25,7 @@ import { zileDeLivrare, zonaPentru } from "@/lib/comenzi/reguli";
 import { useAcord } from "@/lib/consimtamant";
 import { actualizeazaCos, bucati, cheieDetalii, golesteCos, useCos, useDetaliiCos, useInBrowser } from "@/lib/cos/depozit";
 import { metodeDisponibile } from "@/lib/plati";
-import { formatLei } from "@/lib/preturi/format";
+import { formatLei, formatMarime } from "@/lib/preturi/format";
 
 export type ZonaFormular = {
   nume: string;
@@ -39,6 +39,7 @@ export type TexteFormular = {
   livrare: { eticheta: string; pana: string; atins: string; moneda: string };
   fotografie: string;
   litru: string;
+  bucati: string;
   moneda: string;
 };
 
@@ -342,7 +343,7 @@ export function FormularComanda({ zone, texte, emailActiv }: { zone: ZonaFormula
             <span className="block leading-snug font-semibold">
               {l.cantitate} × {l.nume}
             </span>
-            <span className="block text-sm">{marime(l.volumMl, l.unitati, texte.litru)}</span>
+            <span className="block text-sm">{formatMarime(l.volumMl, l.unitati, texte)}</span>
           </span>
           <span className="whitespace-nowrap tabular-nums">{lei(l.total)}</span>
         </li>

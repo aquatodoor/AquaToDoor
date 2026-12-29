@@ -123,7 +123,7 @@ export const entitati: Record<IdSectiune, Entitate> = {
           slug("/produs/"),
           { tip: "alegere", nume: "categorieId", eticheta: t.produs.categorie, optiuni: "categorii", obligatoriu: true, scurt: true },
           { tip: "alegere", nume: "tip", eticheta: t.produs.tip, optiuni: optiuni(t.produs.tipuri), implicit: "SIMPLU", obligatoriu: true, scurt: true, ...dePret },
-          intreg("volumMl", t.produs.volumMl, { obligatoriu: true, ajutor: t.produs.volumAjutor, min: 1, ...dePret } as Partial<Camp>),
+          intreg("volumMl", t.produs.volumMl, { obligatoriu: true, ajutor: t.produs.volumAjutor, min: 0, ...dePret } as Partial<Camp>),
           intreg("unitati", t.produs.unitati, { implicit: 1, min: 1, ...dePret } as Partial<Camp>),
           text("sku", t.produs.sku, { ajutor: t.produs.skuAjutor, scurt: true, faraSpatii: true } as Partial<Camp>),
           bifa("carbogazoasa", t.produs.carbogazoasa),
@@ -135,7 +135,7 @@ export const entitati: Record<IdSectiune, Entitate> = {
       {
         titlu: t.sectiuniFormular.pret,
         campuri: [
-          bani("pret", t.produs.pret, { obligatoriu: true, scriu: [...drept.preturi] }),
+          bani("pret", t.produs.pret, { obligatoriu: true, ajutor: t.produs.pretAjutor, scriu: [...drept.preturi] }),
           bani("garantie", t.produs.garantie, { scriu: [...drept.preturi] }),
           intreg("stoc", t.produs.stoc, { implicit: 0, scriu: [...drept.stoc], arataDaca: { camp: "tip", valori: ["SIMPLU"] } } as Partial<Camp>),
           intreg("pragStocMic", t.produs.pragStocMic, { implicit: 0, scriu: [...drept.stoc], arataDaca: { camp: "tip", valori: ["SIMPLU"] } } as Partial<Camp>),

@@ -14,7 +14,7 @@ test.afterAll(() => db.$disconnect());
 
 /** Un produs numai al testului, nepublicat în listele altor teste după rulare. */
 async function produs(stoc: number, extra: { componente?: { produsId: string; cantitate: number }[] } = {}) {
-  const categorie = await db.categorie.findFirstOrThrow({ where: { slug: "apa-9-litri" } });
+  const categorie = await db.categorie.findFirstOrThrow({ where: { slug: "bidoane" } });
   const id = randomUUID().slice(0, 8);
   return db.produs.create({
     data: {

@@ -7,6 +7,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
+import sharp from "sharp";
 import { conturNume, culoriSigla as c, definitii, semn } from "../../config/sigla.ts";
 import { site } from "../../config/site.ts";
 
@@ -15,6 +16,13 @@ const etichete = [
   { nume: "eticheta-9", volum: "9 L", raport: 7.16, text: 1.42 },
   { nume: "eticheta-15", volum: "1,5 L", raport: 4.47, text: 1 },
   { nume: "eticheta-05", volum: "0,5 L", raport: 4.37, text: 1 },
+  { nume: "eticheta-025", volum: "0,25 L", raport: 4.58, text: 1 },
+  { nume: "eticheta-033", volum: "0,33 L", raport: 4.51, text: 1 },
+  { nume: "eticheta-075", volum: "0,75 L", raport: 4.18, text: 1 },
+  { nume: "eticheta-1", volum: "1 L", raport: 4.15, text: 1 },
+  { nume: "eticheta-2", volum: "2 L", raport: 4.14, text: 1 },
+  { nume: "eticheta-6", volum: "6 L", raport: 7.16, text: 1.42 },
+  { nume: "eticheta-19", volum: "19 L", raport: 8.42, text: 1.5 },
 ];
 
 export const dosarEtichete = fileURLToPath(new URL("../../.date-locale/randare/etichete/", import.meta.url));
@@ -79,6 +87,8 @@ export async function deseneazaEtichete() {
   } finally {
     await browser.close();
   }
+  // pe dozator bidonul stă cu gâtul în jos, iar eticheta lui se citește drept
+  await sharp(join(dosarEtichete, "eticheta-19.png")).rotate(180).toFile(join(dosarEtichete, "eticheta-19-intors.png"));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await deseneazaEtichete();

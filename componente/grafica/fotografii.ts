@@ -1,9 +1,8 @@
 /**
- * Imaginile randate (resurse/randari, generate cu scripts/produse). Importul
+ * Imaginile de produs (resurse/randari, generate cu scripts/produse). Importul
  * static dă lățimea, înălțimea și adresa cu amprentă, deci nu apar salturi de
  * așezare. Sunt randări, nu fotografii ale produselor reale.
  */
-import apaSubsol from "@/resurse/randari/apa-subsol.webp";
 import bannerBax from "@/resurse/randari/banner-bax.webp";
 import bannerBidon from "@/resurse/randari/banner-bidon.webp";
 import erouInalt from "@/resurse/randari/erou-inalt.webp";
@@ -33,6 +32,5 @@ export const fotografii = {
   bannerBax,
   bannerBidon,
   sanatate,
-  apaSubsol,
   paharGol,
 };

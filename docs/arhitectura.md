@@ -14,7 +14,7 @@ Ghidurile citate sunt relative la `node_modules/next/dist/docs/app/`. Afirmații
 | D4 | Date publice | `use cache` + etichete, invalidate la salvare | pagini statice, modificări vizibile imediat | 5 |
 | D5 | Filtre și sortare | în browser, peste lista completă din HTML | paginile rămân statice, filtrele nu creează pagini noi | 3.5 |
 | D6 | Coș | în browser (`localStorage`), prețul calculat pe server | nicio pagină publică nu devine dinamică din cauza coșului | 3.6 |
-| D7 | 3D | randare statică în HTML, scena încărcată ulterior; `createRoot` în loc de `<Canvas>` | economisește circa 50 KB gzip din plafonul de 300 KB, măsurat | 7 |
+| D7 | Imagini | fotografii și randări statice, fără scene 3D în pagină | cererea proprietarului; paginile sunt și mai ușoare |
 | D8 | Culori | culorile de bază într-un fișier și o singură listă de nuanțe, cu două ieșiri: CSS și hex | emailurile și imaginile OG nu pot folosi variabile CSS | 8 |
 | D9 | Autentificare | Better Auth 1.7.x peste Prisma | acceptă oficial Next 16, React 19 și Prisma 6; evită autentificarea scrisă de la zero | 6 |
 | D10 | Imagini din panou | Cloudflare R2; local, un dosar pe disc | 10 GB gratuit, trafic gratuit, separat de server | 9 |
@@ -42,7 +42,7 @@ app/
       pentru-companii/ livrare-si-returnare/ contact/
       despre-noi/ intrebari-frecvente/ cautare/
       politica-de-confidentialitate/ termeni-si-conditii/ politica-cookies/
-    (cumparare)/                antet redus, fără 3D
+    (cumparare)/                antet redus
       cos/ comanda/ comanda/confirmare/
     design-system/page.tsx
   (panou)/
@@ -62,7 +62,6 @@ config/
   rute.ts                       registrul rutelor: cale, indexare, sitemap
 componente/
   ui/  magazin/  grafica/       (Task 04, 10+, 05)
-  3d/                           (Task 06) vezi 7
 lib/
   date/                         singurul loc care importă Prisma
     client.ts  cache.ts  produse.ts  oferte.ts  comenzi.ts ...
@@ -73,7 +72,7 @@ lib/
   mediu.ts                      validarea variabilelor de mediu
 dictionare/ro.ts  ru.ts
 prisma/schema.prisma
-scripts/                        verificări, bază locală, date de test, randări 3D
+scripts/                        verificări, bază locală, date de test, imaginile produselor
 teste/
 ```
 
@@ -95,7 +94,7 @@ Tipuri de randare:
 |---|---|---|---|---|---|
 | `/` | S | produse, categorii, oferte, bannere, articole, setari | da | `/` | da |
 | `/produse` | S | produse, categorii, oferte | da | `/produse`, și cu parametri | da |
-| `/produse/apa-9-litri`, `/produse/sticle-mici`, `/produse/pachete` | S | produse, categorii, oferte | da | calea curată, și cu parametri | da |
+| `/produse/bidoane`, `/produse/sticle-mici`, `/produse/pachete` | S | produse, categorii, oferte | da | calea curată, și cu parametri | da |
 | `/produs/[slug]` | S | produs:slug, produse, oferte, zone | da | propriu | da |
 | `/oferte` | S | oferte, produse | da | propriu | da |
 | `/oferte/[slug]` | S | oferta:slug, oferte, produse | da, și expirată dacă revine | propriu | doar activă sau recurentă |
@@ -262,7 +261,7 @@ La schimbarea unui slug, în aceeași tranzacție: se salvează slugul, se creea
 Citirea `searchParams` pe server ar face pagina dinamică. Pagina trimite toată lista în HTML, iar o componentă client citește parametrii cu `useSearchParams()` și filtrează în browser. Lista completă este și conținutul de rezervă al `<Suspense>`, deci produsele și linkurile rămân în HTML-ul de la server **[probat]**.
 
 - Canonical indică mereu pagina fără parametri. Filtrele sunt controale de formular, nu linkuri.
-- Fără paginare până la circa 60 de produse într-o categorie. Peste, se folosesc căi reale, `/produse/apa-9-litri/pagina/2`, fiecare cu canonical propriu.
+- Fără paginare până la circa 60 de produse într-o categorie. Peste, se folosesc căi reale, `/produse/bidoane/pagina/2`, fiecare cu canonical propriu.
 
 ### 3.6 Coș și comandă
 
@@ -451,100 +450,13 @@ Ghiduri: `guides/authentication-with-cache-components.md`, `guides/data-security
 - Previzualizarea ciornelor folosește Draft Mode (`guides/draft-mode.md`), care ocolește cache-ul. Funcționează și pe paginile cu `ensureStatic`: redactorul vede ciorna, publicul vede varianta publicată **[probat]**.
 - Câmpurile de SEO arată lungimea și o previzualizare. Textul alternativ e obligatoriu la publicare.
 
-## 7. Elementele 3D fără încetinirea paginilor
+## 7. Imaginile
 
-Ghiduri: `guides/lazy-loading.md`, `api-reference/components/image.md`, `guides/preserving-ui-state.md`.
+Site-ul a avut scene animate cu WebGL (Task 06 și peisajele). Proprietarul le-a înlocuit cu fotografii (29 decembrie 2026), deci codul, bibliotecile și testele lor au fost scoase; rămân în istoricul git (commit 8748981).
 
-Modificat în Task 06: o singură scenă animată, pe prima pagină (decizia proprietarului), făcută ca fotografie animată. Pânza WebGL desenează numai apa peste randarea statică, iar undele sunt filme randate dinainte cu același trasor (`docs/design.md`, secțiunea 8). Nu există modele încărcate în browser, deci nici `public/3d/`. Unde textul de mai jos descrie scene cu transmisie reală, caustice calculate sau mai multe componente 3D, nu se mai aplică. Greutatea codului 3D o măsoară `teste/scena.spec.ts`; `npm run check:3d` verifică straturile și amprenta temei.
-
-Modificat din nou, la cererea proprietarului: scena de sus folosește același motor ca peisajele (`componente/3d/peisaj/`, WebGL direct), iar `three`, `lib/3d/`, `componente/3d/motor/` și `scripts/randare/` au fost scoase. Unde mai jos se vorbește de `three`, `createRoot` sau `erou-scena.json`, textul e istoric; starea de azi: `docs/design.md`, secțiunile 1.1 și 8.
-
-Modificat ulterior, la cererea proprietarului: pe lângă scena de sus există trei peisaje (vale, izvor, lac), cu motor propriu, de câțiva KB (`componente/3d/peisaj/`; `docs/design.md`, secțiunea 8). Rămâne activă cel mult o scenă.
-
-### 7.1 Principiul
-
-Fiecare scenă are două straturi cu aceeași dimensiune: o randare statică de calitate, aflată în HTML, și scena vie, care o înlocuiește lin dacă dispozitivul poate. Pagina este completă și frumoasă numai cu primul strat.
-
-```tsx
-// componentă de server
-<Scena nume="izvor" raport="16/10" raportMobil="4/5" alt={dict.acasa.scenaAlt} />
-```
-
-Ordinea încărcării:
-
-1. **Server:** H1, text, buton și randarea statică, într-un container cu `aspect-ratio` fix. În hero, imaginea folosește `loading="eager"` și `fetchPriority="high"`; `priority` este depreciat în Next.js 16. Cu decupaje diferite pe mobil și desktop, `<picture>` încarcă una singură.
-2. **Pornitorul:** o componentă client mică, fără `three`. Verifică `prefers-reduced-motion`, economisirea de date, memoria, nucleele și WebGL2. Dacă o condiție pică, se oprește aici.
-3. **Așteptarea:** evenimentul `load`, apoi timp liber al procesorului, apoi apropierea scenei la 200 px de ecran.
-4. **Descărcarea:** `next/dynamic` cu `ssr: false`, randat numai după pasul 3. `ssr: false` funcționează numai într-o componentă client. Un import obișnuit ar pune `three` în pagină.
-5. **Schimbul:** scena apare prin `opacity`, după primul cadru complet desenat. Dimensiunile nu se schimbă, deci CLS rămâne 0.
-
-```
-componente/3d/
-  Scena.tsx           server: container, randare statică
-  Pornitor.tsx        client: detectare, așteptare, import()
-  coordonator.ts      o singură scenă activă
-  calitate.ts         nivelurile
-  motor/              createRoot, extend, lumină, materiale comune
-  modele/             variantele ușoare ale celor din lib/3d
-  scene/              izvor, sticla, pachet, nivel
-public/3d/            modele comprimate
-resurse/randari/      randările statice (Task 05)
-```
-
-### 7.2 Bugetul de 300 KB
-
-Măsurat cu esbuild, minimizat și gzip, fără React, pentru `three` 0.188.0, `@react-three/fiber` 9.8.2, `@react-three/drei` 10.7.9:
-
-| Conținut | Gzip |
-|---|---|
-| `<Canvas>` din fiber | 253 KB |
-| `<Canvas>` + transmisie, mediu, încărcător GLTF și Meshopt | 299 KB |
-| `createRoot` + `extend` numai cu clasele folosite | 195 KB |
-| `createRoot` + transmisie + monitor de performanță | **201 KB** |
-| cele de mai sus + încărcător GLTF și Meshopt | 229 KB |
-
-`<Canvas>` înregistrează tot pachetul `three`, deci consumă aproape tot plafonul înainte de prima scenă. Folosim `createRoot` și `extend` explicit. Rămân 70-100 KB pentru scene. Un test (`teste/scena.spec.ts`) măsoară build-ul real și eșuează peste 300 KB.
-
-- Importurile din `drei` se fac pe fișier, `@react-three/drei/core/...`.
-- Sticla, paharul și recipientul se modelează în cod, prin profil rotit. Piatra poate fi un model comprimat Meshopt, al cărui decodor vine în pachet. Implicit, `drei` descarcă decodorul Draco și mediile HDR de pe servere externe: nu le folosim. Lumina se construiește în cod.
-
-### 7.3 Aspectul și nivelurile de calitate
-
-Direcția: filmare de produs, dimineața, la izvor. Lumină laterală caldă-neutră, umbre moi, un singur punct de strălucire pe sticlă, apă puțin adâncă și limpede.
-
-| Nivel | Când | Refracție | Caustice, condens | Rezoluție |
-|---|---|---|---|---|
-| Înalt | desktop cu placă grafică bună | transmisie reală, cu grosime | textură animată, picături cu normală | până la 2x |
-| Mediu | telefoane bune, laptopuri | transmisie la rezoluție mică | textură animată | până la 1,5x |
-| Static | restul, sau la cerere | randare pregătită la nivel înalt | incluse în imagine | |
-
-Scena pornește de la nivelul estimat și coboară dacă media cadrelor scade sub 45 pe secundă. Pe nivelul redus, sub 40 pe secundă revine la randarea statică.
-
-### 7.4 O singură scenă activă
-
-- `coordonator.ts` ține evidența scenelor vizibile și dă dreptul de randare celei mai apropiate de centru. Celelalte arată randarea statică.
-- Scena ieșită din ecran se oprește. La mai mult de un ecran distanță, contextul WebGL se eliberează.
-- Cu `cacheComponents`, Next.js ține ascunse până la 3 pagini vizitate în loc să le demonteze. Efectele se curăță la ascundere, deci eliberarea scenei stă în funcția de curățare a efectului. Task 06 verifică prin navigare repetată că nu se adună contexte WebGL.
-- Stropul la adăugarea în coș, picăturile și relieful bannerelor sunt SVG și CSS, nu WebGL. Pot apărea lângă o scenă activă.
-- Derularea mișcă doar camera. Pagina nu blochează și nu preia derularea.
-
-### 7.5 Unde apare fiecare componentă
-
-| Componentă | Pagini | Varianta statică |
-|---|---|---|
-| Scena izvorului | `/` | hero, desktop și mobil |
-| Sticla interactivă | `/produs/[slug]`, categorii | câte una pe volum |
-| Pachetul care se compune | `/oferte/[slug]`, `/produse/pachete` | pe cantitățile standard |
-| Nivelul apei | `/`, `/pentru-companii` | recipient plin pe trepte, SVG peste randare |
-| Detalii mici | tot site-ul | fără mișcare |
-
-Fără 3D: paginile legale, `/cos`, `/comanda`, panoul.
-
-### 7.6 Randările statice și testarea
-
-- Modificat în Task 05: randările sunt fotografice (path tracing, `npm run randari`, `docs/design.md`), cu fundal propriu, în `resurse/randari/`. Se importă static, deci adresa lor are amprenta conținutului. Modelele comune sunt în `lib/3d/`.
-- `erou-scena.json` reține amprenta temei (`amprentaTema()` din `lib/culoare.ts`). Dacă tema se schimbă și randările nu, `npm run check:3d` eșuează și spune ce comandă trebuie rulată. Este singurul pas suplimentar la schimbarea culorilor.
-- `?scena=3d` și `?scena=static` forțează varianta. Cu `&cadenta=libera`, scena forțată nu mai revine la imagine din cauza cadrelor lente, ca testele să nu depindă de viteza procesorului. Parametrii se citesc în browser și sunt ignorați când `MEDIU=productie`.
+- Imaginile paginilor stau în `resurse/` și se importă static: adresa lor are amprenta conținutului, iar lățimea și înălțimea vin cu importul, deci CLS rămâne 0.
+- Scena de sus folosește `loading="eager"` și `fetchPriority="high"`; `priority` este depreciat în Next.js 16. Cu decupaje diferite pe telefon și ecran lat, `<picture>` încarcă una singură.
+- Cum se fac și de unde vin: `docs/design.md` (1.1), `docs/surse-imagini.md`, `scripts/produse/README.md`.
 
 ## 8. De la temă la tot site-ul
 
@@ -557,7 +469,7 @@ config/nuante.ts  rețete: { nume, din, cu, procent }
       |
       +-- lib/culoare.ts: css()  -> color-mix(in oklab, ...) în :root -> Tailwind, SVG
       +-- lib/culoare.ts: hex()  -> aceeași formulă în TypeScript
-                                      -> 3D, imagini OG, email, manifest, theme-color, contrast
+                                      -> imagini OG, email, manifest, theme-color, contrast
 ```
 
 **Culori de bază:** `primary`, `secondary`, `accent` (brand și acțiuni); `nature`, `adanc`, `spuma`, `piatra`, `nisip` (natură și materiale); `fundal`, `suprafata`, `ink` (suprafețe și text); `succes`, `avertizare`, `eroare` (stări). O culoare se adaugă în temă când are un rol propriu; borderele, umbrele și stările de hover se derivă. O nuanță se definește o singură dată:
@@ -571,7 +483,6 @@ config/nuante.ts  rețete: { nume, din, cu, procent }
 | CSS | componenta `<StilTema/>` scrie variabilele `--tema-*` în `:root`. Este folosită în ambele layout-uri rădăcină și în `global-not-found.tsx`, care nu moștenește layout-ul |
 | Tailwind 4 | `--color-*: initial` și `--shadow-*: initial` elimină culorile și umbrele implicite, apoi `@theme static inline` din `globals.css` leagă `--color-<nume>` de `--tema-<nume>`. O clasă ca `bg-sky-500` nu mai produce nimic |
 | SVG | `currentColor` și `var(--color-...)` |
-| 3D (Task 06) | uniforme și materiale create din `hex()` la inițializarea scenei. Randările statice se regenerează (7.6) |
 | Imagini OG | ruta `/og/pagina/<id>`. `ImageResponse` acceptă doar o parte din CSS, deci primește `hex()` în stiluri. Adresa poartă `?v=<amprenta temei>`, ca să nu rămână în cache imaginea veche |
 | Email (Task 15) | `culoriHex()` în stiluri inline: clienții de email nu suportă sigur variabile CSS sau `color-mix()` |
 | `theme-color`, manifest, iconiță | `hex()` în `viewport`, `app/manifest.ts`, `app/icon.tsx` |
@@ -676,7 +587,7 @@ Versiuni fixate exact: `prisma` și `@prisma/client` 6.19.3. Clientul Prisma se 
 | Variabilă | Obligatorie | Rol |
 |---|---|---|
 | `DATABASE_URL` | da | MongoDB |
-| `MEDIU` | da | `local`, `test`, `productie`: indexare, redirect de domeniu, parametrul `scena` |
+| `MEDIU` | da | `local`, `test`, `productie`: indexare, redirect de domeniu |
 | `SECRET_AUTH`, `SECRET_INTERN` | da | sesiuni; rutele de invalidare și sarcini |
 | `R2_*` | în producție | imagini |
 | `RESEND_API_KEY`, `EMAIL_EXPEDITOR` | în producție | local, emailurile se scriu în `./.date-locale/email` |
@@ -710,7 +621,6 @@ Versiuni fixate exact: `prisma` și `@prisma/client` 6.19.3. Clientul Prisma se 
 
 | Ce | Task |
 |---|---|
-| Fluiditatea 3D pe telefoane reale și eliberarea contextelor WebGL | 06 |
 | Better Auth cu Prisma și MongoDB | 07 |
 | Comportamentul site-ului când baza de date nu răspunde | 23 |
 | Caddy: un singur salt de la `http`, limitarea cererilor; tranzacțiile pe Atlas Flex | 24 |
@@ -955,7 +865,7 @@ model Produs {
   actualizatLa      DateTime            @updatedAt
 
   @@index([publicat, categorieId, ordine])
-  @@index([familie])
+  apa-9-litriindex([familie])
 }
 
 model IstoricPret {
@@ -965,7 +875,7 @@ model IstoricPret {
   deLa     DateTime  @default(now())
   panaLa   DateTime?
 
-  @@index([produsId, deLa(sort: Desc)])
+  apa-9-litriindex([produsId, deLa(sort: Desc)])
 }
 
 model Oferta {
@@ -994,7 +904,7 @@ model Oferta {
   actualizatLa DateTime     @updatedAt
 
   @@index([publicat, incepeLa, seTerminaLa])
-  @@index([produseIds])
+  apa-9-litriindex([produseIds])
 }
 
 model Banner {
@@ -1015,7 +925,7 @@ model Banner {
   esteTest       Boolean      @default(false)
   actualizatLa   DateTime     @updatedAt
 
-  @@index([pozitie, publicat, incepeLa])
+  apa-9-litriindex([pozitie, publicat, incepeLa])
 }
 
 // ---------- Clienți și vânzare ----------
@@ -1034,8 +944,8 @@ model Client {
   creatLa          DateTime  @default(now())
   actualizatLa     DateTime  @updatedAt
 
-  @@index([email])
-  @@index([companieId])
+  apa-9-litriindex([email])
+  apa-9-litriindex([companieId])
 }
 
 model Companie {
@@ -1086,10 +996,10 @@ model Comanda {
   creatLa          DateTime         @default(now())
   actualizatLa     DateTime         @updatedAt
 
-  @@index([stare, creatLa(sort: Desc)])
-  @@index([clientId, creatLa(sort: Desc)])
-  @@index([telefon])
-  @@index([livrareData, zonaId])
+  apa-9-litriindex([stare, creatLa(sort: Desc)])
+  apa-9-litriindex([clientId, creatLa(sort: Desc)])
+  apa-9-litriindex([telefon])
+  apa-9-litriindex([livrareData, zonaId])
 }
 
 model Contor {
@@ -1126,7 +1036,7 @@ model CerereOferta {
   esteTest Boolean     @default(false)
   creatLa  DateTime    @default(now())
 
-  @@index([stare, creatLa(sort: Desc)])
+  apa-9-litriindex([stare, creatLa(sort: Desc)])
 }
 
 model MesajContact {
@@ -1138,7 +1048,7 @@ model MesajContact {
   esteTest Boolean     @default(false)
   creatLa  DateTime    @default(now())
 
-  @@index([stare, creatLa(sort: Desc)])
+  apa-9-litriindex([stare, creatLa(sort: Desc)])
 }
 
 type LinieRetur {
@@ -1161,8 +1071,8 @@ model CerereRetur {
   esteTest     Boolean      @default(false)
   creatLa      DateTime     @default(now())
 
-  @@index([stare, creatLa(sort: Desc)])
-  @@index([comandaId])
+  apa-9-litriindex([stare, creatLa(sort: Desc)])
+  apa-9-litriindex([comandaId])
 }
 
 type LinieCos {
@@ -1186,8 +1096,8 @@ model CosSalvat {
   creatLa       DateTime   @default(now())
   actualizatLa  DateTime   @updatedAt
 
-  @@index([email])
-  @@index([emailTrimisLa, comandaId, actualizatLa])
+  apa-9-litriindex([email])
+  apa-9-litriindex([emailTrimisLa, comandaId, actualizatLa])
 }
 
 model Recenzie {
@@ -1201,8 +1111,8 @@ model Recenzie {
   esteTest  Boolean  @default(false)
   creatLa   DateTime @default(now())
 
-  @@unique([comandaId, produsId])
-  @@index([produsId, aprobata])
+  apa-9-litriunique([comandaId, produsId])
+  apa-9-litriindex([produsId, aprobata])
 }
 
 // ---------- Conținut ----------
@@ -1250,8 +1160,8 @@ model Articol {
   creatLa      DateTime       @default(now())
   actualizatLa DateTime       @updatedAt
 
-  @@index([stare, publicatLa(sort: Desc)])
-  @@index([categorieId, stare, publicatLa(sort: Desc)])
+  apa-9-litriindex([stare, publicatLa(sort: Desc)])
+  apa-9-litriindex([categorieId, stare, publicatLa(sort: Desc)])
 }
 
 model PaginaStatica {
@@ -1273,7 +1183,7 @@ model Redirect {
   automat Boolean  @default(true)
   creatLa DateTime @default(now())
 
-  @@index([catre])
+  apa-9-litriindex([catre])
 }
 
 model Setari {
@@ -1292,6 +1202,6 @@ model Jurnal {
   detalii      Json?
   la           DateTime @default(now())
 
-  @@index([model, documentId, la(sort: Desc)])
+  apa-9-litriindex([model, documentId, la(sort: Desc)])
 }
 ```

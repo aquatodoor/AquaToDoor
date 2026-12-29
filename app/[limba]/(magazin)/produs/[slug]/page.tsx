@@ -13,13 +13,14 @@ import { PanaLa } from "@/componente/oferte/PanaLa";
 import { Cumparare } from "@/componente/produs/Cumparare";
 import { Galerie } from "@/componente/produs/Galerie";
 import { DateStructurate } from "@/componente/seo/DateStructurate";
+import { Buton } from "@/componente/ui/Buton";
 import { Acordeon } from "@/componente/ui/Acordeon";
 import { Breadcrumb } from "@/componente/ui/Breadcrumb";
 import { Iconita } from "@/componente/ui/Iconita";
 import { rute } from "@/config/rute";
 import { site } from "@/config/site";
 import { getDictionar } from "@/dictionare";
-import { completat } from "@/lib/contacte";
+import { completat, contacte } from "@/lib/contacte";
 import { preturiCuOferta, pretProdus } from "@/lib/date/in-limba";
 import { parametriSlug } from "@/lib/date/parametri";
 import { getProdus, listaProduse } from "@/lib/date/in-limba";
@@ -80,7 +81,9 @@ export default async function Pagina({ params }: PageProps<"/[limba]/produs/[slu
 
   const t = dict.produs;
   const moneda = dict.componente.moneda;
-  const lei = (bani: number) => `${formatLei(bani)} ${moneda}`;
+  const lei = (bani: number) => (bani > 0 ? `${formatLei(bani)} ${moneda}` : dict.componente.card.laCerere);
+  const laCerere = produs.pret <= 0;
+  const { telefon } = contacte();
   const marime = cantitate(produs.volumMl, produs.unitati, dict);
   const zona = zone.find((z) => z.implicita) ?? zone[0];
   const urma = urmaDe(
@@ -114,7 +117,7 @@ export default async function Pagina({ params }: PageProps<"/[limba]/produs/[slu
   const intrebare = t.intrebare;
   const intrebari = [
     ...produs.intrebari.map((i) => ({ titlu: i.intrebare, continut: <p className="whitespace-pre-line">{i.raspuns}</p> })),
-    {
+    ...(totalMl > 0 ? [{
       titlu: pune(intrebare.cat, { nume: produs.nume }),
       continut: (
         <p>
@@ -126,7 +129,7 @@ export default async function Pagina({ params }: PageProps<"/[limba]/produs/[slu
           })}
         </p>
       ),
-    },
+    }] : []),
     ...(zone.length
       ? [
           {
@@ -155,11 +158,13 @@ export default async function Pagina({ params }: PageProps<"/[limba]/produs/[slu
     ...(produs.garantie > 0 ? [{ nume: t.fapte.garantie, valoare: pune(t.fapte.garantieValoare, { suma: formatLei(produs.garantie) }) }] : []),
   ];
 
-  const marca = completat(site.brand.nume);
+  // dozatoarele, pompele și paharele au marca lor, nu pe a apei
+  const eApa = produs.volumMl > 0;
+  const marca = eApa ? completat(site.brand.nume) : produs.producator || undefined;
   const sursa = [
     ...(marca ? [{ nume: t.marca, valoare: marca }] : []),
     ...(produs.sursaApei ? [{ nume: t.sursa, valoare: produs.sursaApei }] : []),
-    ...(produs.producator ? [{ nume: t.producator, valoare: produs.producator }] : []),
+    ...(eApa && produs.producator ? [{ nume: t.producator, valoare: produs.producator }] : []),
   ];
 
   const texteCard = { ...textePret(dict).produs, pretVechi: t.faraOferta };
@@ -185,7 +190,7 @@ export default async function Pagina({ params }: PageProps<"/[limba]/produs/[slu
       alteProduse={rute.produse.cale}
       texte={{
         moneda,
-        peBucata: t.peBucata,
+        peBucata: produs.unitati > 1 ? t.peSet : t.peBucata,
         peLitru: t.peLitru,
         peLitruScurt: `${moneda}${dict.componente.card.peLitru}`,
         faraOferta: t.faraOferta,
@@ -194,6 +199,7 @@ export default async function Pagina({ params }: PageProps<"/[limba]/produs/[slu
         treapta: t.treapta,
         treaptaUna: t.treaptaUna,
         total: t.total,
+        totalFaraLitri: t.totalFaraLitri,
         garantie: t.garantie,
         faraLivrare: t.faraLivrare,
         bara: t.bara,
@@ -237,7 +243,7 @@ export default async function Pagina({ params }: PageProps<"/[limba]/produs/[slu
         />
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-8 lg:grid-cols-12 lg:gap-x-12">
           <div className="@container min-w-0 md:col-start-2 md:row-start-1 lg:col-start-7 lg:col-span-6 lg:max-w-xl">
-            <p className="text-sm text-ink-slab">{marime}</p>
+            {marime && <p className="text-sm text-ink-slab">{marime}</p>}
             <h1 className="titlu-incape mt-1 sm:[--marime:var(--text-4xl)] sm:[--rand:var(--text-4xl--line-height)]" style={incape(produs.nume)}>
               {produs.nume}
             </h1>
@@ -292,7 +298,24 @@ export default async function Pagina({ params }: PageProps<"/[limba]/produs/[slu
               </section>
             )}
 
-            {pret.dupa ? (
+            {laCerere ? (
+              <section aria-labelledby="cerere-pret-titlu" className="space-y-4 border-y border-t-ink py-5">
+                <h2 id="cerere-pret-titlu" className="text-3xl">
+                  {dict.componente.card.laCerere}
+                </h2>
+                <p className="max-w-prose">{t.laCerere}</p>
+                <div className="flex flex-wrap gap-3">
+                  <Buton href={rute.contact.cale} varianta="cumpara" marime="mare">
+                    {dict.componente.card.cerePret}
+                  </Buton>
+                  {telefon && (
+                    <Buton href={telefon.href} varianta="secundar" marime="mare">
+                      {telefon.text}
+                    </Buton>
+                  )}
+                </div>
+              </section>
+            ) : pret.dupa ? (
               <PanaLa moment={pret.dupa.expiraLa} dupa={cumparare(pret.dupa, "dupa")}>
                 {cumparare(pret, "acum")}
               </PanaLa>
@@ -335,6 +358,7 @@ export default async function Pagina({ params }: PageProps<"/[limba]/produs/[slu
         </div>
       </section>
 
+      {produs.volumMl > 0 && (
       <section aria-labelledby="compozitie-titlu" className="grila gap-y-4">
         <TitluSectiune id="compozitie-titlu" titlu={dict.componente.compozitie.titlu} className="col-span-12 self-start lg:col-span-4">
           {produs.buletinFisier && (
@@ -351,6 +375,7 @@ export default async function Pagina({ params }: PageProps<"/[limba]/produs/[slu
           <TabelCompozitie compozitie={produs.compozitie ?? undefined} texte={dict.componente.compozitie} />
         </div>
       </section>
+      )}
 
       <section aria-labelledby="livrare-titlu" className="rounded-panou bg-nisip p-5 sm:p-8 lg:p-10">
         <h2 id="livrare-titlu" className="text-3xl">

@@ -27,7 +27,7 @@ export async function cauta(termen: string, limba: Limba = "ro") {
   );
   return {
     produse: produse.filter((p) =>
-      gasit(`${p.nume} ${categoria.get(p.slug) ?? ""} ${formatLitri(p.volumMl)} l ${formatLitri(p.volumMl)} litri ${formatLitri(p.volumMl)} л`),
+      gasit(`${p.nume} ${categoria.get(p.slug) ?? ""} ${p.volumMl ? `${formatLitri(p.volumMl)} l ${formatLitri(p.volumMl)} litri ${formatLitri(p.volumMl)} л` : ""}`),
     ),
     categorii: categorii.filter((c) => gasit(c.nume)).map((c) => ({ href: `${rute.produse.cale}/${c.slug}`, text: c.nume })),
     oferte: oferte

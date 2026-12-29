@@ -146,7 +146,8 @@ async function calculeazaDinBaza(
   if ([...bucati.values()].some((n) => n > MAXIM_BUCATI)) throw new EroareComanda("cantitate", String(MAXIM_BUCATI));
   const ids = [...new Set(date.linii.map((l) => l.produsId))];
   const [produse, zona, oferte, companie] = await Promise.all([
-    db.produs.findMany({ where: { id: { in: ids }, publicat: true } }),
+    // cele cu „preț la cerere” (0) nu se comandă din coș
+    db.produs.findMany({ where: { id: { in: ids }, publicat: true, pret: { gt: 0 } } }),
     db.zonaLivrare.findUnique({ where: { id: date.zonaId } }),
     db.oferta.findMany({ where: { ...filtruOferteActive(acum), produseIds: { hasSome: ids } } }),
     date.firma?.companieId ? db.companie.findUnique({ where: { id: date.firma.companieId } }) : null,

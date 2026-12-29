@@ -7,15 +7,20 @@
  */
 import Link from "@/componente/magazin/Legatura";
 import { PanaLa } from "@/componente/oferte/PanaLa";
+import { Buton } from "@/componente/ui/Buton";
 import { Disponibilitate, Epuizat, Reducere } from "@/componente/ui/Etichete";
 import { Schelet } from "@/componente/ui/Stari";
+import { rute } from "@/config/rute";
 import { cx } from "@/lib/cx";
 import { incape } from "@/lib/incape";
-import { formatLei, formatLitri, pretPeLitru, procentReducere } from "@/lib/preturi/format";
+import { formatLei, formatMarime, pretPeLitru, procentReducere } from "@/lib/preturi/format";
 
 export type TexteCardProdus = {
   moneda: string;
   litru: string;
+  bucati: string;
+  laCerere: string;
+  cerePret: string;
   peLitru: string;
   pretVechi: string;
   /** Conține `{procent}`. */
@@ -53,7 +58,7 @@ function Card({
   href: string;
   volumMl: number;
   unitati?: number;
-  /** În bani. */
+  /** În bani; 0 = preț la cerere, cu legătură spre contact în locul butonului de coș. */
   pret: number;
   /** Numai dacă istoricul prețurilor arată că a fost real. */
   pretVechi?: number;
@@ -65,6 +70,8 @@ function Card({
   /** Într-o listă lungă: sub 30rem fotografia stă în stânga, ca să încapă mai multe produse pe ecran. */
   randPeTelefon?: boolean;
 }) {
+  const laCerere = pret <= 0;
+  const marime = formatMarime(volumMl, unitati, texte);
   const procent = pretVechi ? procentReducere(pretVechi, pret) : 0;
 
   return (
@@ -78,7 +85,7 @@ function Card({
         <div
           className={cx(
             "size-full transition-transform duration-500 ease-apa group-hover:scale-[1.03] [&>img]:size-full [&>img]:object-cover",
-            !inStoc && "opacity-55",
+            !inStoc && !laCerere && "opacity-55",
           )}
         >
           {imagine}
@@ -95,10 +102,7 @@ function Card({
       <div className={cx("flex flex-1 flex-col gap-3 p-5", randPeTelefon && "max-[30rem]:contents")}>
         <div className={cx("flex flex-col gap-3", randPeTelefon && "max-[30rem]:min-w-0 max-[30rem]:gap-1.5 max-[30rem]:p-3")}>
         <div className="@container">
-          <p className="text-sm text-ink-slab">
-            {unitati > 1 && `${unitati} × `}
-            {formatLitri(volumMl)} {texte.litru}
-          </p>
+          {marime && <p className="text-sm text-ink-slab">{marime}</p>}
           <h3 className="titlu-incape mt-1 [--marime:var(--text-xl)] [--minim:var(--text-sm)] [--rand:1.375]" style={incape(nume)}>
             {/* linkul acoperă tot cardul; acțiunile stau deasupra lui */}
             <Link href={href} className="outline-none! after:absolute after:inset-0 hover:text-primary active:text-primary-hover">
@@ -107,6 +111,9 @@ function Card({
           </h3>
         </div>
 
+        {laCerere ? (
+          <p className="font-titlu text-2xl">{texte.laCerere}</p>
+        ) : (
         <div>
           <p className="flex flex-wrap items-baseline gap-x-3">
             <span className="font-titlu text-3xl whitespace-nowrap tabular-nums">
@@ -119,11 +126,14 @@ function Card({
               </s>
             )}
           </p>
-          <p className="text-sm text-ink-slab">
-            {formatLei(pretPeLitru(pret, volumMl, unitati))} {texte.moneda}
-            {texte.peLitru}
-          </p>
+          {volumMl > 0 && (
+            <p className="text-sm text-ink-slab">
+              {formatLei(pretPeLitru(pret, volumMl, unitati))} {texte.moneda}
+              {texte.peLitru}
+            </p>
+          )}
         </div>
+        )}
 
         {inStoc && <Disponibilitate inStoc text={texte.inStoc} />}
         {deTest && <p className="text-xs text-avertizare">{texte.deTest}</p>}
@@ -132,7 +142,13 @@ function Card({
         {/* epuizat: un singur mesaj, fără controale care nu pot fi folosite */}
         {!inStoc ? (
           <div className={cx("mt-auto pt-1", randPeTelefon && "max-[30rem]:col-span-2 max-[30rem]:p-3 max-[30rem]:pt-0")}>
-            <Epuizat text={texte.epuizat} />
+            {laCerere ? (
+              <Buton href={rute.contact.cale} varianta="secundar" className="relative z-10 w-full">
+                {texte.cerePret}
+              </Buton>
+            ) : (
+              <Epuizat text={texte.epuizat} />
+            )}
           </div>
         ) : (
           actiuni && (

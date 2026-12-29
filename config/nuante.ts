@@ -37,7 +37,7 @@ export const nuante = [
   { nume: "fundal-dezactivat", din: "ink", cu: "suprafata", procent: 9 },
   { nume: "ink-dezactivat", din: "ink", cu: "suprafata", procent: 68 },
 
-  // apă și piatră (SVG, imagini Open Graph, 3D)
+  // apă și piatră (SVG, imagini Open Graph)
   { nume: "apa-lumina", din: "secondary", cu: "suprafata", procent: 46 },
   { nume: "apa", din: "secondary", cu: "primary", procent: 55 },
   { nume: "piatra-umbra", din: "piatra", cu: "ink", procent: 72 },

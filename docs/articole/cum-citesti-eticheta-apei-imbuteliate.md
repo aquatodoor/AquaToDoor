@@ -90,7 +90,7 @@ Regulile europene interzic mențiunile care atribuie unei ape minerale naturale 
 3. Compară substanțele care te interesează, de exemplu sodiul sau calciul.
 4. Calculează [prețul pe litru](/produse): preț împărțit la numărul total de litri.
 
-Produsele noastre sunt grupate în [bidoane de 9 litri](/produse/apa-9-litri), [sticle mici](/produse/sticle-mici) și [pachete](/produse/pachete). Despre sursă și analize găsești detalii pe pagina [Despre noi](/despre-noi).
+Produsele noastre sunt grupate în [bidoane de 9 litri](/produse/bidoane), [sticle mici](/produse/sticle-mici) și [pachete](/produse/pachete). Despre sursă și analize găsești detalii pe pagina [Despre noi](/despre-noi).
 
 ## Surse
 
