@@ -8,7 +8,6 @@ Peisajele din `resurse/peisaje/` sunt fotografii adevărate, decupate (`scripts/
 |---|---|---|---|---|
 | `lac-*`, fundalul produselor | Lake Sherburne, SUA | commons.wikimedia.org/wiki/File:Lake-sherburne-964855.jpg | Glacier National Park (NPS) | domeniu public |
 | `vale-*` | Lac de Cap-de-Long, Franța | commons.wikimedia.org/wiki/File:Lac_de_Cap-de-Long_(22).jpg | Tournasol7 | CC BY 4.0, cu nume pe pagină |
-| `izvor-*` | râul Soča, Slovenia; contrast și saturație puțin mărite | commons.wikimedia.org/wiki/File:Forre_Isonzo_CalCoritenza.JPG | G.F.S. | CC BY 3.0, cu nume pe pagină |
 
 Sunt imagini de prezentare: textul de lângă ele nu spune că apa vândută vine de acolo.
 

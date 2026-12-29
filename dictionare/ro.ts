@@ -558,7 +558,7 @@ export const ro = {
     },
     popular: { titlu: "Produse populare" },
     vale: { titlu: "Apa de băut, grija noastră", text: "Tu alegi cât și când. Noi o aducem la ușă.", buton: "Alege apa" },
-    izvor: {
+    pahare: {
       titlu: "36 de pahare într-un bidon",
       text: "Un bidon de 9 litri umple 36 de pahare de 250 ml. Socotește câtă apă îți trebuie pentru toată casa.",
       buton: "Vezi bidoanele și sticlele",
@@ -1228,10 +1228,10 @@ export const ro = {
     /** Imagini de prezentare: nu arată locul de unde vine apa vândută. */
     peisaje: {
       vale: "Lac de munte albastru-verzui, cu apă limpede la mal și vârfuri stâncoase în spate",
-      izvor: "Râu de munte turcoaz și limpede, între stânci albe cu verdeață",
+      pahare: "Bidon de 9 litri AquaToDoor și 36 de pahare pline cu apă, pe o masă",
       lac: "Lac de munte albastru și liniștit, cu vârfuri înzăpezite oglindite în apă",
     },
-    crediteFoto: { vale: "Foto: Tournasol7, CC BY 4.0, decupată", izvor: "Foto: G.F.S., CC BY 3.0, prelucrată" },
+    crediteFoto: { vale: "Foto: Tournasol7, CC BY 4.0, decupată" },
     ajutor: {
       titlu: "Nu știi cât să comanzi?",
       text: "Spune-ne câți sunteți și îți zicem câte bidoane sau pachete ajung.",

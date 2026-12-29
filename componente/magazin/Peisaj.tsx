@@ -1,5 +1,6 @@
 /**
- * O secțiune cu fotografia unui peisaj (munte, izvor, lac). Textul e HTML.
+ * O secțiune cu o imagine mare: un peisaj (munte, lac) sau bidonul cu cele 36 de
+ * pahare. Textul e HTML.
  * Sursele și licențele fotografiilor: docs/surse-imagini.md.
  * - `sub`: pe toată lățimea ferestrei, cu textul centrat deasupra imaginii, al
  *   cărei cer urcă sub el și se pierde în fondul paginii.
@@ -10,24 +11,23 @@
 import { getImageProps, type StaticImageData } from "next/image";
 import { Buton } from "@/componente/ui/Buton";
 import { cx } from "@/lib/cx";
-import izvorInalt from "@/resurse/peisaje/izvor-inalt.webp";
-import izvorLat from "@/resurse/peisaje/izvor-lat.webp";
 import lacInalt from "@/resurse/peisaje/lac-inalt.webp";
 import lacLat from "@/resurse/peisaje/lac-lat.webp";
 import valeInalt from "@/resurse/peisaje/vale-inalt.webp";
 import valeLat from "@/resurse/peisaje/vale-lat.webp";
+import pahareInalt from "@/resurse/randari/pahare-36-inalt.webp";
+import pahareLat from "@/resurse/randari/pahare-36-lat.webp";
 
-type NumePeisaj = "vale" | "izvor" | "lac";
+type NumePeisaj = "vale" | "pahare" | "lac";
 
 const imagini: Record<NumePeisaj, { lat: StaticImageData; inalt: StaticImageData }> = {
   vale: { lat: valeLat, inalt: valeInalt },
-  izvor: { lat: izvorLat, inalt: izvorInalt },
+  pahare: { lat: pahareLat, inalt: pahareInalt },
   lac: { lat: lacLat, inalt: lacInalt },
 };
 /** Paginile fotografiilor cu licență, unde sunt și autorul, și licența; textul creditului vine prin `credit`. */
 const surse: Partial<Record<NumePeisaj, string>> = {
   vale: "https://commons.wikimedia.org/wiki/File:Lac_de_Cap-de-Long_(22).jpg",
-  izvor: "https://commons.wikimedia.org/wiki/File:Forre_Isonzo_CalCoritenza.JPG",
 };
 /** Aceeași condiție ca `md:` plus `culcat:`. */
 const LAT = "(width >= 48rem), (width >= 30rem) and (orientation: landscape)";

@@ -2,7 +2,7 @@
  * Taie fotografiile din resurse/peisaje din originalele descărcate de pe Wikimedia
  * Commons (adrese și licențe: docs/surse-imagini.md).
  *
- *   node scripts/produse/peisaje.mts <dosar>    cu sherburne.jpg, cap-de-long.jpg și soca.jpg
+ *   node scripts/produse/peisaje.mts <dosar>    cu sherburne.jpg și cap-de-long.jpg
  */
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,8 +17,6 @@ const taieturi: { nume: string; original: string; stanga: number; sus: number; l
   { nume: "lac-inalt", original: "sherburne", stanga: 0.3881, sus: 0, lat: 0.2015, raport: 0.8, latime: 1200, calitate: 82 },
   { nume: "vale-lat", original: "cap-de-long", stanga: 0, sus: 0.052, lat: 1, raport: 2, latime: 2400, calitate: 72 },
   { nume: "vale-inalt", original: "cap-de-long", stanga: 0.1823, sus: 0, lat: 0.4895, raport: 0.8, latime: 1200, calitate: 72 },
-  { nume: "izvor-lat", original: "soca", stanga: 0, sus: 0.05, lat: 1, raport: 1.5, latime: 1800, calitate: 78, contrast: 1.12 },
-  { nume: "izvor-inalt", original: "soca", stanga: 0.2, sus: 0, lat: 0.6, raport: 0.8, latime: 1200, calitate: 78, contrast: 1.12 },
 ];
 
 for (const t of taieturi) {

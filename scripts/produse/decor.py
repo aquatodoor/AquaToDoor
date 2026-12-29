@@ -72,9 +72,9 @@ def natura(C):
     for k in C['pietre']: piatra(**k)
     fotografie(**C['foto'])
     baza.cer('lago_disola',math.radians(float(C.get('rot',71))),C.get('cer',1.45))  # cerul fotografiat are și soarele, din stânga față
-def camera(blat):
-    """Încăperea în care stau dozatoarele: perete, plintă, parchet sau blat, plantă, lumină de fereastră. Podeaua ori blatul e la z=0."""
-    B=baza; scena=bpy.context.scene; YP=7. if not blat else 3.3; J=0 if not blat else -9.
+def camera(blat,masa=False):
+    """Încăperea în care stau dozatoarele: perete, plintă, parchet sau blat, plantă, lumină de fereastră. Podeaua ori blatul e la z=0; `masa` = blat alb și adânc, fără dulapuri."""
+    B=baza; scena=bpy.context.scene; YP=7. if not blat else 6.2 if masa else 3.3; J=0 if not blat else -9.
     def poza(m,a,k,placa,cul,rot=0,cutie=True):
         g=m.nod('ShaderNodeNewGeometry'); mp=m.nod('ShaderNodeMapping',{'Vector':g.outputs['Position'],'Scale':(1/placa,)*3,'Rotation':(0,0,rot)}); t=m.nod('ShaderNodeTexImage',{'Vector':mp.outputs[0]}); t.image=bpy.data.images.load(f'{B.R}/ph/tex/{a}-{k}.jpg',check_existing=True); t.image.colorspace_settings.name='sRGB' if cul else 'Non-Color'
         if cutie: t.projection='BOX'; t.projection_blend=.2
@@ -87,19 +87,22 @@ def camera(blat):
         bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y,z)); o=bpy.context.object; o.scale=(lx,ly,lz); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); o.data.materials.append(m); b=o.modifiers.new('b','BEVEL'); b.width=raza; b.segments=4; o.data.shade_smooth(); o.modifiers.new('n','WEIGHTED_NORMAL'); return o
     perete=mat('perete','painted_plaster_wall',26,(.50,.63,.69),.80,.02,1.); B.retea('perete',[(-60,YP,J),(60,YP,J),(60,YP,30),(-60,YP,30)],[(0,1,2,3)],mat=perete,neted=False)
     podea=mat('podea','laminate_floor_02',22,None,0,.012,.8,0,.12); B.retea('podea',[(-60,-60,J),(60,-60,J),(60,YP,J),(-60,YP,J)],[(0,1,2,3)],mat=podea,neted=False); alb=vopsit('plinta',(.74,.76,.77))
-    if not blat: lada(0,YP-.08,.42,120,.16,.84,alb,.04)
+    if masa: lada(0,-.4,-.2,60,13.2,.4,vopsit('blat',(.66,.735,.775),.2),.05)
+    elif not blat: lada(0,YP-.08,.42,120,.16,.84,alb,.04)
     else:
         lada(0,.15,-.2,60,6.1,.4,mat('blat','oak_veneer_01',17,(.36,.225,.115),.45,.003,.75,math.pi/2,.2),.05); lada(0,.35,-4.7,60,5.6,8.5,vopsit('umbra',(.05,.055,.06)),.01)
         for i in range(-4,5): lada(i*6.-1.9,-2.5,-4.75,5.94,.2,8.5,alb,.035)
-    q=B.aduce('potted_plant_04',lambda o:True); r=4.3 if not blat else 3.9
+    q=B.aduce('potted_plant_04',lambda o:True); r=4.3 if not blat else 4.6 if masa else 3.9
     for o in q.objects:
-        n=o.copy(); n.parent=None; k=10*(2.6 if not blat else 1.25); n.scale=(k,)*3; n.location=(r,3.6 if not blat else 1.2,0); n.rotation_euler=(0,0,.7); scena.collection.objects.link(n); print('planta',o.name,[round(v*k,2) for v in o.dimensions],flush=True)
-    B.cer('lebombo',math.radians(CAM.get('rot',95)),CAM.get('cer',1.6))
+        n=o.copy(); n.parent=None; k=10*(2.6 if not blat else 1.25); n.scale=(k,)*3; n.location=(r,3.6 if not blat else 4.2 if masa else 1.2,0); n.rotation_euler=(0,0,.7); scena.collection.objects.link(n); print('planta',o.name,[round(v*k,2) for v in o.dimensions],flush=True)
+    w=B.cer('lebombo',math.radians(CAM.get('rot',95)),CAM.get('cer',1.75 if masa else 1.6))
+    if masa:  # parchetul camerei fotografiate ar îngălbeni apa din pahare
+        nt=w.node_tree; b=nt.nodes['Background']; f=b.inputs[0].links[0].from_socket; h=nt.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value=.35; x=nt.nodes.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.inputs[0].default_value=1; x.inputs[7].default_value=(.95,1,1.045,1); nt.links.new(f,h.inputs['Color']); nt.links.new(h.outputs[0],x.inputs[6]); nt.links.new(x.outputs[2],b.inputs[0])
     # soarele intrat pe fereastră: ochiurile ei, proiectate pe perete și pe podea
-    d=Vector((.80,.62,-.42)).normalized(); u=Vector((-d.y,d.x,0)).normalized(); v=d.cross(u); c0=Vector((2.9,YP,8.6 if not blat else 6.2))-d*24
+    d=Vector((.80,.62,-.42)).normalized(); u=Vector((-d.y,d.x,0)).normalized(); v=d.cross(u); c0=Vector((2.9,YP,8.6 if not blat else 4.9 if masa else 6.2))-d*24
     for i in range(2):
         for j in range(3):
-            a=bpy.data.lights.new('ochi','AREA'); a.shape='RECTANGLE'; a.size=2.5; a.size_y=2.9; a.spread=math.radians(2.2); a.energy=CAM.get('soare',26); a.color=(1,.90,.76); o=bpy.data.objects.new('ochi',a); scena.collection.objects.link(o); o.location=c0+u*(i-.5)*2.85+v*(j-1)*3.25; o.rotation_euler=d.to_track_quat('-Z','Y').to_euler()
+            a=bpy.data.lights.new('ochi','AREA'); a.shape='RECTANGLE'; a.size=2.5; a.size_y=2.9; a.spread=math.radians(2.2); a.energy=CAM.get('soare',40 if masa else 26); a.color=(1,.90,.76); o=bpy.data.objects.new('ochi',a); scena.collection.objects.link(o); o.location=c0+u*(i-.5)*2.85+v*(j-1)*3.25; o.rotation_euler=d.to_track_quat('-Z','Y').to_euler()
 CAM={}
 PIATRA='coast_rocks_05'
 def scene(fi):

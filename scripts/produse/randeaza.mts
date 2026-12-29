@@ -24,6 +24,8 @@ const imagini: { nume: string; latime: number; inaltime: number; calitate?: numb
   { nume: "banner-bax", latime: 2000, inaltime: 900 },
   { nume: "banner-bidon", latime: 2000, inaltime: 900 },
   { nume: "sanatate", latime: 1500, inaltime: 1200 },
+  { nume: "pahare-36-lat", latime: 1800, inaltime: 1200 },
+  { nume: "pahare-36-inalt", latime: 1200, inaltime: 1500 },
   { nume: "pahar-gol", latime: 480, inaltime: 480 },
 ];
 

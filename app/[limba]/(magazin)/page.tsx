@@ -135,14 +135,13 @@ export default async function Acasa() {
       <CumFunctioneaza zone={zone} dict={dict} />
 
       <Peisaj
-        peisaj="izvor"
+        peisaj="pahare"
         asezare="alaturi"
-        titlu={t.izvor.titlu}
-        text={t.izvor.text}
-        alt={dict.componente.peisaje.izvor}
-        credit={dict.componente.crediteFoto.izvor}
-        buton={{ eticheta: t.izvor.buton, href: rute.produse.cale }}
-        legatura={ieftin.length > 0 ? { eticheta: t.izvor.calculeaza, href: "#calculator" } : undefined}
+        titlu={t.pahare.titlu}
+        text={t.pahare.text}
+        alt={dict.componente.peisaje.pahare}
+        buton={{ eticheta: t.pahare.buton, href: rute.produse.cale }}
+        legatura={ieftin.length > 0 ? { eticheta: t.pahare.calculeaza, href: "#calculator" } : undefined}
       />
 
       {ieftin.length > 0 && (

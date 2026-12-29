@@ -3,7 +3,7 @@ Se pornește din randeaza.mts: scena= w= h= spp= etichete=dosar iesire=fișier.p
 import bpy,sys,math,numpy as np,os,time
 from mathutils import Vector
 T=time.time()
-A=dict(a.split('=',1) for a in sys.argv[sys.argv.index('--')+1:]); IES=os.path.abspath(A['iesire']); W=int(A.get('w',1000));H=int(A.get('h',1250));SPP=int(A.get('spp',300)); SC=A['scena']; CAM=SC.startswith('dozator-'); NAT='natura' in A and not CAM; FI=os.path.dirname(os.path.abspath(A['iesire'])); D=os.path.abspath(A['etichete']).replace('\\','/').rstrip('/')
+A=dict(a.split('=',1) for a in sys.argv[sys.argv.index('--')+1:]); IES=os.path.abspath(A['iesire']); W=int(A.get('w',1000));H=int(A.get('h',1250));SPP=int(A.get('spp',300)); SC=A['scena']; CAM=SC.startswith(('dozator-','pahare-36')); NAT='natura' in A and not CAM; FI=os.path.dirname(os.path.abspath(A['iesire'])); D=os.path.abspath(A['etichete']).replace('\\','/').rstrip('/')
 bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; s.render.engine='CYCLES'
 pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='OPTIX'; pr.get_devices()
 for d in pr.devices: d.use=d.type=='OPTIX'
@@ -269,6 +269,11 @@ def pahar(x=0,y=0,plin=.72,pic=80):
         if pic: picaturi(g,e,lambda R,Z,t:R,pic,3,.0048,lambda z:.1<z<nv)
     else: rot('int',ii,STC,g,256,None,True)
     return g
+def pahare_36(pe_rand,randuri):
+    """Un bidon de 9 litri și cele 36 de pahare de 250 ml care ies din el."""
+    [n for n in STA.node_tree.nodes if n.type=='BSDF_GLASS'][0].inputs['Color'].default_value=(.962,.99,1,1); rng=np.random.default_rng(36); bidon(0,2.7,-.06,23)
+    for j in range(randuri):
+        for i in range(pe_rand): pahar((i-(pe_rand-1)/2)*.98+rng.normal(0,.025),.75-j*1.0+rng.normal(0,.025),rng.uniform(.70,.74),0)
 E9=eticheta_mat('eticheta-9.png');E15=eticheta_mat('eticheta-15.png');E05=eticheta_mat('eticheta-05.png');FOL=folie_mat(); E6,E19=eticheta_mat('eticheta-6.png'),eticheta_mat('eticheta-19.png'); E19I=eticheta_mat('eticheta-19-intors.png'); ETI={'1.5':E15,'0.5':E05}|{k:eticheta_mat(f'eticheta-{n}.png') for k,n in {'0.25':'025','0.33':'033','0.75':'075','1':'1','2':'2'}.items()}; PLA=plastic_subtire()
 C=dict( # obiecte, cadru, centru, deplasare
  **{'produs-bidon':(lambda:bidon(0,0,-.08),5.35,2.13,0),
@@ -289,6 +294,8 @@ C=dict( # obiecte, cadru, centru, deplasare
  'pahare':(lambda:(teanc(24,-.55,.4),teanc(24,.28,.55,inc=(0,.012,.4)),pahar_u(-.98,-.5,apa=.62),pahar_u(1.17,-.42,.345,inc=(math.radians(92),0,-.95))),3.3,1.05,0),
  'dozator-podea':(lambda:dozator(True,0,0,-.42),17.2,6.9,0),
  'dozator-masa':(lambda:(dozator(False,-.35,.35,-.42),pahar(2.35,-1.35,.7,0)),11.0,4.1,0),
+ 'pahare-36-lat':(lambda:pahare_36(9,4),6.5,1.95,0),
+ 'pahare-36-inalt':(lambda:pahare_36(6,6),7.9,1.75,0),
  'pahar-gol':(lambda:pahar(0,0,0,0),1.55,.63,0)})
 f,cad,cen,dep=C[SC]
 if NAT:
@@ -296,7 +303,7 @@ if NAT:
 if CAM: sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import decor; decor.porneste(A['natura']); decor.CAM.update({q:float(A[q]) for q in('rot','cer','soare') if q in A})
 f()
 if NAT: decor.natura(CFG)
-elif CAM: decor.camera(SC=='dozator-masa')
+elif CAM: decor.camera(SC!='dozator-podea',SC.startswith('pahare-36'))
 else:
     # ---- platoul: hartie de studio bleu, curbata in spate
     fund=srgb(A.get('fund','cfe8ee')); mp,t,n,l=mat('platou'); b=n['Principled BSDF']; b.inputs['Base Color'].default_value=fund; b.inputs['Roughness'].default_value=.3; b.inputs['Specular IOR Level'].default_value=.35; b.inputs['Coat Weight'].default_value=.25; b.inputs['Coat Roughness'].default_value=.08
@@ -312,7 +319,7 @@ def steag(x,y,z,lx,lz,r):
 ls=cad*max(1,W/H*.62)
 if not NAT and not CAM: steag(-ls*1.05,1.6,2.4,1.5,6,1.1); steag(ls*1.05,2.4,2.4,1.5,6,-1.1)  # pe cadrele late s-ar oglindi în apă
 # ---- camera
-asp=W/H; dist=45 if CAM else 17; cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); s.collection.objects.link(co); s.camera=co; cam.sensor_fit='VERTICAL'; cam.sensor_height=24; cam.lens=24*dist/cad; el=math.radians(4.4 if NAT else 3.4 if CAM else 5.5); co.location=(0,-dist*math.cos(el),cen+dist*math.sin(el)); co.rotation_euler=(math.pi/2-el,0,0); cam.shift_x=-dep*(W/H if W/H<1 else 1)*1.0 if dep else 0
+asp=W/H; dist=45 if CAM else 17; cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); s.collection.objects.link(co); s.camera=co; cam.sensor_fit='VERTICAL'; cam.sensor_height=24; cam.lens=24*dist/cad; el=math.radians(4.4 if NAT else 16 if SC.startswith('pahare-36') else 3.4 if CAM else 5.5); co.location=(0,-dist*math.cos(el),cen+dist*math.sin(el)); co.rotation_euler=(math.pi/2-el,0,0); cam.shift_x=-dep*(W/H if W/H<1 else 1)*1.0 if dep else 0
 cam.dof.use_dof=True; cam.dof.focus_distance=dist-.7; cam.dof.aperture_fstop=float(A.get('fs',1.6*max(1,(6.6/cad)**1.4) if NAT else .32 if CAM else 1.6))
 if SC=='pahare': c.diffuse_bounces=10; c.max_bounces=40
 s.render.resolution_x=W; s.render.resolution_y=H; s.render.resolution_percentage=100; s.view_settings.view_transform='Khronos PBR Neutral'; s.view_settings.exposure=float(A.get('ev',0)); s.render.image_settings.file_format='PNG'; s.render.image_settings.color_depth='16'; s.render.filepath=os.path.abspath(IES).replace('\\','/')
