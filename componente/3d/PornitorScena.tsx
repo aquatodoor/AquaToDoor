@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Hotărăște dacă scena vie pornește și când. Nu importă three: codul 3D se
+ * Hotărăște dacă scena vie pornește și când. Codul scenei se
  * descarcă numai după încărcarea paginii, în timp liber și cu scena aproape de
  * ecran. Până atunci, și oriunde una dintre condiții nu e îndeplinită, rămâne
  * fotografia randată de dedesubt, la aceleași dimensiuni.
@@ -25,7 +25,7 @@ function areGrafica(oriceFel: boolean): boolean {
 
 const miscareRedusa = () => matchMedia("(prefers-reduced-motion: reduce)");
 
-export function PornitorScena({ permiteForta = false, peisaj }: { permiteForta?: boolean; /** Fără nume pornește scena de sus. */ peisaj?: NumeScena }) {
+export function PornitorScena({ permiteForta = false, peisaj }: { permiteForta?: boolean; peisaj: NumeScena }) {
   const gazda = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -93,10 +93,7 @@ export function PornitorScena({ permiteForta = false, peisaj }: { permiteForta?:
           laRenuntare: renunta,
           ignoraCadenta,
         };
-        // două motoare: cel al scenei de sus (three) și cel al peisajelor, de câțiva KB
-        const oprire = peisaj
-          ? await import("./peisaj/porneste").then((m) => (control.signal.aborted ? null : m.porneste({ ...optiuni, peisaj })))
-          : await import("./motor/porneste").then((m) => (control.signal.aborted ? null : m.porneste(optiuni)));
+        const oprire = await import("./peisaj/porneste").then((m) => (control.signal.aborted ? null : m.porneste({ ...optiuni, peisaj })));
         if (!oprire) return;
         if (control.signal.aborted) return oprire();
         opreste = oprire;

@@ -11,8 +11,8 @@ import sharp from "sharp";
 // placa grafică sau procesorul și se încurcă între ele
 test.describe.configure({ mode: "default" });
 
-/** Plafonul din PROMPT.md, Task 06. */
-const PLAFON_GZIP = 300 * 1024;
+/** Motorul e WebGL direct, de câțiva KB; plafonul din PROMPT.md, Task 06, e 300 KB. */
+const PLAFON_GZIP = 60 * 1024;
 
 /** Scena de sus; apa animată din subsol are testele ei în peisaj.spec.ts. */
 const scena = (page: Page) => page.locator("[data-scena]:not([data-subsol] *)");
@@ -85,7 +85,7 @@ test("titlul și butonul sunt în HTML și vizibile fără JavaScript", async ({
   await context.close();
 });
 
-test("codul 3D vine separat, după pagină, sub 300 KB gzip", async ({ page, request }) => {
+test("codul scenei vine separat, după pagină, sub 60 KB gzip", async ({ page, request }) => {
   const fara = scripturi(page);
   await page.goto("/design-system?scena=static", { waitUntil: "networkidle" });
   await page.waitForTimeout(3000);
@@ -198,97 +198,40 @@ test("la navigare repetată nu se adună contexte grafice", async ({ page }) => 
   }
 });
 
-/**
- * Momentul din film vine din ceasul paginii, nu de la decodor: pe un procesor
- * încărcat, filmul redat în software stă pe loc secunde întregi. Redarea,
- * pauza, viteza și mutarea rămân cele reale.
- */
-async function ceasDeFilm(page: Page) {
-  await page.addInitScript(() => {
-    const media = HTMLMediaElement.prototype;
-    const real = Object.getOwnPropertyDescriptor(media, "currentTime")!;
-    const ceasuri = new WeakMap<HTMLMediaElement, { moment: number; citit: number; mergea: boolean }>();
-    /** Aduce ceasul la zi; `mergea` ține minte dacă de la ultima citire filmul a rulat. */
-    const ceas = (film: HTMLMediaElement) => {
-      const acum = performance.now();
-      const c = ceasuri.get(film) ?? { moment: 0, citit: acum, mergea: false };
-      if (c.mergea) c.moment = (c.moment + ((acum - c.citit) / 1000) * film.playbackRate) % (film.duration || 2);
-      c.citit = acum;
-      c.mergea = !film.paused;
-      ceasuri.set(film, c);
-      return c;
-    };
-    Object.defineProperty(media, "currentTime", {
-      configurable: true,
-      get(this: HTMLMediaElement) {
-        return ceas(this).moment;
-      },
-      set(this: HTMLMediaElement, v: number) {
-        ceas(this).moment = v;
-        real.set!.call(this, v);
-      },
-    });
-    const { play, pause } = media;
-    media.play = function (this: HTMLMediaElement) {
-      ceas(this);
-      const gata = play.call(this);
-      ceas(this);
-      return gata;
-    };
-    media.pause = function (this: HTMLMediaElement) {
-      ceas(this);
-      pause.call(this);
-      ceas(this);
-    };
-  });
-}
-
-test("stropul cade, apa rămâne liniștită o vreme, apoi vine altul", async ({ page }) => {
-  await ceasDeFilm(page);
-  // aici contează ordinea stărilor, nu desenul: ecran mic și 10 cadre pe secundă,
-  // ca randarea în software să nu ocupe procesorul întreg
-  await page.setViewportSize({ width: 360, height: 640 });
-  await page.addInitScript(() => {
-    window.requestAnimationFrame = (pas) => window.setTimeout(() => pas(performance.now()), 100);
-    window.cancelAnimationFrame = (id) => clearTimeout(id);
-  });
-  // stările se notează în pagină: pe un procesor încărcat, o întrebare din test poate sări peste una
-  await page.addInitScript(() => {
-    const note: string[] = [];
-    Object.assign(window, { stariStropi: note });
-    new MutationObserver((schimbari) => {
-      for (const { target } of schimbari) {
-        const stare = (target as Element).getAttribute("data-stropi");
-        if (stare && stare !== note.at(-1)) note.push(stare);
-      }
-    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-stropi"] });
-  });
+test("apa se mișcă, bidonul stă pe loc", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await animata(page);
-  const note = () => page.evaluate(() => (window as unknown as { stariStropi: string[] }).stariStropi);
-  await expect.poll(async () => (await note()).includes("pauza pauza"), { timeout: 10_000, intervals: [100] }).toBe(true);
-  // pauzele sunt independente și de durată întâmplătoare: cel mult 7,5 s
-  const dupaLiniste = async () => {
-    const stari = await note();
-    return stari.slice(stari.indexOf("pauza pauza") + 1).join(" ");
-  };
-  await expect.poll(dupaLiniste, { timeout: 12_000, intervals: [100] }).toContain("cade");
+  const img = (await page.locator("[data-loc-scena] img").boundingBox())!;
+  // eticheta, apoi apa din fața stâncii, în fracțiuni din cadrul 4:5
+  const zona = (x: number, y: number, w: number, h: number) => ({ x: img.x + x * img.width, y: img.y + y * img.height, width: w * img.width, height: h * img.height });
+  await page.evaluate((y) => scrollTo(0, y), Math.max(0, img.y + img.height - 844));
+  const jos = await page.evaluate(() => scrollY);
+  const poza = async (z: ReturnType<typeof zona>) => sharp(await page.screenshot({ clip: { ...z, y: z.y - jos } })).removeAlpha().raw().toBuffer();
+  const [eticheta, apa] = [zona(0.4, 0.45, 0.2, 0.08), zona(0.05, 0.9, 0.9, 0.08)];
+  await page.waitForTimeout(4500);
+  const [e1, a1] = [await poza(eticheta), await poza(apa)];
+  await page.waitForTimeout(900);
+  const [e2, a2] = [await poza(eticheta), await poza(apa)];
+  const diferenta = (a: Buffer, b: Buffer) => a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length;
+  expect(diferenta(a1, a2)).toBeGreaterThan(1);
+  expect(diferenta(e1, e2)).toBeLessThan(diferenta(a1, a2) + 6);
 });
 
-test("filmele stropilor vin numai cu scena animată și sunt sub 500 KB pe cadru de ecran", async ({ page, request }) => {
+test("filmul apei vine numai cu scena animată și e sub 900 KB", async ({ page, request }) => {
   const filme = new Set<string>();
   page.on("request", (cerere) => cerere.url().endsWith(".mp4") && filme.add(cerere.url()));
   await page.goto("/design-system?scena=static", { waitUntil: "networkidle" });
   await page.waitForTimeout(3000);
   expect(filme.size).toBe(0);
   await animata(page);
-  expect(filme.size).toBe(2);
+  expect(filme.size).toBe(1);
   let total = 0;
   for (const url of filme) total += (await (await request.get(url)).body()).length;
-  console.log(`Filmele stropilor: ${(total / 1024).toFixed(0)} KB`);
-  expect(total).toBeLessThan(500 * 1024);
+  console.log(`Filmul apei: ${(total / 1024).toFixed(0)} KB`);
+  expect(total).toBeLessThan(900 * 1024);
 });
 
-test("dacă browserul nu redă singur filmele, rămâne imaginea", async ({ page }) => {
+test("dacă browserul nu redă singur filmul, rămâne imaginea", async ({ page }) => {
   await page.addInitScript(() => {
     HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException("refuzat", "NotAllowedError"));
   });
@@ -299,9 +242,8 @@ test("dacă browserul nu redă singur filmele, rămâne imaginea", async ({ page
   await expect(page.locator("[data-loc-scena] img")).toBeVisible();
 });
 
-test("dacă redarea e refuzată după pornire, se revine la imagine, nu rămâne un strop înghețat", async ({ page }) => {
-  await ceasDeFilm(page);
-  // trec redările de la încărcare și de la pornire; reluarea de după pauză e refuzată
+test("dacă redarea e refuzată după pornire, se revine la imagine", async ({ page }) => {
+  // trec redările de la încărcare și de la pornire; reluarea, când scena revine pe ecran, e refuzată
   await page.addInitScript(() => {
     const { play } = HTMLMediaElement.prototype;
     const cereri = new WeakMap<HTMLMediaElement, number>();
@@ -311,7 +253,10 @@ test("dacă redarea e refuzată după pornire, se revine la imagine, nu rămâne
     };
   });
   await animata(page);
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(scena(page)).toHaveAttribute("data-randare", "oprita");
+  await page.evaluate(() => scrollTo(0, 0));
   await expect(scena(page)).toHaveAttribute("data-scena", "statica", { timeout: 25_000 });
-  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(scena(page).locator("canvas")).toHaveCount(0);
   await expect(page.locator("[data-loc-scena] img")).toBeVisible();
 });

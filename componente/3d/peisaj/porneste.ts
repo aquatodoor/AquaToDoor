@@ -1,6 +1,6 @@
 /**
- * Motorul peisajelor: o singură fotografie randată, desenată cu adâncime. WebGL
- * direct, fără three, deci câțiva KB. Camera se mișcă puțin la derulare și după
+ * Motorul scenelor: o singură fotografie randată, desenată cu adâncime. WebGL
+ * direct, deci câțiva KB. Camera se mișcă puțin la derulare și după
  * cursor, iar primul plan alunecă față de munți; apa care curge e un film randat
  * din aceeași scenă. Se descarcă numai când secțiunea e aproape de ecran.
  */
@@ -60,7 +60,8 @@ const pozitie = (valoare: string, liber: number) => (valoare.endsWith("%") ? (pa
 
 export async function porneste({ peisaj, gazda, img, semnal, laPrimulCadru, laRenuntare, ignoraCadenta }: OptiuniPeisaj): Promise<() => void> {
   const date = peisaj === "subsol" ? null : peisaje[peisaj];
-  const strat = date && (img.naturalWidth > img.naturalHeight ? date.lat : date.inalt);
+  const raport = img.naturalWidth / img.naturalHeight;
+  const strat = date && (raport > 3 && date.panoramic ? date.panoramic : raport > 1 ? date.lat : date.inalt);
   const [foto, harta, video] = await Promise.all([
     imagine(img.currentSrc),
     strat && imagine(strat.harta),

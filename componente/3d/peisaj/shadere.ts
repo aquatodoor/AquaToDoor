@@ -90,7 +90,7 @@ void main() {
   vec2 unda = apa + crestere * (panta * vec2(0.055, 0.075) - vec2(0.03, 0.0));
 
   float a = fract(t / DURATA + 0.5), b = fract(t / DURATA);
-  // numai spre stânga: în dreapta fâșiei, în fotografie, sunt stropii și piatra
+  // numai spre stânga: în dreapta fâșiei, în fotografie, e piatra
   vec2 drum = vec2(-0.14, 0.05) * crestere;
   float cat = abs(2.0 * a - 1.0);
   vec3 plimbata = mix(lumina(inFoto(unda + drum * (a + 0.1))), lumina(inFoto(unda + drum * (b + 0.35))), cat);

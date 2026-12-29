@@ -1,13 +1,13 @@
 # Surse ale imaginilor
 
-Imaginile din `resurse/randari/` sunt randări proprii (modele construite în cod, `lib/3d/` și `scripts/produse/`). Sigla de pe etichete este a proprietarului; textul lor e scris cu Montserrat (OFL). În scene se folosesc următoarele resurse externe, descărcate de `scripts/randare/resurse.mts` în `.date-locale/` și necomise.
+Imaginile din `resurse/randari/` și `resurse/erou/` sunt randări proprii (`scripts/produse/`): produsele sunt construite în cod, decorul din modele scanate. Sigla de pe etichete este a proprietarului; textul lor e scris cu Montserrat (OFL). Resursele externe, necomise:
 
 | Resursă | Folosire | Sursă | Licență |
 |---|---|---|---|
-| `qwantani_morning_puresky` (HDRI) | lumina cerului în scena de sus | polyhaven.com/a/qwantani_morning_puresky | CC0 |
-| `namaqualand_boulder_05` (model scanat) | piatra de sub bidon | polyhaven.com/a/namaqualand_boulder_05 | CC0 |
-| `ganges_river_pebbles` (textură) | fundul apei | polyhaven.com/a/ganges_river_pebbles | CC0 |
-| `rt_hdr_alb_nrm.tza` (Open Image Denoise) | curățarea de zgomot la randare | github.com/RenderKit/oidn-weights | Apache-2.0 |
+| `namaqualand_boulder_04`, `_05`, `_06` | stâncile | polyhaven.com | CC0 |
+| `moss_01`, `fern_02`, `shrub_sorrel_01`, `nettle_plant`, `grass_medium_02` | mușchi și plante | polyhaven.com | CC0 |
+| `lemon`, `food_lime_01` | lămâi | polyhaven.com | CC0 |
+| `ganges_river_pebbles`, `kloofendal_43d_clear_puresky` | fundul apei, lumina cerului | polyhaven.com | CC0 |
 
 Peisajele din `resurse/peisaje/` sunt tot randări proprii (`scripts/peisaje/`), cu aceste resurse:
 

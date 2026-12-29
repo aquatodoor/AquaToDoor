@@ -57,12 +57,12 @@ export async function Subsol({ dict: primit }: { dict?: Dictionar }) {
 
   return (
     <footer data-subsol className="mt-12 lg:mt-20">
-      {/* apa din scena de sus: din fotografia panoramică se vede numai fâșia de jos, cu lumina
+      {/* din fotografia panoramică se vede numai fâșia de jos, cu lumina
           pe fund; marginea din dreapta a ferestrei stă înaintea pietrei, la orice lățime.
           240rem e lățimea reală a imaginii: până acolo nu se mărește. */}
       <div aria-hidden className="relative h-28 overflow-hidden sm:h-36 lg:h-52">
         <Image
-          src={fotografii.erouPanoramic}
+          src={fotografii.apaSubsol}
           alt=""
           sizes="(width >= 90rem) 190vw, (width >= 24rem) 267vw, 64rem"
           className="absolute right-0 bottom-0 w-[max(190%,64rem,min(267%,240rem))] max-w-none translate-x-[41%]"

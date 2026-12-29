@@ -156,7 +156,7 @@ export default async function DesignSystem() {
               titlu={d.banner.titlu}
               text={d.banner.text}
               buton={{ eticheta: d.banner.buton, href: rute.oferte.cale }}
-              imagine={<Image src={fotografii.bannerBax} alt={alt.banner} sizes="(width >= 80rem) 74rem, 100vw" />}
+              imagine={<Image src={fotografii.bannerBidon} alt={alt.bannerBidon} sizes="(width >= 80rem) 74rem, 100vw" />}
             />
             <CardOferta
               incheiata

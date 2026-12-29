@@ -28,13 +28,15 @@ export function Banner({
       {/* sub lg fondul fotografiei se topește în cel al bannerului */}
       <div
         className={cx(
-          "relative after:absolute after:inset-x-0 after:bottom-0 after:h-1/4 after:bg-linear-to-b after:from-transparent after:to-spuma lg:absolute lg:inset-0 lg:aspect-auto lg:after:hidden [&>img]:size-full [&>img]:object-cover [&>img]:object-[100%_75%]",
+          "relative after:absolute after:inset-x-0 after:bottom-0 after:h-1/4 after:bg-linear-to-b after:from-transparent after:to-spuma lg:absolute lg:inset-0 lg:aspect-auto lg:after:hidden [&>img]:size-full [&>img]:object-cover [&>img]:object-[100%_75%] lg:[&>img]:object-[100%_40%]",
           // scund, fotografia ar pierde capacele pe toată lățimea: stă numai în dreapta
           compact ? "aspect-2/1 sm:aspect-3/1 lg:left-[40%] lg:mask-l-from-75%" : "aspect-4/3 sm:aspect-3/2",
         )}
       >
         {imagine}
       </div>
+      {/* ceață ușoară sub text, ca peisajul să nu-l încurce */}
+      {!compact && <div aria-hidden className="absolute inset-y-0 left-0 hidden w-[58%] bg-linear-to-r from-spuma via-spuma/70 to-transparent lg:block" />}
       <div
         className={cx(
           "relative space-y-4 p-6 lg:flex lg:max-w-[46%] lg:flex-col lg:items-start lg:justify-center",

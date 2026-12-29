@@ -17,6 +17,7 @@ import { Intrebari } from "@/componente/acasa/Intrebari";
 import { OferteCurente } from "@/componente/acasa/Oferte";
 import { Populare } from "@/componente/acasa/Populare";
 import { Recenzii } from "@/componente/acasa/Recenzii";
+import { Sanatate } from "@/componente/acasa/Sanatate";
 import { TitluSectiune } from "@/componente/acasa/Titlu";
 import { Erou } from "@/componente/magazin/Erou";
 import { AjutorCantitate } from "@/componente/magazin/AjutorCantitate";
@@ -115,6 +116,7 @@ export default async function Acasa() {
       />
 
       {rapide.length > 0 && <ComandaRapida produse={rapide} fapte={fapteComanda(dict, zone, prag)} dict={dict} />}
+      <Sanatate dict={dict} href={ieftin.length > 0 ? "#calculator" : undefined} />
       {banner && <BannerPrincipal banner={banner} dict={dict} />}
       {populare.length > 0 && <Populare produse={populare} dict={dict} />}
       {oferteActive.length > 0 && <OferteCurente oferte={oferteActive} dict={dict} />}

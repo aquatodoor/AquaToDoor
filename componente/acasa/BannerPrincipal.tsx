@@ -32,7 +32,7 @@ export function BannerPrincipal({
           imagine={
             <picture className="contents">
               <source media="(width >= 64rem)" srcSet={lat.srcSet} sizes={lat.sizes} width={lat.width} height={lat.height} />
-              <img {...mobil} alt={banner.imagineMobil.alt} className="size-full object-cover object-[100%_75%]" />
+              <img {...mobil} alt={banner.imagineMobil.alt} className="size-full object-cover object-[100%_75%] lg:object-[100%_40%]" />
             </picture>
           }
         />

@@ -19,7 +19,7 @@
  */
 @custom-variant cu-scena (&:has(> [data-loc-scena]:not([style*="display: none"])));
 @custom-variant fara-scena (&:not(:has(> [data-loc-scena]:not([style*="display: none"]))));
-/* tabletă în picioare: cadrul 2:1 la toată înălțimea ar tăia stropul din dreapta */
+/* tabletă în picioare: cadrul 2:1 la toată înălțimea ar tăia stânca din dreapta */
 @custom-variant tableta (@media (width >= 48rem) and (width < 64rem) and (orientation: portrait));
 /* ferestre foarte scunde: antet și bară de jos compacte */
 @custom-variant scund (@media (height < 30rem));

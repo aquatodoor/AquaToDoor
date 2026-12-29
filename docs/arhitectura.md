@@ -455,7 +455,9 @@ Ghiduri: `guides/authentication-with-cache-components.md`, `guides/data-security
 
 Ghiduri: `guides/lazy-loading.md`, `api-reference/components/image.md`, `guides/preserving-ui-state.md`.
 
-Modificat în Task 06: o singură scenă animată, pe prima pagină (decizia proprietarului), făcută ca fotografie animată. Pânza WebGL desenează numai apa peste randarea statică, iar stropii sunt filme randate dinainte cu același trasor (`docs/design.md`, secțiunea 8). Nu există modele încărcate în browser, deci nici `public/3d/`. Unde textul de mai jos descrie scene cu transmisie reală, caustice calculate sau mai multe componente 3D, nu se mai aplică. Greutatea codului 3D o măsoară `teste/scena.spec.ts`; `npm run check:3d` verifică straturile și amprenta temei.
+Modificat în Task 06: o singură scenă animată, pe prima pagină (decizia proprietarului), făcută ca fotografie animată. Pânza WebGL desenează numai apa peste randarea statică, iar undele sunt filme randate dinainte cu același trasor (`docs/design.md`, secțiunea 8). Nu există modele încărcate în browser, deci nici `public/3d/`. Unde textul de mai jos descrie scene cu transmisie reală, caustice calculate sau mai multe componente 3D, nu se mai aplică. Greutatea codului 3D o măsoară `teste/scena.spec.ts`; `npm run check:3d` verifică straturile și amprenta temei.
+
+Modificat din nou, la cererea proprietarului: scena de sus folosește același motor ca peisajele (`componente/3d/peisaj/`, WebGL direct), iar `three`, `lib/3d/`, `componente/3d/motor/` și `scripts/randare/` au fost scoase. Unde mai jos se vorbește de `three`, `createRoot` sau `erou-scena.json`, textul e istoric; starea de azi: `docs/design.md`, secțiunile 1.1 și 8.
 
 Modificat ulterior, la cererea proprietarului: pe lângă scena de sus există trei peisaje (vale, izvor, lac), cu motor propriu, de câțiva KB (`componente/3d/peisaj/`; `docs/design.md`, secțiunea 8). Rămâne activă cel mult o scenă.
 

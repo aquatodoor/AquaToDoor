@@ -2,8 +2,8 @@
 Se pornește din randeaza.mts: scena= w= h= spp= etichete=dosar iesire=fișier.png capac=hex"""
 import bpy,sys,math,numpy as np,os,time
 from mathutils import Vector
-T=time.time(); 
-A=dict(a.split('=',1) for a in sys.argv[sys.argv.index('--')+1:]); W=int(A.get('w',1000));H=int(A.get('h',1250));SPP=int(A.get('spp',300)); SC=A['scena']; D=A['etichete'].replace('\\','/').rstrip('/')
+T=time.time()
+A=dict(a.split('=',1) for a in sys.argv[sys.argv.index('--')+1:]); IES=os.path.abspath(A['iesire']); W=int(A.get('w',1000));H=int(A.get('h',1250));SPP=int(A.get('spp',300)); SC=A['scena']; NAT='natura' in A; FI=os.path.dirname(os.path.abspath(A['iesire'])); D=os.path.abspath(A['etichete']).replace('\\','/').rstrip('/')
 bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; s.render.engine='CYCLES'
 pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='OPTIX'; pr.get_devices()
 for d in pr.devices: d.use=d.type=='OPTIX'
@@ -188,23 +188,41 @@ C=dict( # obiecte, cadru, centru, deplasare
  'produs-sticla-15':(lambda:sticla_mica('1.5',0,0,-.06,620,41),4.15,1.6,0),
  'oferta-birou':(lambda:(bax(-2.4,.3,.24),bax(2.4,.5,-.2,57),bidon(0,-.5,-.1,37)),7.1,2.0,0),
  'oferta-bidoane':(lambda:(bidon(-1.15,.55,.22,53),bidon(1.05,-.45,-.2)),6.6,2.15,0),
+ 'sanatate':(lambda:(pahar(-.42,-.15,.74),sticla_mica('0.5',.62,.25,-.1,300)),3.9,.7,0),
+ 'banner-bidon':(lambda:(bidon(-.35,.1,-.1,29),pahar(1.3,-.7)),5.6,1.9,.5),
  'banner-bax':(lambda:(bax(-1.6,.35,.2),bax(1.65,-.3,-.34,73)),5.6,1.9,.5),
+ **{f'erou-{n}':(lambda:bidon(0,0,-.08),6,1.5,0) for n in('inalt','lat','panoramic')},
  'pahar-gol':(lambda:pahar(0,0,0,0),1.55,.63,0)})
-f,cad,cen,dep=C[SC]; f()
-# ---- platoul: hartie de studio bleu, curbata in spate
-fund=srgb(A.get('fund','cfe8ee')); mp,t,n,l=mat('platou'); b=n['Principled BSDF']; b.inputs['Base Color'].default_value=fund; b.inputs['Roughness'].default_value=.3; b.inputs['Specular IOR Level'].default_value=.35; b.inputs['Coat Weight'].default_value=.25; b.inputs['Coat Roughness'].default_value=.08
-q=neted([(-14,0),(4,0),(7,.15),(10,1.3),(11.6,4),(12,8),(12,22)],80); ob('platou',[(x,y,z) for y,z in q for x in(-40,40)],[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(q)-1)],mp)
+f,cad,cen,dep=C[SC]
+if NAT:
+    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import decor; B=decor.porneste(A['natura']); cad,cen,dep,CFG=decor.scene(FI)[SC]
+f()
+if NAT: CADRU=decor.natura(CFG)
+else:
+    # ---- platoul: hartie de studio bleu, curbata in spate
+    fund=srgb(A.get('fund','cfe8ee')); mp,t,n,l=mat('platou'); b=n['Principled BSDF']; b.inputs['Base Color'].default_value=fund; b.inputs['Roughness'].default_value=.3; b.inputs['Specular IOR Level'].default_value=.35; b.inputs['Coat Weight'].default_value=.25; b.inputs['Coat Roughness'].default_value=.08
+    q=neted([(-14,0),(4,0),(7,.15),(10,1.3),(11.6,4),(12,8),(12,22)],80); ob('platou',[(x,y,z) for y,z in q for x in(-40,40)],[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(q)-1)],mp)
+    w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=srgb('dfeef4'); w.node_tree.nodes['Background'].inputs[1].default_value=float(A.get('amb',.26))
 # ---- lumini
-w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=srgb('dfeef4'); w.node_tree.nodes['Background'].inputs[1].default_value=float(A.get('amb',.26))
 def lum(p,tinta,lx,ly,put,cul=(1,1,1),raza=0):
     a=bpy.data.lights.new('l','AREA'); a.shape='RECTANGLE'; a.size=lx; a.size_y=ly; a.energy=put; a.color=cul; o=bpy.data.objects.new('l',a); s.collection.objects.link(o); o.location=p; o.rotation_euler=(Vector(tinta)-Vector(p)).to_track_quat('-Z','Y').to_euler(); return o
-k=float(A.get('k',1))
+k=float(A.get('k',.55 if NAT else 1))
 lum((-7.5,-3.5,6.5),(0,0,1.6),4.5,6,1000*k,(1,.985,.96)); lum((6.8,1.5,4.2),(0,0,1.9),1.1,6.5,330*k,(.95,.98,1)); lat=max(1,cad*W/H/6.2); lum((-3.5*lat**.5,6.2,7.5),(0,0,1.5),6*lat,3,520*k*lat); lum((-dep*cad,3,11),(-dep*cad,9,3),14*lat*1.4,4,700*k*lat*1.4)
 def steag(x,y,z,lx,lz,r):
     o=ob('steag',[(-lx/2,0,-lz/2),(lx/2,0,-lz/2),(lx/2,0,lz/2),(-lx/2,0,lz/2)],[(0,1,2,3)],bsdf('negru',Base_Color=(.01,.015,.02,1),Roughness=.9)); o.location=(x,y,z); o.rotation_euler=(0,0,r); o.visible_camera=False; o.visible_shadow=False; o.visible_diffuse=False
-ls=cad*max(1,W/H*.62); steag(-ls*1.05,1.6,2.4,1.5,6,1.1); steag(ls*1.05,2.4,2.4,1.5,6,-1.1)
+ls=cad*max(1,W/H*.62)
+if not NAT or W<H: steag(-ls*1.05,1.6,2.4,1.5,6,1.1); steag(ls*1.05,2.4,2.4,1.5,6,-1.1)  # pe cadrele late s-ar oglindi în apă
 # ---- camera
-asp=W/H; dist=17; cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); s.collection.objects.link(co); s.camera=co; cam.sensor_fit='VERTICAL'; cam.sensor_height=24; cam.lens=24*dist/cad; el=math.radians(5.5); co.location=(0,-dist*math.cos(el),cen+dist*math.sin(el)); co.rotation_euler=(math.pi/2-el,0,0); cam.shift_x=-dep*(W/H if W/H<1 else 1)*1.0 if dep else 0
-cam.dof.use_dof=True; cam.dof.focus_distance=dist-.7; cam.dof.aperture_fstop=float(A.get('fs',1.6))
-s.render.resolution_x=W; s.render.resolution_y=H; s.render.resolution_percentage=100; s.view_settings.view_transform='Khronos PBR Neutral'; s.view_settings.exposure=float(A.get('ev',0)); s.render.image_settings.file_format='PNG'; s.render.image_settings.color_depth='16'; s.render.filepath=A['iesire'].replace('\\','/')
-print('PREGATIT',round(time.time()-T),'s',flush=True); bpy.ops.render.render(write_still=True); print('GATA',round(time.time()-T),'s',flush=True)
+asp=W/H; dist=17; cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); s.collection.objects.link(co); s.camera=co; cam.sensor_fit='VERTICAL'; cam.sensor_height=24; cam.lens=24*dist/cad; el=math.radians(4.4 if NAT else 5.5); co.location=(0,-dist*math.cos(el),cen+dist*math.sin(el)); co.rotation_euler=(math.pi/2-el,0,0); cam.shift_x=-dep*(W/H if W/H<1 else 1)*1.0 if dep else 0
+cam.dof.use_dof=True; cam.dof.focus_distance=dist-.7; cam.dof.aperture_fstop=float(A.get('fs',.5*max(1,(6.6/cad)**1.4) if NAT else 1.6))
+s.render.resolution_x=W; s.render.resolution_y=H; s.render.resolution_percentage=100; s.view_settings.view_transform='Khronos PBR Neutral'; s.view_settings.exposure=float(A.get('ev',0)); s.render.image_settings.file_format='PNG'; s.render.image_settings.color_depth='16'; s.render.filepath=os.path.abspath(IES).replace('\\','/')
+if NAT: decor.stralucire()
+print('PREGATIT',round(time.time()-T),'s',flush=True); 
+if A.get('bord'): s.render.use_border=True; s.render.use_crop_to_border=True; s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=(float(q) for q in A['bord'].split(','))
+if A.get('straturi'): decor.straturi()
+if A.get('cadre'): # filmul: fiecare al `din`-lea cadru, începând cu primul cerut
+    a,b,din=(int(q) for q in A['cadre'].split('-')); s.render.use_persistent_data=True
+    for q in range(a,b,din):
+        CADRU(q); s.render.filepath=IES.replace('\\','/')[:-4]+f'_{q:03d}.png'; bpy.ops.render.render(write_still=True); print('cadru',q,round(time.time()-T),flush=True)
+else: bpy.ops.render.render(write_still=True)
+print('GATA',round(time.time()-T),'s',flush=True)

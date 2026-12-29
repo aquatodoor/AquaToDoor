@@ -1,7 +1,7 @@
 /**
  * Etichetele produselor, desfășurate: sigla pe față și pe spate, adresa site-ului
  * pe laterale, valurile și volumul jos. Le folosesc randările produselor
- * (scripts/produse/produs.py) și scena de sus (scripts/randare).
+ * (scripts/produse/produs.py).
  */
 import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";

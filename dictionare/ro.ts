@@ -481,6 +481,18 @@ export const ro = {
       telefon: "La telefon",
       faraOferta: "Fără ofertă:",
     },
+    sanatate: {
+      titlu: "Sănătatea începe cu apa",
+      text: "Corpul are nevoie de apă în fiecare zi. Pune-o la îndemână, acasă și la birou.",
+      /** Mențiunile de sănătate autorizate pentru apă, cu formularea și condiția din regulament. Nu se adaugă altele. */
+      puncte: [
+        { titlu: "Minte limpede, corp activ", text: "Apa contribuie la menținerea funcțiilor cognitive și fizice normale." },
+        { titlu: "Echilibru, vară și iarnă", text: "Apa contribuie la menținerea reglării normale a temperaturii corpului." },
+        { titlu: "Cel puțin 2 litri pe zi", text: "Efectul se obține cu minimum 2 litri de apă pe zi, din toate sursele." },
+      ],
+      sursa: "Mențiuni de sănătate autorizate: Regulamentul (UE) nr. 432/2012.",
+      buton: "Socotește câtă apă îți trebuie",
+    },
     popular: { titlu: "Produse populare" },
     vale: { titlu: "Apa de băut, grija noastră", text: "Tu alegi cât și când. Noi o aducem la ușă.", buton: "Alege apa" },
     izvor: {
@@ -1138,7 +1150,7 @@ export const ro = {
     moneda: "lei",
     /** Textele alternative ale imaginilor randate. */
     fotografii: {
-      erou: "Bidon de 9 litri cu apă potabilă, pe o piatră udă în apă limpede",
+      erou: "Bidon de 9 litri cu apă potabilă pe o stâncă cu mușchi, într-un lac de munte",
       bidon: "Bidon de 9 litri cu apă potabilă",
       bidonPahar: "Bidon de 9 litri lângă un pahar cu apă",
       bax: "Bax de șase sticle de 1,5 litri, în folie cu mâner",
@@ -1147,6 +1159,8 @@ export const ro = {
       oferta: "Un bidon de 9 litri și două baxuri de sticle de 1,5 litri",
       bidoane: "Două bidoane de 9 litri cu apă potabilă",
       banner: "Două baxuri de câte șase sticle de 1,5 litri",
+      bannerBidon: "Bidon de 9 litri, un pahar cu apă și o lămâie pe o stâncă cu mușchi, lângă un lac de munte",
+      sanatate: "Pahar cu apă și o sticlă de 0,5 litri pe o stâncă cu mușchi, lângă lămâi și frunze verzi",
     },
     /** Imagini de prezentare: nu arată locul de unde vine apa vândută. */
     peisaje: {

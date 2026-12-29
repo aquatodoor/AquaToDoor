@@ -11,7 +11,6 @@
     "test": "playwright test",
     "check:launch": "node scripts/check-launch.mts",
     "check:seo": "node scripts/check-seo.mts",
-    "randari": "node scripts/randare/randeaza.mts",
     "produse": "node scripts/produse/randeaza.mts",
     "capturi": "node scripts/capturi.mts",
     "check:culori": "node scripts/check-culori.mts",
@@ -28,15 +27,12 @@
   "dependencies": {
     "@next/env": "16.5.3",
     "@prisma/client": "6.19.3",
-    "@react-three/drei": "10.7.9",
-    "@react-three/fiber": "9.8.2",
     "better-auth": "1.7.32",
     "next": "16.5.3",
     "qrcode": "1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "^0.35.6",
-    "three": "^0.188.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -46,15 +42,11 @@
     "@types/qrcode": "1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/three": "^0.188.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "mongodb-memory-server": "12.1.0",
-    "oidn-webgpu": "^0.6.0",
     "prisma": "6.19.3",
     "tailwindcss": "4.3.3",
-    "three-gpu-pathtracer": "^0.0.31",
-    "three-mesh-bvh": "^0.10.1",
     "typescript": "^5"
   },
   "engines": {

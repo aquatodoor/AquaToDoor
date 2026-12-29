@@ -80,8 +80,8 @@ export const banner = {
   buton: "Vezi oferta",
   catre: "/oferte/oferta-de-test",
   oferta: "oferta-de-test",
-  imagine: "banner-bax",
-  alt: "Randare provizorie: două baxuri de sticle de apă",
+  imagine: "banner-bidon",
+  alt: "Randare provizorie: bidon de 9 litri și un pahar cu apă pe o stâncă, lângă un lac de munte",
   esteTest: true,
 };
 

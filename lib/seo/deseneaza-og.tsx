@@ -27,7 +27,7 @@ const fonturi = Promise.all([font("literata-400.ttf", "Literata", 400), font("ma
 
 const caData = (jpeg: Buffer) => `data:image/jpeg;base64,${jpeg.toString("base64")}`;
 
-/** Scena de sus, decupată la 1200 x 630 de scripts/randare. ImageResponse nu citește webp. */
+/** Scena de sus, decupată la 1200 x 630 de scripts/produse. ImageResponse nu citește webp. */
 const fundal = readFile(join(process.cwd(), "resurse/randari/og-fundal.jpg")).then(caData);
 
 /** O fotografie din stocare, decupată la mărimea cerută; `null` dacă lipsește. */
