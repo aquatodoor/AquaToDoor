@@ -4,16 +4,18 @@
  * completat în config/site.ts nu apare.
  */
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
 import { fotografii } from "@/componente/grafica/fotografii";
+import { ButonAlegere } from "@/componente/legal/Consimtamant";
+import { SelectorLimba } from "@/componente/magazin/SelectorLimba";
 import { LegaturaAcasa } from "@/componente/magazin/Sigla";
 import { Iconita } from "@/componente/ui/Iconita";
 import { rute, type IdRuta } from "@/config/rute";
 import { site } from "@/config/site";
 import { getDictionar } from "@/dictionare";
 import type { Dictionar } from "@/dictionare/ro";
-import { listaCategorii } from "@/lib/date/categorii";
-import { oferteNavigatie } from "@/lib/date/oferte";
+import { listaCategorii } from "@/lib/date/in-limba";
+import { oferteNavigatie } from "@/lib/date/in-limba";
 import { contacte } from "@/lib/contacte";
 import { cx } from "@/lib/cx";
 
@@ -130,6 +132,8 @@ export async function Subsol({ dict: primit }: { dict?: Dictionar }) {
                 ))}
               </ul>
             )}
+            <SelectorLimba />
+            <ButonAlegere text={dict.consimtamant.dinSubsol} className={`${clasaLegatura} text-sm underline`} />
           </div>
 
           <nav

@@ -69,4 +69,8 @@ test("check:launch eșuează cât timp lipsesc date", () => {
   for (const model of ["Produs", "Oferta", "ZonaLivrare", "Articol", "User"]) {
     expect(rulare.stderr).toMatch(new RegExp(`- ${model}: [0-9]+`));
   }
+  // și ce rămâne de probă dacă marcajul `esteTest` e scos de mână
+  expect(rulare.stderr).toContain("folosește o poză de probă");
+  expect(rulare.stderr).toContain("cod de produs de probă");
+  expect(rulare.stderr).toContain("Texte legale neconfirmate");
 });

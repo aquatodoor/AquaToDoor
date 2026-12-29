@@ -1,5 +1,5 @@
 /** Capul unei secțiuni: linia de nivel, titlul și o frază concretă. */
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
 import { Iconita } from "@/componente/ui/Iconita";
 import { cx } from "@/lib/cx";
 

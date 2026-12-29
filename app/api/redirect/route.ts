@@ -13,7 +13,7 @@ export async function GET(cerere: Request) {
   return Response.json(
     {
       catre: valida ? await getRedirect(cale) : null,
-      ...(valida && parametri.has("pagina") ? { exista: await existaPagina(cale) } : {}),
+      ...(valida && parametri.has("pagina") ? { exista: await existaPagina(cale, parametri.get("limba") === "ru" ? "ru" : "ro") } : {}),
     },
     { headers: { "cache-control": "no-store", "x-robots-tag": "noindex" } },
   );

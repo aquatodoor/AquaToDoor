@@ -8,7 +8,9 @@
 import { randomBytes } from "node:crypto";
 import type { MetodaPlata, Prisma, PrismaClient, StareComanda } from "@prisma/client";
 import { calculeazaCos, type OfertaCalcul } from "../preturi/calcul.ts";
-import { emailValid, verificaLivrarea } from "../comenzi/reguli.ts";
+import { emailValid, etichetaInterval, verificaLivrarea } from "../comenzi/reguli.ts";
+import { MAXIM_BUCATI } from "../cos/reguli.ts";
+import { dinLocal, pentruCampData } from "../timp.ts";
 
 type Tx = Prisma.TransactionClient;
 
@@ -26,7 +28,12 @@ export class EroareComanda extends Error {
     | "ziNelivrata"
     | "email"
     | "stare"
-    | "gol";
+    | "gol"
+    | "cantitate"
+    | "intervalPlin"
+    | "pret"
+    | "dublura"
+    | "neconfirmate";
   readonly detalii: string;
 
   constructor(cod: EroareComanda["cod"], detalii = "") {
@@ -96,9 +103,19 @@ export type DateComanda = {
   observatii?: string | null;
   /** Aceeași cheie trimisă de două ori produce o singură comandă. */
   cheieIdempotenta: string;
+  atribuire?: { sursa: string | null; mediu: string | null; campanie: string | null } | null;
   deCatre?: string | null;
   limba?: string;
   esteTest?: boolean;
+  /** Numai pentru comenzile trimise de pe site, unde nu e de încredere nimic. */
+  protectii?: {
+    /** Totalul pe care l-a văzut clientul; altul înseamnă că s-a schimbat un preț. */
+    totalAsteptat: number;
+    /** Atâtea comenzi ale aceluiași număr pot aștepta confirmarea. */
+    maximNeconfirmate: number;
+    /** În atâtea minute, aceeași comandă trimisă iar (cu altă cheie) e o dublură. */
+    dubluraMinute: number;
+  };
 };
 
 /** Ce se scade din stoc pentru un produs: el însuși sau componentele pachetului. */
@@ -123,6 +140,10 @@ async function calculeazaDinBaza(
   acum: Date,
 ) {
   if (!date.linii.length) throw new EroareComanda("gol");
+  // după adunarea liniilor: altfel multe rânduri cu același produs ar trece de limită
+  const bucati = new Map<string, number>();
+  for (const { produsId, cantitate } of date.linii) bucati.set(produsId, (bucati.get(produsId) ?? 0) + cantitate);
+  if ([...bucati.values()].some((n) => n > MAXIM_BUCATI)) throw new EroareComanda("cantitate", String(MAXIM_BUCATI));
   const ids = [...new Set(date.linii.map((l) => l.produsId))];
   const [produse, zona, oferte, companie] = await Promise.all([
     db.produs.findMany({ where: { id: { in: ids }, publicat: true } }),
@@ -146,6 +167,55 @@ async function calculeazaDinBaza(
   return { calcul, zona };
 }
 
+/**
+ * Cât din liniile cerute se poate vinde din stocul de acum. Pachetele și
+ * produsele lor împart același stoc, deci liniile se servesc pe rând.
+ */
+export function limiteazaLaStoc<L extends { produs: ProdusStoc; cantitate: number }>(linii: L[], stoc: Map<string, number>) {
+  const ramas = new Map(stoc);
+  return linii.map((linie) => {
+    const nevoie = [...necesarStoc([{ produs: linie.produs, cantitate: 1 }])];
+    const cantitate = Math.max(0, Math.min(linie.cantitate, ...nevoie.map(([id, n]) => Math.floor((ramas.get(id) ?? 0) / n))));
+    for (const [id, n] of nevoie) ramas.set(id, (ramas.get(id) ?? 0) - n * cantitate);
+    return { ...linie, cantitate };
+  });
+}
+
+/** Două comenzi cu aceeași amprentă sunt aceeași comandă. */
+const amprenta = (linii: { produsId: string; cantitate: number }[], data: Date, interval: string, strada: string) =>
+  [
+    ...linii.map((l) => `${l.produsId}x${l.cantitate}`).sort(),
+    pentruCampData(data),
+    interval,
+    strada.toLocaleLowerCase("ro").replace(/\s+/g, " ").trim(),
+  ].join("|");
+
+/** Verificările care se fac numai pentru comenzile de pe site, în tranzacția comenzii. */
+async function protejeaza(tx: Tx, date: DateComanda, total: number, acum: Date) {
+  const reguli = date.protectii;
+  if (!reguli) return;
+
+  const recente = await tx.comanda.findMany({
+    where: { telefon: date.telefon, stare: { not: "ANULATA" }, creatLa: { gt: new Date(acum.getTime() - reguli.dubluraMinute * 60_000) } },
+  });
+  // liniile trimise pot repeta un produs, comanda păstrată nu
+  const cantitati = new Map<string, number>();
+  for (const l of date.linii) cantitati.set(l.produsId, (cantitati.get(l.produsId) ?? 0) + l.cantitate);
+  const noua = amprenta(
+    [...cantitati].map(([produsId, cantitate]) => ({ produsId, cantitate })),
+    date.livrareData,
+    date.livrareInterval,
+    date.adresa.strada,
+  );
+  if (recente.some((c) => amprenta(c.linii, c.livrareData, c.livrareInterval, c.adresa.strada) === noua)) {
+    throw new EroareComanda("dublura");
+  }
+
+  const neconfirmate = await tx.comanda.count({ where: { telefon: date.telefon, stare: "NOUA" } });
+  if (neconfirmate >= reguli.maximNeconfirmate) throw new EroareComanda("neconfirmate");
+  if (total !== reguli.totalAsteptat) throw new EroareComanda("pret", String(total));
+}
+
 /** Totalurile unei comenzi care încă nu există, pentru previzualizare. */
 export function previzualizeazaComanda(
   db: PrismaClient,
@@ -159,17 +229,36 @@ export function previzualizeazaComanda(
  * Creează comanda și scade stocul în aceeași tranzacție. Prețurile se citesc și
  * se calculează aici; nimic din ce ține de bani nu vine de la client.
  */
-export async function creeazaComanda(db: PrismaClient, date: DateComanda, acum = new Date()) {
+export async function creeazaComanda(
+  db: PrismaClient,
+  date: DateComanda,
+  acum = new Date(),
+  /** Chemată numai când comanda chiar s-a creat acum: aici pleacă notificările. */
+  laCreare?: () => void,
+) {
   const dejaExista = () => db.comanda.findUnique({ where: { cheieIdempotenta: date.cheieIdempotenta } });
   const veche = await dejaExista();
   if (veche) return veche;
   if (date.email && !emailValid(date.email)) throw new EroareComanda("email");
 
   try {
-    return await inTranzactie(db, async (tx) => {
+    const noua = await inTranzactie(db, async (tx) => {
       const { calcul, zona } = await calculeazaDinBaza(tx, date, acum);
       const problema = verificaLivrarea(date.livrareData, date.livrareInterval, zona, acum);
       if (problema) throw new EroareComanda(problema.cod, "detalii" in problema ? problema.detalii : "");
+      await protejeaza(tx, date, calcul.total, acum);
+
+      // locurile unui interval: contorul de mai jos face ca două comenzi simultane să se vadă
+      const capacitate = zona.intervale.find((i) => etichetaInterval(i) === date.livrareInterval && i.capacitate)?.capacitate;
+      if (capacitate) {
+        // toată ziua de la Chișinău, oricare ar fi ora păstrată în comandă
+        const deLa = dinLocal(pentruCampData(date.livrareData))!;
+        const panaLa = dinLocal(pentruCampData(new Date(deLa.getTime() + 36 * 3_600_000)))!;
+        const ocupate = await tx.comanda.count({
+          where: { zonaId: zona.id, livrareData: { gte: deLa, lt: panaLa }, livrareInterval: date.livrareInterval, stare: { not: "ANULATA" } },
+        });
+        if (ocupate >= capacitate) throw new EroareComanda("intervalPlin");
+      }
 
       // întâi stocul: dacă nu ajunge, tranzacția se anulează fără urme
       const necesar = necesarStoc(calcul.linii);
@@ -240,6 +329,7 @@ export async function creeazaComanda(db: PrismaClient, date: DateComanda, acum =
           zonaId: zona.id,
           zonaNume: zona.nume,
           livrareData: date.livrareData,
+          atribuire: date.atribuire ?? null,
           livrareInterval: date.livrareInterval,
           metodaPlata: date.metodaPlata,
           observatii: date.observatii ?? null,
@@ -248,6 +338,8 @@ export async function creeazaComanda(db: PrismaClient, date: DateComanda, acum =
         },
       });
     });
+    laCreare?.();
+    return noua;
   } catch (eroare) {
     // dublu click: a doua tranzacție cade pe cheia unică, iar stocul ei se anulează
     const creata = await dejaExista();

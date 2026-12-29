@@ -413,9 +413,10 @@ test("date structurate: corespund cu ce se vede pe pagină", async ({ page, requ
     await expect(page.getByText(produsul.description, { exact: true })).toBeVisible();
     const oferta = produsul.offers;
     expect(oferta.price).toBe("45.50");
-    await expect(page.getByText("45,50 lei", { exact: true })).toBeVisible();
+    await expect(page.locator("main [data-pret]")).toHaveText("45,50 lei");
+    await expect(page.locator("main [data-pret]")).toBeVisible();
     expect(oferta.availability).toBe("https://schema.org/InStock");
-    await expect(page.getByText("În stoc", { exact: true })).toBeVisible();
+    await expect(page.locator("main [data-stoc]")).toHaveText("În stoc");
     // canonicalul și adresa din date sunt aceleași
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", produsul.url);
     for (const imagine of produsul.image as string[]) {
@@ -425,11 +426,13 @@ test("date structurate: corespund cu ce se vede pe pagină", async ({ page, requ
     // codul din date este cel scris pe pagină, și la celelalte mărimi
     expect(produsul.sku).toBe(mare.sku);
     await expect(page.getByText(`Cod produs: ${produsul.sku}`, { exact: true })).toBeVisible();
-    // varianta de pe altă pagină: numai adresa în date, iar codul ei e cel scris lângă link
+    // varianta de pe altă pagină: numai adresa în date, iar codul ei e scris în pagină lângă mărimea ei
     expect(de("ProductGroup").hasVariant).toEqual([{ url: expect.stringContaining(`/produs/ld-b-${id}`) }]);
     for (const { url } of de("ProductGroup").hasVariant as { url: string }[]) {
       const link = page.locator(`main a[href="${new URL(url).pathname}"]`);
-      await expect(link.getByText(`Cod produs: ${mic.sku}`, { exact: true })).toBeVisible();
+      await expect(link).toBeVisible();
+      const rand = page.locator(`main [data-varianta="ld-b-${id}"]`);
+      await expect(rand.getByText(`Cod produs: ${mic.sku}`, { exact: true })).toBeVisible();
       const pagina = structurate(await (await request.get(new URL(url).pathname)).text());
       expect(pagina.find((n) => n["@type"] === "Product")?.sku).toBe(mic.sku);
     }
@@ -528,7 +531,7 @@ test("panoul refuză un titlu pentru Google deja folosit", async ({ page }) => {
     await intraCa(page, "editor");
     await page.goto("/panou/categorii-articole/nou");
     await page.getByLabel("Nume", { exact: false }).first().fill(`A doua ${id}`);
-    await page.getByLabel("Introducere", { exact: false }).fill("test");
+    await page.getByLabel("Introducere", { exact: false }).first().fill("test");
     await page.getByLabel("Titlu în Google").fill(titlu.toUpperCase());
     await page.getByRole("button", { name: "Adaugă", exact: true }).click();
     await expect(page.getByText("Textul este deja folosit la altă pagină. Scrie unul diferit.").first()).toBeVisible();
@@ -574,7 +577,7 @@ test("titlurile se compară literal: parantezele și semnele nu sunt expresii re
   const adauga = async (nume: string, titluNou: string) => {
     await page.goto("/panou/categorii-articole/nou");
     await page.getByLabel("Nume", { exact: false }).first().fill(nume);
-    await page.getByLabel("Introducere", { exact: false }).fill(`Introducerea pentru ${nume}.`);
+    await page.getByLabel("Introducere", { exact: false }).first().fill(`Introducerea pentru ${nume}.`);
     await page.getByLabel("Titlu în Google").fill(titluNou);
     await page.getByRole("button", { name: "Adaugă", exact: true }).click();
   };

@@ -7,6 +7,7 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { panou as t } from "@/dictionare/panou";
 import { rute } from "@/config/rute";
+import { DE_COMPLETAT } from "@/config/site";
 import { caleInterna, cheieCale } from "@/lib/cai";
 import { emailValid } from "@/lib/comenzi/reguli";
 import { entitati, campurile, type IdSectiune } from "@/lib/panou/entitati";
@@ -16,6 +17,7 @@ import { formatLei, formatLitri, pretPeLitru } from "@/lib/preturi/format";
 import { formatData, formatDataOra, pentruCampDataOra } from "@/lib/timp";
 import { are } from "@/lib/roluri";
 import { cereRol, type Utilizator } from "@/lib/auth/sesiune";
+import { amprentaText } from "@/lib/seo/text";
 import { prisma } from "./client";
 import { areSeo, paginaSeo, produseDupaId, textDublat } from "./seo";
 import { elibereazaAdresa, filtruOferteNeincheiate, inTranzactie, mutaAdresa } from "./tranzactii";
@@ -187,6 +189,16 @@ const carlige: Record<IdSectiune, Carlig> = {
       const sku = s(date.sku) || s(date.slug).toUpperCase();
       if (await tx.produs.findFirst({ where: { sku, ...(id ? { id: { not: id } } : {}) } })) erori.sku = t.validare.skuFolosit;
       if (!(await tx.categorie.findUnique({ where: { id: s(date.categorieId) } }))) erori.categorieId = t.validare.alegere;
+      // fiecare produs publicat are descrierea lui; numai când textul sau publicarea se schimbă
+      const amprenta = amprentaText(s(date.descriere));
+      if (date.publicat && amprenta && (!vechi?.publicat || vechi.descriere !== date.descriere)) {
+        const altele = await tx.produs.findMany({
+          where: { publicat: true, ...(id ? { id: { not: id } } : {}) },
+          select: { nume: true, descriere: true },
+        });
+        const copie = altele.find((p) => amprentaText(p.descriere) === amprenta);
+        if (copie) erori.descriere = t.validare.descriereCopiata.replace("{nume}", () => copie.nume);
+      }
       if (date.tip === "PACHET") {
         const componente = date.componente as { produsId: string }[];
         if (!componente.length) erori.componente = t.validare.componente;
@@ -333,6 +345,9 @@ const carlige: Record<IdSectiune, Carlig> = {
       detalii: [
         t.banner.pozitii[doc.pozitie as keyof typeof t.banner.pozitii] ?? s(doc.pozitie),
         `${formatData(doc.incepeLa as Date)} – ${doc.seTerminaLa ? formatData(doc.seTerminaLa as Date) : "…"}`,
+        t.banner.stari[
+          (doc.incepeLa as Date) > new Date() ? "programata" : doc.seTerminaLa && (doc.seTerminaLa as Date) <= new Date() ? "incheiata" : "activa"
+        ],
       ],
       stare: publicare(doc),
       test: Boolean(doc.esteTest),
@@ -450,7 +465,10 @@ const carlige: Record<IdSectiune, Carlig> = {
       };
       // /blog/categorie este pagina categoriilor, nu un articol
       if (date.slug === "categorie") erori.slug = t.validare.slugFolosit;
-      if (!(await tx.autor.findUnique({ where: { id: s(date.autorId) } }))) erori.autorId = t.validare.alegere;
+      const autor = await tx.autor.findUnique({ where: { id: s(date.autorId) } });
+      if (!autor) erori.autorId = t.validare.alegere;
+      // un articol nu se publică sub autorul-înlocuitor
+      else if (date.stare === "PUBLICAT" && autor.nume.includes(DE_COMPLETAT)) erori.autorId = t.validare.autorLipsa;
       if (!(await tx.categorieBlog.findUnique({ where: { id: s(date.categorieId) } }))) erori.categorieId = t.validare.alegere;
       return erori;
     },

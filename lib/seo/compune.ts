@@ -74,13 +74,13 @@ export function textCategorie(c: { nume: string; introducere: string }, dict: Di
 }
 
 export function textOferta(
-  o: { nume: string; include: string[]; pret: number | null; pretFaraOferta: number | null; incheiata: boolean; rezumat: string },
+  o: { nume: string; include: string[]; pret: number | null; pretFaraOferta: number | null; incheiata: boolean; rezumat: string; pretPentru?: string | null },
   dict: Dictionar,
 ): TextSeo {
   const { adaosTitlu, propozitii, oferta, ofertaPret, ofertaIncheiata } = dict.seo;
   const pret = o.incheiata
     ? ofertaIncheiata
-    : o.pret !== null && o.pretFaraOferta !== null
+    : o.pret !== null && o.pretFaraOferta !== null && !o.pretPentru
       ? pune(ofertaPret, { pret: formatLei(o.pret), lista: formatLei(o.pretFaraOferta) })
       : "";
   return {

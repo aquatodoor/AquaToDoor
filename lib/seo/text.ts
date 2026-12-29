@@ -39,3 +39,16 @@ export function compuneDescriere(baza: string, completari: string[]) {
     descriere,
   ).trim();
 }
+
+/**
+ * Ce rămâne dintr-un text când se compară dacă e copiat: fără majuscule,
+ * diacritice, semne și cifre. „Bidon de 9 litri.” și „Bidon de 5 litri” sunt
+ * aceeași descriere cu alt număr.
+ */
+export const amprentaText = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z\u0400-\u04ff]+/g, " ")
+    .trim();

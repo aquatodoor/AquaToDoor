@@ -16,7 +16,7 @@ export function Acordeon({
       {elemente.map((element) => (
         <details key={element.titlu} name={grup} open={element.deschis} className="group border-b">
           <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 font-titlu text-lg transition-colors hover:text-primary active:text-primary-hover [&::-webkit-details-marker]:hidden">
-            <span>{element.titlu}</span>
+            <span className="min-w-0 wrap-anywhere">{element.titlu}</span>
             <span
               aria-hidden="true"
               className="grid size-10 shrink-0 place-items-center rounded-full border border-linie-camp text-ink transition-transform duration-300 group-open:rotate-45 group-open:border-ink group-open:bg-ink group-open:text-suprafata"

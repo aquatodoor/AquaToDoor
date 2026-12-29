@@ -1,21 +1,23 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "./client";
+import { paginaInLimba, type Limba } from "./traducere";
 
 /** Întrebările scrise din panou pentru o pagină fixă. */
-export async function getIntrebari(slug: string) {
-  "use cache";
-  cacheLife("continut");
-  cacheTag("tot", "pagini", `pagina:${slug}`);
-  const pagina = await prisma.paginaStatica.findUnique({ where: { slug }, select: { intrebari: true } });
-  return pagina?.intrebari ?? [];
-}
-
-/** Titlul și descrierea scrise din panou pentru o pagină fixă, dacă există. */
-export async function getSeoPagina(slug: string) {
+export async function getIntrebari(slug: string, limba: Limba = "ro") {
   "use cache";
   cacheLife("continut");
   cacheTag("tot", "pagini", `pagina:${slug}`);
   const pagina = await prisma.paginaStatica.findUnique({ where: { slug } });
-  return pagina ? { titlu: pagina.seo?.titlu ?? null, descriere: pagina.seo?.descriere ?? null, ru: Boolean(pagina.ru?.publicat) } : null;
+  return (pagina && paginaInLimba(pagina, limba)?.intrebari) ?? [];
+}
+
+/** Titlul și descrierea scrise din panou pentru o pagină fixă, dacă există. */
+export async function getSeoPagina(slug: string, limba: Limba = "ro") {
+  "use cache";
+  cacheLife("continut");
+  cacheTag("tot", "pagini", `pagina:${slug}`);
+  const pagina = await prisma.paginaStatica.findUnique({ where: { slug } });
+  const seo = pagina && paginaInLimba(pagina, limba)?.seo;
+  return seo ? { titlu: seo.titlu ?? null, descriere: seo.descriere ?? null } : null;
 }

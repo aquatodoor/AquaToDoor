@@ -2,7 +2,7 @@
  * Butonul site-ului. `cumpara` (portocaliu) este rezervat cumpărării și
  * ofertelor; restul acțiunilor folosesc `principal`, `secundar` sau `discret`.
  */
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
 import type { ButtonHTMLAttributes } from "react";
 import { Iconita, type NumeIconita } from "@/componente/ui/Iconita";
 import { cx } from "@/lib/cx";

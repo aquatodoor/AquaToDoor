@@ -5,7 +5,7 @@
 import type { Metadata } from "next";
 import { rute } from "@/config/rute";
 import { getDictionar } from "@/dictionare";
-import type { ProdusLista } from "@/lib/date/produse";
+import type { ProdusLista } from "@/lib/date/in-limba";
 import { efectiv, textArticol, textCategorie, textCategorieBlog, textOferta, textProdus } from "@/lib/seo/compune";
 import { adresaImagineOg } from "@/lib/seo/imagine-og";
 import { metadataPagina } from "@/lib/seo/metadata";

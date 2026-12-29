@@ -9,6 +9,9 @@ const MINUT = 60;
 const ORA = 60 * MINUT;
 const ZI = 24 * ORA;
 
+// fără un ID valid, analiza nu există: nici script, nici domenii în CSP
+const ga4 = /^G-[A-Z0-9]+$/.test(process.env.GA4_ID ?? "") ? process.env.GA4_ID! : "";
+
 /**
  * Paginile sunt statice, deci scripturile inline ale Next.js nu pot primi nonce:
  * `'unsafe-inline'` rămâne, iar restul surselor sunt numai ale site-ului. Un
@@ -17,14 +20,18 @@ const ZI = 24 * ORA;
 function politicaContinut() {
   const dezvoltare = process.env.NODE_ENV === "development";
   const stocare = process.env.R2_URL_PUBLIC ? ` ${new URL(process.env.R2_URL_PUBLIC).origin}` : "";
+  const google = (surse: string) => (ga4 ? ` ${surse}` : "");
+  const colectare = "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com";
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${dezvoltare ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'unsafe-inline'${dezvoltare ? " 'unsafe-eval'" : ""}${google("https://www.googletagmanager.com")}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob:${stocare}`,
+    `img-src 'self' data: blob:${stocare}${google(colectare)}`,
     `media-src 'self' blob:${stocare}`,
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self'${google(colectare)}`,
+    // harta de pe /contact, încărcată numai la click
+    "frame-src 'self' https://www.openstreetmap.org",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -55,6 +62,7 @@ const adreseLocale = Object.values(networkInterfaces())
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: adreseLocale,
+  env: { NEXT_PUBLIC_GA4_ID: ga4 },
   // imaginile randate: AVIF unde merge, iar scena de sus la calitate mai mare
   images: {
     formats: ["image/avif", "image/webp"],
@@ -68,6 +76,8 @@ const nextConfig: NextConfig = {
   // slash-ul final îl scoate proxy.ts, în același redirect cu restul
   skipTrailingSlashRedirect: true,
   poweredByHeader: false,
+  // `next dev` ar scrie în terminal argumentele acțiunilor de server, adică datele din formulare
+  logging: { serverFunctions: false },
   headers: async () => [
     { source: "/:path*", headers: antetSecuritate },
     // un slug schimbat și apoi readus: redirectul permanent nu trebuie ținut minte

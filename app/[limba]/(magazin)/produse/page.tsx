@@ -4,8 +4,8 @@ import { urmaDe } from "@/componente/magazin/PaginaSchelet";
 import { DateStructurate } from "@/componente/seo/DateStructurate";
 import { rute } from "@/config/rute";
 import { getDictionar } from "@/dictionare";
-import { getIntrebari } from "@/lib/date/pagini";
-import { listaProduse } from "@/lib/date/produse";
+import { getIntrebari } from "@/lib/date/in-limba";
+import { listaProduse } from "@/lib/date/in-limba";
 import { paginaColectie } from "@/lib/seo/date-structurate";
 import { metadataRuta } from "@/lib/seo/metadata";
 

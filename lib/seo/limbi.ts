@@ -28,3 +28,12 @@ export function alternativeLimbi(
     "x-default": cale,
   };
 }
+
+/** Dosare și fișiere fără limbă în adresă. */
+const FARA_LIMBA = /^\/(ru|media|panou|api|og|_next)(\/|$|\?|#)|\.[a-z0-9]+($|\?|#)/i;
+
+/** Un link intern pus în limba paginii. Ce nu e pagină a magazinului rămâne cum e. */
+export function localizeaza(href: string, limba: string): string {
+  if (!href.startsWith("/") || href.startsWith("//") || limba === site.limbi.implicita || FARA_LIMBA.test(href)) return href;
+  return `/${limba}${/^\/($|\?|#)/.test(href) ? href.slice(1) : href}`;
+}

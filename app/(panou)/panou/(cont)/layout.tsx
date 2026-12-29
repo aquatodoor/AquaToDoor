@@ -11,7 +11,7 @@ const meniu: { titlu: string; drept: Rol[]; sectiuni: Sectiune[] }[] = [
   {
     titlu: t.grupuri.vanzare,
     drept: drept.vanzare,
-    sectiuni: ["comenzi", "cereri-oferta", "mesaje", "retururi", "clienti", "companii"],
+    sectiuni: ["comenzi", "raport", "cereri-oferta", "mesaje", "retururi", "clienti", "companii"],
   },
   { titlu: t.grupuri.catalog, drept: drept.catalogVede, sectiuni: ["produse", "categorii", "oferte", "bannere"] },
   { titlu: t.grupuri.continut, drept: drept.continut, sectiuni: ["articole", "categorii-articole", "autori", "pagini", "redirecturi"] },

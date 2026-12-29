@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { PaginaSchelet, urmaDe } from "@/componente/magazin/PaginaSchelet";
+import { cuArticole, FaraArticole, ListaArticole, TemeBlog } from "@/componente/blog/Articole";
+import { CapBlog } from "@/componente/blog/CapBlog";
+import { fotografii } from "@/componente/grafica/fotografii";
+import { urmaDe } from "@/componente/magazin/PaginaSchelet";
 import { DateStructurate } from "@/componente/seo/DateStructurate";
 import { rute } from "@/config/rute";
 import { getDictionar } from "@/dictionare";
-import { listaArticole, listaCategoriiBlog } from "@/lib/date/articole";
+import { listaArticole, listaCategoriiBlog } from "@/lib/date/in-limba";
 import { paginaColectie } from "@/lib/seo/date-structurate";
 import { metadataRuta } from "@/lib/seo/metadata";
 
@@ -12,34 +15,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Blog() {
-  const [dict, categorii, articole] = await Promise.all([
-    getDictionar(),
-    listaCategoriiBlog(),
-    listaArticole(),
-  ]);
+  const [dict, categorii, articole] = await Promise.all([getDictionar(), listaCategoriiBlog(), listaArticole()]);
   return (
-    <PaginaSchelet
-      urma={urmaDe(dict, { nume: dict.pagini.blog })}
-      titlu={dict.pagini.blog}
-      text={dict.comun.paginaInConstructie}
-      grupuri={[
-        {
-          titlu: dict.sectiuni.categoriiBlog,
-          legaturi: categorii.map((c) => ({
-            href: `${rute.blog.cale}/categorie/${c.slug}`,
-            text: c.nume,
-          })),
-        },
-        {
-          titlu: dict.sectiuni.articole,
-          legaturi: articole.map((a) => ({
-            href: `${rute.blog.cale}/${a.slug}`,
-            text: a.titlu,
-            nota: a.esteTest ? dict.comun.articolDeTest : undefined,
-          })),
-        },
-      ]}
-    >
+    <>
+      {/* React mută legătura în <head> */}
+      {dict.limba === "ro" && <link rel="alternate" type="application/rss+xml" title={dict.blog.rss.titlu} href="/blog/rss.xml" />}
+      <CapBlog urma={urmaDe(dict, { nume: dict.pagini.blog })} titlu={dict.pagini.blog} text={dict.blog.introducere} imagine={fotografii.paharGol} />
+      <div className="cadru space-y-6 py-8 lg:py-14">
+        <TemeBlog dict={dict} categorii={cuArticole(categorii, articole)} />
+        {articole.length ? <ListaArticole articole={articole} dict={dict} /> : <FaraArticole dict={dict} />}
+      </div>
       <DateStructurate
         noduri={[
           paginaColectie({
@@ -49,6 +34,6 @@ export default async function Blog() {
           }),
         ]}
       />
-    </PaginaSchelet>
+    </>
   );
 }

@@ -197,6 +197,7 @@ export function CampFormular({ camp, cale, valoare, dezactivat, schimba, erori, 
       return (
         <fieldset className="space-y-2">
           <Legenda camp={camp} />
+          {ajutor && <p className="text-sm text-ink-slab">{ajutor}</p>}
           {imagine && (
             <ImagineIncarcata
               imagine={imagine}

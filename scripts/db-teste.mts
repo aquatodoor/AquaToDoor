@@ -13,7 +13,8 @@ const port = portLocal()!;
 if (await portDeschis(port)) throw new Error(`Portul ${port} este ocupat.`);
 
 const dosar = join(radacina, ".date-locale/mongo-test");
-for (const vechi of [dosar, resolve(radacina, process.env.DOSAR_IMAGINI || ".date-locale/imagini-test")]) {
+const fisiere = [process.env.DOSAR_IMAGINI || ".date-locale/imagini-test", process.env.DOSAR_MESAJE || ".date-locale/mesaje-test"];
+for (const vechi of [dosar, ...fisiere.map((f) => resolve(radacina, f))]) {
   await rm(vechi, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
 

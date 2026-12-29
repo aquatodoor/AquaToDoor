@@ -23,6 +23,7 @@ export function Populare({ produse, dict }: { produse: ProdusAcasa[]; dict: Dict
               unitati={p.unitati}
               pret={p.pretAcum}
               pretVechi={p.pretAcum < p.pret ? p.pret : undefined}
+              expiraLa={p.expiraLa}
               inStoc={p.inStoc}
               deTest={p.esteTest}
               texte={texte}

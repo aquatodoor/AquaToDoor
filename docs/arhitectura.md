@@ -134,7 +134,9 @@ Ghiduri: `guides/internationalization.md`, `api-reference/functions/next-root-pa
 - Toate paginile stau în `app/[limba]`. Proxy rescrie intern `/produse` în `/ro/produse`. Vizitatorul și Google văd doar `/produse` **[probat]**.
 - `/ro/...` tastat direct se redirecționează la varianta fără prefix, ca să nu existe două adrese **[probat]**.
 - Task 02 a implementat rescrierea, redirectul de la `/ro`, 404 pentru limbile inactive și slugurile invalide. Adresele de panou, API, imagini OG și fișiere care nu au limbă sunt listate în `config/rute.ts`, numai cele care există. O adresă `/og/...` care nu e a unei imagini existente este trimisă de Proxy la catch-all-ul `/og`, altfel fiecare 404 inventat ar rămâne în cache pe disc (Task 03). Cine adaugă `media`, un dosar în `public/` (de exemplu `3d`) sau `sitemap.xml`, `robots.txt` îl trece în listă; pentru un prefix de rute adaugă și catch-all-ul. `teste/config.spec.ts` și `teste/dev.spec.ts` pică dacă lipsește ceva. Din 3.4, Task 07 a adăugat căutarea în tabela de redirecturi (cereri cu parametri și adrese în afara registrului), ca redirecturile făcute în panou să funcționeze. Domeniul, majusculele și slash-ul final rămân pentru Task 08.
-- Limbile active stau în `config/site.ts`. Cât timp rusa nu e activă, `/ru` și tot ce e sub el dau 404 real **[probat]**. În Task 25 se adaugă `"ru"` în listă.
+- Limbile active stau în `config/site.ts`; din Task 25 sunt `ro` și `ru`. Datele din bază trec prin `lib/date/traducere.ts`: fără traducere publicată și completă, rândul lipsește din listele rusești, iar pagina lui dă 404.
+- Funcțiile din `lib/date` primesc limba ca argument (implicit `ro`). Paginile și componentele de server le importă din `lib/date/in-limba.ts`, care o ia din adresă; rutele și acțiunile nu pot importa `next/root-params`.
+- Linkurile se scriu cu adresa românească și se pun prin `componente/magazin/Legatura.tsx` (în locul `next/link`), care adaugă `/ru`.
 - Limba se citește cu `limba()` din `next/root-params`, inclusiv în funcții cu `use cache`. Nu merge în componente client, acțiuni de server și rute API: acolo se transmite ca argument.
 - Nu există redirect după limba browserului.
 - Slugurile rămân aceleași în rusă. O pagină rusă fără `ru.publicat = true` dă 404 și nu apare în `hreflang` sau sitemap.
@@ -264,9 +266,12 @@ Citirea `searchParams` pe server ar face pagina dinamică. Pagina trimite toată
 
 ### 3.6 Coș și comandă
 
-- Coșul păstrează în browser doar `produsId` și cantitatea. Prețurile, stocul și livrarea se cer serverului printr-o acțiune, la deschiderea coșului și la fiecare modificare.
+- Coșul păstrează în browser doar `slug` și cantitatea (și totalul, pentru antet). Prețurile, stocul și livrarea se cer serverului printr-o acțiune, la deschiderea coșului și la fiecare modificare. Cantitatea se taie la stoc; o comandă online are cel mult 200 de bucăți (`lib/cos/reguli`).
 - La trimitere, serverul recalculează totul din baza de date, nu din cache. Dacă prețul s-a schimbat între timp, clientul vede diferența și confirmă din nou.
-- `/comanda/confirmare` primește o cheie aleatorie, nu numărul comenzii.
+- `/comanda/confirmare` primește o cheie aleatorie, nu numărul comenzii, și arată numai telefonul mascat și localitatea.
+- Comanda de pe site (`lib/comenzi/actiuni`, `lib/date/comanda-publica`) trece prin aceeași `creeazaComanda` ca panoul. Protecții: câmp ascuns, cheie de idempotență, cel mult 3 comenzi neconfirmate pe număr, aceeași comandă de la același număr refuzată 10 minute, limite în memorie pe IP (ultima valoare din `X-Forwarded-For`, adăugată de proxy), pe număr și pe tot site-ul. Capacitatea unui interval se numără pe toată ziua și se aplică și în panou.
+- Metodele de plată vin din `lib/plati`: la lansare numerar la livrare, plus transfer pentru firme. Plata online intră prin `ProcesatorPlata`, după contract.
+- Notificările (`lib/notificari`, `lib/email`) pleacă prin `after()`, o singură dată, fără reîncercare: email clientului (dacă l-a lăsat) și proprietarului (`EMAIL_NOTIFICARI`), mesaj pe Telegram. Fără chei, în dezvoltare și test se scriu în `DOSAR_MESAJE` (implicit `.date-locale/`). Comanda rămâne oricum în panou.
 
 ### 3.7 Stările unei oferte
 
@@ -409,14 +414,14 @@ Profilurile se definesc în `next.config.ts`. `ensureStatic` cere `expire` de mi
 | Salvare ofertă sau banner | `updateTag` | `oferte`, `oferta:slug`, `bannere`, `produse` |
 | Salvare articol, pagină, zonă, setări | `updateTag` | eticheta colecției și a documentului |
 | Comandă care epuizează sau readuce stocul | `updateTag` | `produse`, `produs:slug` |
-| Început sau sfârșit de ofertă | sarcină la fiecare minut, `revalidateTag(eticheta, { expire: 0 })` | `oferte`, `bannere`, `produse` |
+| Început sau sfârșit de ofertă ori banner | `instrumentation.ts` cheamă la 30 s `/api/sarcini/oferte`, care face `revalidateTag(eticheta, { expire: 0 })`; în browser, `PanaLa` ascunde la termen | `oferte`, `bannere`, `produse` |
 | Pornirea serverului, publicare, import direct în bază | apel la `/api/invalideaza`, `revalidateTag("tot", { expire: 0 })` | `tot` |
 
 `updateTag` merge numai în acțiuni de server și face ca următoarea cerere să aștepte datele noi. În rutele API se folosește `revalidateTag` cu `{ expire: 0 }`. Site-ul arată starea stocului, nu numărul de bucăți, ca să nu se regenereze pagina la fiecare comandă.
 
 Probă: după salvarea din panou, prețul nou apare la următoarea cerere, produsul nou apare în listă, iar adresa lui trece din 404 în 200, fără redeploy **[probat]**.
 
-**Capcană: repornirea.** Paginile regenerate se păstrează pe disc, dar lista etichetelor invalidate stă numai în memorie. Dacă se salvează un preț și serverul repornește înainte ca pagina să fie vizitată, site-ul arată din nou prețul vechi **[probat]**. La fel, o modificare făcută direct în bază nu se vede **[probat]**. De aceea, după fiecare pornire se apelează obligatoriu `/api/invalideaza`, protejat cu o cheie; apelul readuce datele corecte **[probat]**. Prețul din comandă vine oricum din baza de date.
+**Capcană: repornirea.** Paginile regenerate se păstrează pe disc, dar lista etichetelor invalidate stă numai în memorie. Dacă se salvează un preț și serverul repornește înainte ca pagina să fie vizitată, site-ul arată din nou prețul vechi **[probat]**. La fel, o modificare făcută direct în bază nu se vede **[probat]**. De aceea, după fiecare pornire se apelează `/api/invalideaza`, protejat cu o cheie (din Task 24 o face singur `instrumentation.ts`); apelul readuce datele corecte **[probat]**. Prețul din comandă vine oricum din baza de date.
 
 **Mai multe servere:** etichetele sunt locale fiecărui proces. Arhitectura pornește cu un singur proces. Al doilea ar cere un `cacheHandlers` comun, de exemplu cu Redis.
 
@@ -629,7 +634,7 @@ Dezavantajul: cineva trebuie să se ocupe de server. Actualizările de securitat
 
 M0 (gratuit) nu are copii de rezervă: bun numai pentru test. M10 pornește de la circa 57 $ și aduce restaurare la un moment ales; se trece la el când Flex ajunge la 500 de operații pe secundă sau 5 GB. Zona clusterului se alege cât mai aproape de server.
 
-Flex face o copie pe zi. O exportare zilnică suplimentară în R2, cu `mongodump`, se adaugă în Task 23.
+Flex face o copie pe zi. Suplimentar, `npm run db:backup` exportă baza în fișiere JSON (în `DOSAR_BACKUP`, implicit `.date-locale/backup`), iar `npm run db:backup -- --restaureaza <dosar>` o reface numai într-o bază goală. Programarea zilnică și mutarea copiei în R2 se fac la lansare (Task 24). Imaginile nu sunt în bază.
 
 ## 11. Dezvoltarea locală, fără Docker
 
@@ -685,7 +690,7 @@ Versiuni fixate exact: `prisma` și `@prisma/client` 6.19.3. Clientul Prisma se 
 
 **Medii de test.** `proxy.ts` pune `X-Robots-Tag: noindex, nofollow` cât timp `MEDIU` nu este `productie`. `robots.txt` rămâne același, ca roboții să poată citi `noindex`.
 
-**Verificare.** `npm run check:seo -- <url>` parcurge sitemapul și linkurile interne. Pe domeniul principal (sau cu `--productie`) cere lipsa `noindex`; în orice alt loc cere `X-Robots-Tag: noindex`.
+**Verificare.** `npm run check:seo -- <url>` parcurge sitemapul și linkurile interne și cere fiecare link, imagine și ancoră. Pe domeniul principal (sau cu `--productie`) cere lipsa `noindex`; în orice alt loc cere `X-Robots-Tag: noindex`.
 
 **JSON-LD** (`guides/json-ld.md`). `<script type="application/ld+json">` obișnuit, cu `<` înlocuit prin `\u003c`. Datele vin din același obiect ca pagina, deci nu pot fi diferite de ce vede vizitatorul. Generatorii sunt în `lib/seo/date-structurate.ts`, iar pagina îi pune cu `<DateStructurate>`; `<Breadcrumb>` pune singur `BreadcrumbList`. Datele de test (și firimiturile paginilor de test) și câmpurile necompletate nu se publică. Contactul și datele juridice ale firmei intră în `OnlineStore` numai cu `cuDateleFirmei`, de pus când subsolul le arată (Task 10). De conectat când pagina le arată: `livrare` și `retur` la `produs()` (Task 13 și 19), `afacereLocala()` pe `/contact` (Task 18), recenzii numai dacă sunt reale.
 

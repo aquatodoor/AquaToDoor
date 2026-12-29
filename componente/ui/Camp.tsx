@@ -186,11 +186,13 @@ export function Comutator({
   nume,
   optiuni,
   implicit,
+  laSchimbare,
 }: {
   legenda: string;
   nume: string;
   optiuni: { valoare: string; eticheta: string; dezactivata?: boolean }[];
   implicit?: string;
+  laSchimbare?: (valoare: string) => void;
 }) {
   return (
     <fieldset>
@@ -204,6 +206,7 @@ export function Comutator({
               value={optiune.valoare}
               defaultChecked={optiune.valoare === implicit}
               disabled={optiune.dezactivata}
+              onChange={laSchimbare && (() => laSchimbare(optiune.valoare))}
               className="peer absolute inset-0 cursor-pointer appearance-none rounded-control disabled:cursor-not-allowed"
             />
             <span className="pointer-events-none flex min-h-11 items-center rounded-control px-4 text-sm font-bold peer-checked:bg-ink peer-checked:text-suprafata peer-hover:bg-spuma peer-checked:peer-hover:bg-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary peer-disabled:text-ink-dezactivat">

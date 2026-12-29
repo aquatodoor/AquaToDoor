@@ -61,7 +61,9 @@ const scurta = new Intl.DateTimeFormat("ro-MD", {
   minute: "2-digit",
 });
 
-/** „5 ianuarie 2026” */
-export const formatData = (data: Date) => lunga.format(data);
+const rusa = new Intl.DateTimeFormat("ru-MD", { timeZone: FUS, day: "numeric", month: "long", year: "numeric" });
+
+/** „5 ianuarie 2026” sau „5 января 2026 г.” */
+export const formatData = (data: Date, limba = "ro") => (limba === "ru" ? rusa : lunga).format(data);
 /** „5 ian. 2026, 10:00” */
 export const formatDataOra = (data: Date) => scurta.format(data);

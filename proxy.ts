@@ -10,6 +10,7 @@ import {
 } from "@/config/rute";
 import { site } from "@/config/site";
 import { caleCurata, caleInterna, cheieCale } from "@/lib/cai";
+import { localizeaza } from "@/lib/seo/limbi";
 import { COOKIE_SESIUNE } from "@/lib/auth/constante";
 
 /**
@@ -89,9 +90,9 @@ const TINUTE_MS = 60_000;
  * Tabela de redirecturi și existența paginii, prin ruta internă. Dacă nu
  * răspunde, se merge mai departe și hotărăște pagina.
  */
-async function intreaba(cale: string, baza: URL, pagina = false) {
+async function intreaba(cale: string, baza: URL, pagina = false, limba: string = implicita) {
   try {
-    const intern = new URL(`/api/redirect?cale=${encodeURIComponent(cale)}${pagina ? "&pagina" : ""}`, baza);
+    const intern = new URL(`/api/redirect?cale=${encodeURIComponent(cale)}${pagina ? `&pagina&limba=${limba}` : ""}`, baza);
     // în spatele unui proxy cu TLS adresa locală vine cu `https`, pe care serverul nu îl vorbește
     if (["localhost", "127.0.0.1", "0.0.0.0", "[::1]", "[::]"].includes(intern.hostname)) intern.protocol = "http:";
     const raspuns = await fetch(intern, {
@@ -155,25 +156,28 @@ async function ruteaza(request: NextRequest) {
 
   const areLimba = active.includes(primul);
   const faraLimba = areLimba ? `/${restul.join("/")}` : curata;
+  const limba = areLimba ? primul : implicita;
+  // aceeași adresă poate exista în română și lipsi în rusă
+  const cheie = areLimba ? `/${limba}${faraLimba}` : faraLimba;
 
   // _rsc este parametrul intern al navigării Next.js, nu al vizitatorului
   const areParametri = [...request.nextUrl.searchParams.keys()].some((k) => k !== "_rsc");
   const inRegistru = esteInRegistru(faraLimba);
   // o pagină care nu există primește 404 întreg din Proxy: `notFound()` din pagină
-  // trimite un document gol, desenat abia de JavaScript. Cererile aplicației din
-  // browser (`sec-fetch-dest: empty`) au JavaScript și rămân la pagină.
-  const incarcareDocument = (request.headers.get("sec-fetch-dest") ?? "document") === "document";
-  const deVerificat = incarcareDocument && inRegistru && !caiFixe.has(faraLimba) && (vazute.get(faraLimba) ?? 0) < Date.now();
+  // trimite un document gol, desenat abia de JavaScript. Se verifică orice cerere,
+  // și cele ale aplicației din browser: ajunsă la pagină, fiecare adresă inventată
+  // ar scrie pe disc (.next/server/route-cache), iar antetele le alege oricine.
+  const deVerificat = inRegistru && !caiFixe.has(faraLimba) && (vazute.get(cheie) ?? 0) < Date.now();
   let inexistenta = false;
   // o pagină statică ar pierde parametrii, iar în afara registrului nu e nicio pagină
   if (trebuieMutata || areParametri || !inRegistru || deVerificat) {
-    const raspuns = await intreaba(cheieCale(faraLimba), request.nextUrl, deVerificat);
-    if (deVerificat && raspuns?.exista) vazute.set(faraLimba, Date.now() + TINUTE_MS);
+    const raspuns = await intreaba(cheieCale(faraLimba), request.nextUrl, deVerificat, limba);
+    if (deVerificat && raspuns?.exista) vazute.set(cheie, Date.now() + TINUTE_MS);
     inexistenta = raspuns?.exista === false;
     // o pagină care există câștigă în fața tabelei numai când cererea e curată
     const destinatie = trebuieMutata || areParametri || !inRegistru || inexistenta ? raspuns?.catre : null;
     if (destinatie) {
-      const tinta = new URL(destinatie, origine ?? request.nextUrl);
+      const tinta = new URL(localizeaza(destinatie, limba), origine ?? request.nextUrl);
       if (!tinta.search) tinta.search = request.nextUrl.search;
       // fără no-cache, o adresă schimbată și apoi readusă ar da buclă în browser
       return NextResponse.redirect(tinta, { status: 308, headers: { "cache-control": "no-cache" } });
@@ -183,7 +187,8 @@ async function ruteaza(request: NextRequest) {
   if (trebuieMutata) return muta(request, curata, origine);
 
   const url = request.nextUrl.clone();
-  if (inexistenta || areSlugInvalid(faraLimba)) {
+  // pagina de componente este internă și nu e tradusă
+  if (inexistenta || areSlugInvalid(faraLimba) || (areLimba && faraLimba === rute.designSystem.cale)) {
     url.pathname = CALE_INEXISTENTA;
     return NextResponse.rewrite(url);
   }

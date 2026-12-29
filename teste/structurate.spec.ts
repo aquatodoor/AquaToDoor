@@ -36,7 +36,7 @@ const exemplu: ProdusStructurat = {
 const completa = {
   ...site,
   brand: { nume: "Brand de probă" },
-  contact: { telefon: "+373 00 000 000", email: "contact@exemplu.test", program: "", adresaPunctLucru: "Strada de probă 1" },
+  contact: { telefon: "+373 00 000 000", email: "contact@exemplu.test", program: "", adresaPunctLucru: "Strada de probă 1", coordonate: "47.0100, 28.8600" },
   retele: { ...site.retele, facebook: "https://exemplu.test/pagina", instagram: "" },
   juridic: { denumire: "Firma de probă SRL", idno: "0000000000000", adresa: "Strada de probă 2", codTva: "" },
 };
@@ -68,7 +68,11 @@ test("datele necompletate ale firmei nu se publică", () => {
   });
   // codul TVA lăsat gol nu apare
   expect(toata).not.toHaveProperty("vatID");
-  expect(afacereLocala(completa)).toMatchObject({ "@type": "Store", address: { streetAddress: "Strada de probă 1" } });
+  expect(afacereLocala(completa)).toMatchObject({
+    "@type": "Store",
+    address: { streetAddress: "Strada de probă 1" },
+    geo: { latitude: 47.01, longitude: 28.86 },
+  });
   expect(afacereLocala({ ...completa, contact: { ...completa.contact, adresaPunctLucru: "" } })).toBeNull();
 });
 

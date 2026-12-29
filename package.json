@@ -19,6 +19,8 @@
     "db:dev": "node scripts/db-dev.mts",
     "db:push": "node scripts/db-push.mts",
     "db:seed": "node scripts/db-seed.mts",
+    "db:backup": "node scripts/db-backup.mts",
+    "articole:ciorne": "node scripts/articole-ciorne.mts",
     "panou:admin": "node scripts/panou-admin.mts",
     "postinstall": "prisma generate"
   },

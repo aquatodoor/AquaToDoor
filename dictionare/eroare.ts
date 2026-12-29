@@ -9,3 +9,11 @@ export const eroare = {
   acasa: "Prima pagină",
   panou: "Începutul panoului",
 };
+
+export const eroareRu: typeof eroare = {
+  titlu: "Страница не загружается",
+  text: "Сейчас не удалось прочитать данные. Попробуйте ещё раз через несколько минут.",
+  reia: "Попробовать ещё раз",
+  acasa: "Главная страница",
+  panou: eroare.panou,
+};

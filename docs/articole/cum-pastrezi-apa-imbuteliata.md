@@ -53,12 +53,11 @@ Verifică întâi ce formate de recipient acceptă aparatul.
 
 - în interior, pe o suprafață dreaptă, într-un loc aerisit și uscat;
 - nu în soare și la cel puțin 20 cm de un calorifer sau alt încălzitor;
-- nu lângă toaletă și nu pe coridoare de evacuare.
+- nu lângă toaletă și nu pe coridoare sau scări de evacuare.
 
 **Când schimbi recipientul**
 
-- spală-te pe mâini;
-- scoate sigiliul de pe recipientul nou;
+- dezlipește sigiliul de pe recipientul nou;
 - verifică să fie curată zona în care intră recipientul în aparat;
 - golește și curăță tăvița de picurare și șterge robinetele.
 

@@ -7,10 +7,11 @@
  * Pe o pagină care începe cu scena de sus, antetul stă în cerul ei, fără fond
  * (app/globals.css).
  */
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
 import { Suspense, useId } from "react";
 import { BucatiCos, TotalCos } from "@/componente/magazin/CosValori";
 import { categoriiCuPret, type CategorieMeniu } from "@/componente/magazin/ListaCategorii";
+import { SelectorLimba } from "@/componente/magazin/SelectorLimba";
 import { LegaturaAcasa } from "@/componente/magazin/Sigla";
 import { StareNavigare } from "@/componente/magazin/StareNavigare";
 import { Fotografie } from "@/componente/magazin/Vitrina";
@@ -19,7 +20,7 @@ import { Iconita } from "@/componente/ui/Iconita";
 import { rute } from "@/config/rute";
 import { getDictionar } from "@/dictionare";
 import type { Dictionar } from "@/dictionare/ro";
-import { pragLivrare } from "@/lib/date/zone";
+import { pragLivrare } from "@/lib/date/in-limba";
 import { contacte } from "@/lib/contacte";
 import { cx } from "@/lib/cx";
 import { formatLei } from "@/lib/preturi/format";
@@ -74,13 +75,15 @@ function BaraSus({ dict, prag }: { dict: Dictionar; prag: Prag }) {
           .replace("{suma}", formatLei(prag.suma));
   return (
     <div data-bara-sus className="relative z-30 bg-adanc text-suprafata">
-      <div className="cadru flex min-h-9 flex-wrap items-center justify-center gap-x-8 py-1.5 text-center text-xs sm:text-sm md:justify-between">
+      <div className="cadru relative flex min-h-11 flex-wrap items-center justify-center gap-x-8 py-1.5 text-center text-xs max-md:pr-26 sm:text-sm md:min-h-9 md:justify-between">
         {/* iconița stă în rândul de text: la un mesaj lung nu rămâne singură în margine */}
         <p className="text-balance">
           <Iconita nume={prag ? "camion" : "info"} className={iconitaBara} />
           {mesaj}
           {prag?.esteTest && ` (${t.deTest})`}
         </p>
+        {/* pe telefon stă în dreapta, fără să înalțe bara cu un rând */}
+        <SelectorLimba className="-my-2 max-md:absolute max-md:top-1/2 max-md:right-2 max-md:my-0 max-md:-translate-y-1/2 [&_a:hover]:text-spuma" />
         {program && (
           <p className="text-balance">
             <Iconita nume="ceas" className={iconitaBara} />
@@ -101,6 +104,7 @@ function CosAntet({ dict, className }: { dict: Dictionar; className?: string }) 
       href={rute.cos.cale}
       data-nav
       data-cos
+      data-deschide-cos
       className={cx(
         "relative inline-flex min-h-11 items-center gap-2 rounded-control border bg-suprafata px-3 text-sm font-bold whitespace-nowrap tabular-nums hover:bg-spuma active:bg-apa-lumina",
         className,
@@ -132,7 +136,7 @@ function MeniuProduse({ dict, categorii }: { dict: Dictionar; categorii: Categor
           aria-label={t.categorii}
           className="group/buton grid size-11 cursor-pointer list-none place-items-center outline-hidden [&::-webkit-details-marker]:hidden"
         >
-          <span className="grid size-7 place-items-center rounded-full group-hover/buton:bg-spuma group-focus-visible/buton:outline-2 group-focus-visible/buton:outline-primary group-focus-visible/buton:outline-solid">
+          <span className="grid size-7 -translate-x-1.5 place-items-center rounded-full group-hover/buton:bg-spuma group-focus-visible/buton:outline-2 group-focus-visible/buton:outline-primary group-focus-visible/buton:outline-solid">
             <Iconita nume="chevron-jos" className="size-4 transition-transform duration-200 group-open:rotate-180" />
           </span>
         </summary>
@@ -219,6 +223,7 @@ function MeniuMobil({ id, dict, categorii }: { id: string; dict: Dictionar; cate
               </li>
             ))}
           </ul>
+          <SelectorLimba className="pt-1" />
           <ul className="flex flex-wrap gap-x-6 pt-1 text-sm">
             {(["despre", "intrebari"] as const).map((ruta) => (
               <li key={ruta}>
@@ -292,7 +297,7 @@ export async function BaraJos({ dict: primit }: { dict?: Dictionar }) {
           )}
         </li>
         <li>
-          <Link href={rute.cos.cale} data-nav className={cx(element, "bg-accent text-ink active:bg-accent-apasat")}>
+          <Link href={rute.cos.cale} data-nav data-deschide-cos className={cx(element, "bg-accent text-ink active:bg-accent-apasat")}>
             <Iconita nume="cos" />
             <span className="tabular-nums" aria-hidden>
               <TotalCos sablon={`${t.cos} · {suma} ${dict.componente.moneda}`} />
@@ -353,6 +358,8 @@ function Vedere({ redus, dict, categorii, prag }: PropVedere) {
               <span className="sr-only xl:not-sr-only">{telefon.text}</span>
             </a>
           )}
+          {/* pe telefon nu încape lângă siglă: stă sub antet */}
+          {redus && <SelectorLimba className="max-sm:hidden" />}
           {/* sub ecranul lat fără ramă: bara de jos e butonul de coș mai vizibil */}
           <CosAntet dict={dict} className={redus ? undefined : "max-lg:border-transparent max-lg:bg-transparent"} />
           {!redus && (
@@ -368,6 +375,11 @@ function Vedere({ redus, dict, categorii, prag }: PropVedere) {
           )}
         </div>
       </header>
+      {redus && (
+        <div className="cadru flex justify-end sm:hidden">
+          <SelectorLimba />
+        </div>
+      )}
       {!redus && <MeniuMobil id={meniu} dict={dict} categorii={categorii} />}
       {/* citește adresa, deci nu poate ține pe loc restul antetului */}
       <Suspense>

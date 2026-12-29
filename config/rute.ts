@@ -79,6 +79,7 @@ export const fisiereFaraLimba = [
   "/manifest.webmanifest",
   "/sitemap.xml",
   "/robots.txt",
+  "/blog/rss.xml",
 ];
 
 /** Secțiunile panoului cu formular generat din lib/panou/entitati.ts. */
@@ -101,4 +102,4 @@ export const sectiuniGenerice = [
 ] as const;
 
 /** Tot ce există imediat sub /panou. Proxy trimite restul la 404. */
-export const sectiuniPanou: readonly string[] = ["intrare", "cont", "comenzi", "utilizatori", "setari", "jurnal", ...sectiuniGenerice];
+export const sectiuniPanou: readonly string[] = ["intrare", "cont", "comenzi", "raport", "utilizatori", "setari", "jurnal", ...sectiuniGenerice];

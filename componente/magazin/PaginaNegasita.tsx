@@ -3,7 +3,7 @@
  * (căutare și categorii).
  */
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
 import { fotografii } from "@/componente/grafica/fotografii";
 import { FormCautare } from "@/componente/magazin/FormCautare";
 import { ListaCategorii } from "@/componente/magazin/ListaCategorii";
@@ -20,7 +20,7 @@ export function PaginaNegasita({ dict }: { dict: Dictionar }) {
   return (
     <div className="space-y-12 lg:space-y-20">
       <div className="grid items-center gap-8 md:grid-cols-12">
-        <div className="space-y-8 md:col-span-7 lg:col-span-6">
+        <div className="space-y-8 md:col-span-7">
           <div className="space-y-4">
             <p className="text-sm font-bold tracking-[0.14em] text-primary uppercase">{t.cod}</p>
             <h1 className="text-4xl text-balance sm:text-5xl">{t.titlu}</h1>

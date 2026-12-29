@@ -2,6 +2,8 @@
  * Parcurge toate rutele indexabile ale unui site pornit și verifică: cod 200
  * fără redirect, un singur H1, titlu și descriere unice, canonical corect, fără
  * `noindex`, ierarhia titlurilor, reperele paginii și imaginea de distribuire.
+ * Apoi cere o dată fiecare link intern (și cu parametri), imagine și ancoră din
+ * pagini, ca să nu rămână nimic rupt. Legăturile externe nu se deschid.
  * Pagina se citește cu JavaScript oprit, deci exact ce trimite serverul.
  *
  * Antetul `X-Robots-Tag` trebuie să se potrivească cu mediul: pe domeniul
@@ -24,6 +26,10 @@ if (!baza) {
 const productie = argumente.includes("--productie") || new URL(baza).hostname === site.domeniu.principal;
 
 const principal = `https://${site.domeniu.principal}`;
+/** Un link absolut spre unul dintre acestea este tot intern. */
+const proprii = [site.domeniu.principal, ...site.domeniu.secundare].flatMap((d) =>
+  ["https://", "http://"].flatMap((p) => [`${p}${d}`, `${p}www.${d}`]),
+);
 const absolut = (cale: string) => principal + (cale === "/" ? "" : cale);
 /** Adresa de pe domeniul principal, cerută de la serverul verificat. */
 const local = (adresa: string) => {
@@ -61,12 +67,15 @@ const vazute = new Set(deVizitat);
 const titluri = new Map<string, string>();
 const descrieri = new Map<string, string>();
 const rezumat: { cale: string; titlu: number; descriere: number }[] = [];
+/** Ținta fiecărui link intern sau imagine, cu prima pagină care o folosește. */
+const tinte = new Map<string, string>();
+const faraIndex: string[] = [];
 
 for (let i = 0; i < deVizitat.length; i++) {
   const cale = deVizitat[i];
   const raspuns = await pagina.goto(local(cale));
   const cod = raspuns?.status() ?? 0;
-  const date = await pagina.evaluate(() => {
+  const date = await pagina.evaluate((proprii) => {
     const continut = (selector: string, atribut = "content") => document.querySelector(selector)?.getAttribute(atribut) ?? "";
     return {
       titlu: document.title,
@@ -78,9 +87,16 @@ for (let i = 0; i < deVizitat.length; i++) {
       twitter: continut('meta[name="twitter:card"]'),
       niveluri: [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")].map((t) => Number(t.tagName[1])),
       repere: ["header", "nav", "main", "footer"].filter((r) => !document.querySelector(r)),
-      legaturi: [...document.querySelectorAll("a[href^='/']")].map((a) => a.getAttribute("href")!),
+      // și cele absolute spre domeniul propriu (inclusiv cele secundare)
+      legaturi: [...document.querySelectorAll("a[href]")]
+        .map((a) => a.getAttribute("href")!)
+        .filter((h) => h.startsWith("/") || proprii.some((d) => h === d || h.startsWith(`${d}/`) || h.startsWith(`${d}?`))),
+      imagini: [...document.querySelectorAll("img[src^='/']")].map((i) => i.getAttribute("src")!),
+      ancore: [...document.querySelectorAll("a[href^='#']")]
+        .map((a) => a.getAttribute("href")!.slice(1))
+        .filter((id) => !id || !document.getElementById(decodeURIComponent(id))),
     };
-  });
+  }, proprii);
   const gresit = (mesaj: string) => erori.push(`${cale}: ${mesaj}`);
   const inSitemap = dinSitemap.has(cale);
   const neindexabila = date.robots.includes("noindex");
@@ -89,6 +105,14 @@ for (let i = 0; i < deVizitat.length; i++) {
     gresit(`cod ${cod}`);
     continue;
   }
+  for (const adresa of [...date.legaturi, ...date.imagini]) {
+    const tinta = new URL(adresa, principal);
+    // alt domeniu propriu sau http: trimite printr-un redirect, deci linkul e scris greșit
+    if (tinta.origin !== principal && proprii.includes(tinta.origin)) erori.push(`${cale}: link spre ${adresa}, nu spre ${principal}`);
+    if (tinta.origin !== principal || /^\/(panou|api)(\/|$)/.test(tinta.pathname)) continue;
+    if (!tinte.has(tinta.pathname + tinta.search)) tinte.set(tinta.pathname + tinta.search, cale);
+  }
+  for (const id of date.ancore) gresit(`ancora #${id} nu duce nicăieri`);
   for (const legatura of date.legaturi) {
     const tinta = new URL(legatura, principal);
     if (tinta.origin !== principal || tinta.search || /^\/(panou|api|media|og)(\/|$)/.test(tinta.pathname)) continue;
@@ -98,6 +122,7 @@ for (let i = 0; i < deVizitat.length; i++) {
     }
   }
   if (neindexabila) {
+    faraIndex.push(cale);
     if (inSitemap) gresit("este în sitemap, dar are noindex");
     continue;
   }
@@ -147,6 +172,11 @@ for (const adresa of citeste("image:loc")) {
   if (imagine.status() !== 200) erori.push(`sitemap: imaginea ${adresa} are codul ${imagine.status()}`);
 }
 
+for (const [tinta, pagina] of tinte) {
+  const raspuns = await cere.get(local(tinta));
+  if (raspuns.status() >= 400) erori.push(`${pagina}: link rupt ${tinta} (cod ${raspuns.status()})`);
+}
+
 await browser.close();
 
 console.log(
@@ -156,6 +186,8 @@ console.log(
 );
 console.log("titlu  descriere  cale");
 for (const r of rezumat) console.log(`${String(r.titlu).padStart(5)}  ${String(r.descriere).padStart(9)}  ${r.cale}`);
+console.log(`\nLinkuri interne și imagini verificate: ${tinte.size}.`);
+if (faraIndex.length) console.log(`Pagini cu noindex (de confirmat că așa trebuie): ${faraIndex.join(", ")}`);
 if (atentionari.length) {
   console.warn(`\nDe scurtat sau de completat (${atentionari.length}):`);
   for (const a of atentionari) console.warn(`  - ${a}`);

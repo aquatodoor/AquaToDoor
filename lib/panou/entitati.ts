@@ -65,6 +65,16 @@ const intrebari: Camp = {
   ],
 };
 
+/**
+ * Traducerea în rusă. Apare pe /ru numai publicată și cu câmpurile completate
+ * (lib/date/traducere.ts); ce lipsește nu se înlocuiește cu textul românesc.
+ */
+const inRusa = (campuri: Camp[]): SectiuneFormular => ({
+  titlu: t.rusa.titlu,
+  ajutor: t.rusa.ajutor,
+  campuri: [{ tip: "grup", nume: "ru", eticheta: t.rusa.titlu, campuri: [bifa("publicat", t.rusa.publicat), ...campuri] }],
+});
+
 const alegereProdus = (extra: Partial<Camp> = {}): Camp =>
   ({ tip: "alegere", nume: "produsId", eticheta: t.produs.produs, optiuni: "produse", obligatoriu: true, scurt: true, ...extra }) as Camp;
 
@@ -188,6 +198,12 @@ export const entitati: Record<IdSectiune, Entitate> = {
         titlu: t.sectiuniFormular.legaturi,
         campuri: [{ tip: "alegeri", nume: "asociateIds", eticheta: t.produs.asociate, optiuni: "produse" }, ordine],
       },
+      inRusa([
+        text("nume", t.rusa.nume),
+        lung("rezumat", t.rusa.rezumat, { randuri: 2 } as Partial<Camp>),
+        lung("continut", t.rusa.descriere, { randuri: 6 } as Partial<Camp>),
+        intrebari,
+      ]),
       seo("/produs/"),
     ],
   },
@@ -211,6 +227,12 @@ export const entitati: Record<IdSectiune, Entitate> = {
           { tip: "imagine", nume: "imagine", eticheta: t.campuri.imagine, dosar: "continut" },
         ],
       },
+      inRusa([
+        text("nume", t.rusa.nume),
+        lung("rezumat", t.rusa.introducere, { randuri: 3 } as Partial<Camp>),
+        lung("continut", t.rusa.textJos, { randuri: 6 } as Partial<Camp>),
+        intrebari,
+      ]),
       seo("/produse/", "nume", "introducere"),
     ],
   },
@@ -265,6 +287,12 @@ export const entitati: Record<IdSectiune, Entitate> = {
           ordine,
         ],
       },
+      inRusa([
+        text("nume", t.rusa.nume),
+        lung("rezumat", t.rusa.rezumat, { randuri: 2 } as Partial<Camp>),
+        lung("continut", t.rusa.continut, { randuri: 6 } as Partial<Camp>),
+        lung("conditii", t.rusa.conditii, { randuri: 3 } as Partial<Camp>),
+      ]),
       seo("/oferte/"),
     ],
   },
@@ -291,8 +319,8 @@ export const entitati: Record<IdSectiune, Entitate> = {
       {
         titlu: t.sectiuniFormular.imagini,
         campuri: [
-          { tip: "imagine", nume: "imagineDesktop", eticheta: t.banner.imagineDesktop, dosar: "bannere", obligatoriu: true },
-          { tip: "imagine", nume: "imagineMobil", eticheta: t.banner.imagineMobil, dosar: "bannere", obligatoriu: true },
+          { tip: "imagine", nume: "imagineDesktop", eticheta: t.banner.imagineDesktop, ajutor: t.banner.imagineDesktopAjutor, dosar: "bannere", obligatoriu: true },
+          { tip: "imagine", nume: "imagineMobil", eticheta: t.banner.imagineMobil, ajutor: t.banner.imagineMobilAjutor, dosar: "bannere", obligatoriu: true },
         ],
       },
       {
@@ -302,6 +330,7 @@ export const entitati: Record<IdSectiune, Entitate> = {
           { tip: "dataOra", nume: "seTerminaLa", eticheta: t.banner.seTerminaLa, scurt: true },
         ],
       },
+      inRusa([text("nume", t.rusa.titluBanner), lung("rezumat", t.rusa.textBanner, { randuri: 2 } as Partial<Camp>), text("continut", t.rusa.buton)]),
     ],
   },
 
@@ -329,6 +358,8 @@ export const entitati: Record<IdSectiune, Entitate> = {
           bani("pragGratuit", t.zona.pragGratuit, { ajutor: t.zona.pragAjutor }),
           bani("comandaMinima", t.zona.comandaMinima),
           text("termen", t.zona.termen, { obligatoriu: true, ajutor: t.zona.termenAjutor, scurt: true }),
+          text("numeRu", t.rusa.zonaNume, { scurt: true }),
+          text("termenRu", t.rusa.zonaTermen, { scurt: true }),
           {
             tip: "lista",
             nume: "intervale",
@@ -434,6 +465,11 @@ export const entitati: Record<IdSectiune, Entitate> = {
           { tip: "alegeri", nume: "produseIds", eticheta: t.articol.produse, optiuni: "produse" },
         ],
       },
+      inRusa([
+        text("nume", t.rusa.nume),
+        lung("rezumat", t.rusa.rezumat, { randuri: 2 } as Partial<Camp>),
+        lung("continut", t.rusa.continut, { randuri: 16 } as Partial<Camp>),
+      ]),
       seo("/blog/", "titlu"),
     ],
   },
@@ -450,6 +486,7 @@ export const entitati: Record<IdSectiune, Entitate> = {
           esteTest,
         ],
       },
+      inRusa([text("nume", t.rusa.nume), lung("rezumat", t.rusa.introducere, { randuri: 3 } as Partial<Camp>)]),
       seo("/blog/categorie/", "nume", "introducere"),
     ],
   },
@@ -485,6 +522,7 @@ export const entitati: Record<IdSectiune, Entitate> = {
           esteTest,
         ],
       },
+      inRusa([intrebari]),
       seo("/", "titlu", "titlu"),
     ],
   },

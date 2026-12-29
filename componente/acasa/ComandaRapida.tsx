@@ -3,14 +3,46 @@
  * prețul, prețul pe litru și butonul. Rândurile sunt joase intenționat: pe
  * telefon primul buton trebuie să fie în primele două ecrane.
  */
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
 import { textAdauga, textConfirmare, type ProdusAcasa } from "@/componente/acasa/date";
 import { LegaturaSectiune, TitluSectiune } from "@/componente/acasa/Titlu";
 import { ButonCos } from "@/componente/magazin/ButonCos";
 import { Fotografie } from "@/componente/magazin/Vitrina";
 import { rute } from "@/config/rute";
 import type { Dictionar } from "@/dictionare/ro";
+import { PanaLa } from "@/componente/oferte/PanaLa";
 import { formatLei, formatLitri, pretPeLitru } from "@/lib/preturi/format";
+
+/** Volumul, prețurile și oferta unui produs; `pret` e cel de plată. */
+function Preturi({ p, dict, pret, oferta }: { p: ProdusAcasa; dict: Dictionar; pret: number; oferta?: string | null }) {
+  const t = dict.acasa.rapida;
+  const c = dict.componente;
+  return (
+    <>
+      <p className="text-sm text-ink-slab">
+        {p.unitati > 1 && `${p.unitati} × `}
+        {formatLitri(p.volumMl)} {c.card.litru}
+        <span aria-hidden> · </span>
+        <span className="whitespace-nowrap">
+          {formatLei(pretPeLitru(pret, p.volumMl, p.unitati))} {c.moneda}
+          {c.card.peLitru}
+        </span>
+      </p>
+      <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
+        <span className="font-titlu text-3xl whitespace-nowrap tabular-nums">
+          {formatLei(pret)} <span className="text-lg">{c.moneda}</span>
+        </span>
+        {pret < p.pret && (
+          <s className="whitespace-nowrap text-ink-slab tabular-nums">
+            <span className="sr-only">{t.faraOferta} </span>
+            {formatLei(p.pret)} {c.moneda}
+          </s>
+        )}
+      </p>
+      {oferta && <p className="text-sm font-bold text-succes">{oferta}</p>}
+    </>
+  );
+}
 
 export function ComandaRapida({
   produse,
@@ -23,7 +55,6 @@ export function ComandaRapida({
   dict: Dictionar;
 }) {
   const t = dict.acasa.rapida;
-  const c = dict.componente;
 
   return (
     <section id="comanda-rapida" aria-labelledby="comanda-rapida-titlu" className="bg-suprafata py-10 lg:py-24">
@@ -48,27 +79,9 @@ export function ComandaRapida({
                     {p.nume}
                   </Link>
                 </h3>
-                <p className="text-sm text-ink-slab">
-                  {p.unitati > 1 && `${p.unitati} × `}
-                  {formatLitri(p.volumMl)} {c.card.litru}
-                  <span aria-hidden> · </span>
-                  <span className="whitespace-nowrap">
-                    {formatLei(pretPeLitru(p.pretAcum, p.volumMl, p.unitati))} {c.moneda}
-                    {c.card.peLitru}
-                  </span>
-                </p>
-                <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
-                  <span className="font-titlu text-3xl whitespace-nowrap tabular-nums">
-                    {formatLei(p.pretAcum)} <span className="text-lg">{c.moneda}</span>
-                  </span>
-                  {p.pretAcum < p.pret && (
-                    <s className="whitespace-nowrap text-ink-slab tabular-nums">
-                      <span className="sr-only">{t.faraOferta} </span>
-                      {formatLei(p.pret)} {c.moneda}
-                    </s>
-                  )}
-                </p>
-                {p.oferta && <p className="text-sm font-bold text-succes">{p.oferta}</p>}
+                <PanaLa moment={p.expiraLa} dupa={<Preturi p={p} dict={dict} pret={p.pret} />}>
+                  <Preturi p={p} dict={dict} pret={p.pretAcum} oferta={p.oferta} />
+                </PanaLa>
                 {p.esteTest && <p className="text-xs text-avertizare">{dict.comun.produsDeTest}</p>}
               </div>
               <ButonCos

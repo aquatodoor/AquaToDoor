@@ -6,14 +6,17 @@ import { drept } from "@/lib/roluri";
 import { cereRol } from "@/lib/auth/sesiune";
 import { prisma } from "./client";
 import { Refuz } from "./panou";
+import type { Limba } from "./traducere";
 
 const ID = "general";
 
 /** Ipoteza calculatorului de consum, pentru site. `null` cât timp nu e stabilită în panou. */
-export async function ipotezaConsum() {
+export async function ipotezaConsum(limba: Limba = "ro") {
   "use cache";
   cacheLife("continut");
   cacheTag("tot", "setari");
+  // sursa ipotezei este scrisă în română; o valoare fără sursă nu se afișează
+  if (limba !== "ro") return null;
   const setari = await prisma.setari.findUnique({ where: { id: ID } });
   return setari?.litriPePersoanaPeZi && setari.sursaConsum
     ? { litri: setari.litriPePersoanaPeZi, sursa: setari.sursaConsum }

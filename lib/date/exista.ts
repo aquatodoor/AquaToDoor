@@ -5,6 +5,7 @@ import { getArticol, getCategorieBlog } from "./articole";
 import { getCategorie } from "./categorii";
 import { getOferta } from "./oferte";
 import { getProdus } from "./produse";
+import type { Limba } from "./traducere";
 
 const prefix = (cale: string) => cale.slice(0, cale.indexOf("["));
 
@@ -17,7 +18,7 @@ const citiri = [
   [prefix(rute.articol.cale), getArticol],
 ] as const;
 
-export async function existaPagina(cale: string): Promise<boolean> {
+export async function existaPagina(cale: string, limba: Limba = "ro"): Promise<boolean> {
   const gasit = citiri.find(([inceput]) => cale.startsWith(inceput));
-  return gasit ? Boolean(await gasit[1](cale.slice(gasit[0].length))) : true;
+  return gasit ? Boolean(await gasit[1](cale.slice(gasit[0].length), limba)) : true;
 }

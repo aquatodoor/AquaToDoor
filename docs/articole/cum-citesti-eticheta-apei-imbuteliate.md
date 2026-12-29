@@ -12,18 +12,18 @@ publicatLa: null
 imagine:
   alt: "Eticheta unei sticle de apă cu tabelul de compoziție minerală"
 de_verificat_inainte_de_publicare:
-  - "Textul în vigoare al HG 57/2019 pe legis.md: pragurile au fost confruntate cu proiectul publicat pe old.gov.md și cu Directiva 2009/54/CE, nu cu forma adoptată."
+  - "Pragurile au fost confruntate cu anexa 2 a regulamentului aprobat prin HG 57/2019 (copia de pe storage.mtender.gov.md) și cu Directiva 2009/54/CE. De verificat pe legis.md dacă hotărârea a fost modificată sau abrogată."
 surse:
   - "Directiva 2009/54/CE privind exploatarea și comercializarea apelor minerale naturale (art. 7, art. 9, anexa III): https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=celex%3A32009L0054"
   - "HG nr. 57 din 11 februarie 2019, Regulamentul sanitar privind exploatarea și comercializarea apelor minerale naturale: https://www.legis.md/cautare/getResults?lang=ro&doc_id=112872"
-  - "Proiectul hotărârii de Guvern, care transpune Directiva 2009/54/CE: https://old.gov.md/sites/default/files/document/attachments/intr03_189.pdf"
+  - "Anexa nr. 1 la HG 57/2019, Regulamentul sanitar (copie din sistemul de achiziții publice): https://storage.mtender.gov.md/get/b1429340-b2d5-4db4-b935-9190ce63f0b2-1685948975436"
 ---
 
 # Cum citești eticheta apei îmbuteliate
 
 Caută patru lucruri: **denumirea apei**, **sursa**, **compoziția minerală** și **termenul de valabilitate**. Restul etichetei este în mare parte prezentare.
 
-## 1. Denumirea: ce fel de apă este
+## Denumirea: ce fel de apă este
 
 - **Apă minerală naturală.** O denumire rezervată apelor recunoscute oficial, dintr-un zăcământ subteran protejat, cu o compoziție stabilă. În Republica Moldova exploatarea și vânzarea ei sunt reglementate prin HG nr. 57/2019, care preia regulile europene.
 - **Apă de izvor.** În regulile Uniunii Europene, termenul este rezervat apei destinate consumului în starea ei naturală și îmbuteliate la sursă.
@@ -31,11 +31,11 @@ Caută patru lucruri: **denumirea apei**, **sursa**, **compoziția minerală** �
 
 „Minerală” nu înseamnă neapărat cu gaz. Gazul se indică separat: apa poate fi plată, natural carbogazoasă sau cu dioxid de carbon adăugat.
 
-## 2. Sursa
+## Sursa
 
 Pe eticheta unei ape minerale naturale trebuie să apară numele sursei și locul în care este exploatată. Numele comercial de pe față poate fi altul decât numele sursei, așa că citește și textul mic.
 
-## 3. Compoziția minerală
+## Compoziția minerală
 
 Este lista de substanțe dizolvate, în miligrame pe litru (mg/l), conform analizelor. Cele pe care le vei întâlni cel mai des:
 
@@ -71,11 +71,11 @@ Pentru apele minerale naturale, aceste mențiuni se pot folosi numai dacă apa t
 | conține fier | peste 1 mg/l fier bivalent |
 | acidulată | peste 250 mg/l dioxid de carbon liber |
 | conține sodiu | peste 200 mg/l |
-| potrivită pentru un regim sărac în sodiu | sodiu de până la 20 mg/l |
+| potrivită pentru un regim sărac în sodiu | sodiu sub 20 mg/l |
 
 O apă fără nicio mențiune nu este mai slabă. Înseamnă doar că valorile ei nu trec aceste praguri sau că producătorul nu le-a scris.
 
-## 4. Termenul de valabilitate
+## Termenul de valabilitate
 
 Verifică data și citește indicațiile de păstrare ale producătorului. Termenul presupune că sticla este ținută corect: vezi [cum păstrezi apa îmbuteliată](/blog/cum-pastrezi-apa-imbuteliata).
 

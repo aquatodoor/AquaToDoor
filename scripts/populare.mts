@@ -38,7 +38,7 @@ async function populeazaCatalog(db: PrismaClient) {
         tip: p.componente.length ? "PACHET" : "SIMPLU",
         nume: p.nume,
         rezumat: "Produs de test, folosit până la adăugarea produselor reale.",
-        descriere: "Acesta este un produs de test. Nu este de vânzare.",
+        descriere: p.descriere,
         categorieId: categorii.get(p.categorie)!,
         volumMl: p.volumMl,
         unitati: p.unitati,
@@ -155,8 +155,19 @@ async function populeazaConturi(db: PrismaClient) {
   );
 }
 
+/** O bază umplută mai demult: produsele de test aveau toate aceeași descriere. */
+async function descrieriProprii(db: PrismaClient) {
+  for (const p of date.produse) {
+    await db.produs.updateMany({
+      where: { slug: p.slug, esteTest: true, descriere: "Acesta este un produs de test. Nu este de vânzare." },
+      data: { descriere: p.descriere },
+    });
+  }
+}
+
 /** Adaugă datele de test dacă lipsesc; nu atinge un magazin care are deja produse. */
 export async function populeazaTest(db: PrismaClient) {
   if ((await db.produs.count()) === 0) await populeazaCatalog(db);
+  else await descrieriProprii(db);
   await populeazaConturi(db);
 }

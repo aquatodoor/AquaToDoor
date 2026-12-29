@@ -102,8 +102,8 @@ test("editorul nu pornește, nu prelungește și nu retrage o ofertă, nici cu o
   for (const eticheta of ["Publicat pe site", "Începe la (ora Chișinăului)", "Se termină la", "Retrasă definitiv", "Reducerea (%)"]) {
     await expect(page.getByLabel(eticheta), eticheta).toBeDisabled();
   }
-  await hidratat(page.getByLabel("Rezumat"));
-  await page.getByLabel("Rezumat").fill("Text schimbat de editor.");
+  await hidratat(page.getByLabel("Rezumat").first());
+  await page.getByLabel("Rezumat").first().fill("Text schimbat de editor.");
   await salveazaCu(page, fals);
 
   const dupa = await citeste();
@@ -117,8 +117,8 @@ test("editorul nu pornește, nu prelungește și nu retrage o ofertă, nici cu o
   for (const eticheta of [/^Tip/, /^Volumul unei sticle/, /^Sticle în bax/, /^Preț \(lei\)/]) {
     await expect(page.getByLabel(eticheta), String(eticheta)).toBeDisabled();
   }
-  await hidratat(page.getByLabel("Rezumat"));
-  await page.getByLabel("Rezumat").fill("Text schimbat de editor.");
+  await hidratat(page.getByLabel("Rezumat").first());
+  await page.getByLabel("Rezumat").first().fill("Text schimbat de editor.");
   await salveazaCu(page, { volumMl: "500", unitati: "12", tip: "PACHET", pret: "1" });
   const produsDupa = await db.produs.findUniqueOrThrow({ where: { id: p.id } });
   expect(produsDupa.rezumat).toBe("Text schimbat de editor.");
@@ -128,8 +128,8 @@ test("editorul nu pornește, nu prelungește și nu retrage o ofertă, nici cu o
   await page.context().clearCookies();
   await intraCa(page, "admin");
   await page.goto(`/panou/oferte/${o.id}`);
-  await hidratat(page.getByLabel("Rezumat"));
-  await page.getByLabel("Rezumat").fill("Text schimbat de administrator.");
+  await hidratat(page.getByLabel("Rezumat").first());
+  await page.getByLabel("Rezumat").first().fill("Text schimbat de administrator.");
   await salveazaCu(page, { ...fals, retrasa: false });
   const alAdministratorului = await citeste();
   expect([alAdministratorului.publicat, alAdministratorului.valoare]).toEqual([true, 90]);
@@ -343,6 +343,37 @@ test("prețul zero și reducerea cât prețul sunt refuzate", async ({ page }) =
   expect(calcul.total).toBe(5000);
 });
 
+test("ofertele de grup pe același produs dau varianta cea mai ieftină, în orice ordine", () => {
+  const produs = { id: "a", pret: 5000, garantie: 0, reduceriCantitate: [] };
+  const oferta = (id: string, tip: "PRET_PACHET" | "CUMPERI_X_PRIMESTI_Y" | "PROCENT", valoare: number, bucati = 1) => ({
+    id,
+    nume: id,
+    tip,
+    valoare,
+    cumperi: 2,
+    primesti: 1,
+    produseIds: Array<string>(bucati).fill("a"),
+  });
+  const platit = (cantitate: number, oferte: ReturnType<typeof oferta>[]) =>
+    [oferte, [...oferte].reverse()].map((lista) => {
+      const c = calculeazaCos({ linii: [{ produsId: "a", cantitate }], produse: new Map([["a", produs]]), oferte: lista });
+      return c.total;
+    });
+
+  const doiLa90 = oferta("doi", "PRET_PACHET", 9000, 2);
+  const treiLa120 = oferta("trei", "PRET_PACHET", 12000, 3);
+  const doiPlusUnu = oferta("gratis", "CUMPERI_X_PRIMESTI_Y", 0);
+  const treiLa90 = oferta("ieftin", "PRET_PACHET", 9000, 3);
+  expect(platit(3, [doiLa90, treiLa120])).toEqual([12000, 12000]);
+  expect(platit(3, [doiPlusUnu, treiLa90])).toEqual([9000, 9000]);
+  // ambele se iau în același coș: fiecare cu prețul din pagina ei
+  expect(platit(5, [doiPlusUnu, doiLa90])).toEqual([19000, 19000]);
+  // bucata rămasă în afara seriei păstrează reducerea ei
+  expect(platit(4, [doiPlusUnu, oferta("zece", "PROCENT", 10)])).toEqual([14500, 14500]);
+  // la cantitatea maximă a coșului căutarea rămâne exactă
+  expect(platit(999, [doiLa90, treiLa120, doiPlusUnu])).toEqual([3_330_000, 3_330_000]);
+});
+
 /** O reducere în lei pe bucată, publicată. */
 async function reducereFixa(produsId: string, lei: number, extra: { incepeLa?: Date; seTerminaLa?: Date; retrasaLa?: Date } = {}) {
   const o = await oferta(produsId);
@@ -371,7 +402,7 @@ test("o ofertă încheiată sau retrasă nu oprește ieftinirea", async ({ page 
 
   // oferta veche, cu reducerea acum peste preț, se mai poate corecta la texte
   await page.goto(`/panou/oferte/${oferte[0].id}`);
-  await page.getByLabel("Rezumat").fill("Încheiată, cu textul corectat.");
+  await page.getByLabel("Rezumat").first().fill("Încheiată, cu textul corectat.");
   await page.getByRole("button", { name: "Salvează" }).click();
   await expect(page.getByText("Modificările au fost salvate").first()).toBeVisible();
   await db.oferta.deleteMany({ where: { id: { in: oferte.map((o) => o.id) } } });

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
 import { Breadcrumb } from "@/componente/ui/Breadcrumb";
 import { rute } from "@/config/rute";
 import type { Dictionar } from "@/dictionare/ro";

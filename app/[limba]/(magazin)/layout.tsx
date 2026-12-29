@@ -1,3 +1,5 @@
+import { CosSertar } from "@/componente/cos/CosSertar";
+import { texteCos } from "@/componente/cos/texte";
 import { Antet, BaraJos } from "@/componente/magazin/Antet";
 import { Continut } from "@/componente/magazin/Continut";
 import { Subsol } from "@/componente/magazin/Subsol";
@@ -12,6 +14,7 @@ export default async function LayoutVitrina({ children }: LayoutProps<"/[limba]"
       <Continut>{children}</Continut>
       <Subsol />
       <BaraJos />
+      <CosSertar texte={texteCos(dict)} />
     </FurnizorToast>
   );
 }

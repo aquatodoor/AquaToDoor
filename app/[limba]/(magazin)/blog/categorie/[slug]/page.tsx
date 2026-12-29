@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { PaginaSchelet, urmaDe } from "@/componente/magazin/PaginaSchelet";
+import { cuArticole, FaraArticole, fotografieTema, ListaArticole, TemeBlog } from "@/componente/blog/Articole";
+import { CapBlog } from "@/componente/blog/CapBlog";
+import { urmaDe } from "@/componente/magazin/PaginaSchelet";
 import { DateStructurate } from "@/componente/seo/DateStructurate";
 import { rute } from "@/config/rute";
 import { getDictionar } from "@/dictionare";
-import { getCategorieBlog, listaArticole, listaCategoriiBlog } from "@/lib/date/articole";
+import { getCategorieBlog, listaArticole, listaCategoriiBlog } from "@/lib/date/in-limba";
 import { parametriSlug } from "@/lib/date/parametri";
 import { getRedirect } from "@/lib/date/redirecturi";
 import { paginaColectie } from "@/lib/seo/date-structurate";
@@ -39,26 +41,24 @@ export default async function CategorieBlog({
     notFound();
   }
 
-  const [dict, articole] = await Promise.all([getDictionar(), listaArticole(slug)]);
+  const [dict, categorii, toate] = await Promise.all([getDictionar(), listaCategoriiBlog(), listaArticole()]);
+  const articole = toate.filter((a) => a.categorie.slug === slug);
   return (
-    <PaginaSchelet
-      urma={{
-        ...urmaDe(dict, { nume: dict.navigare.blog, href: rute.blog.cale }, { nume: categorie.nume }),
-        structurat: !categorie.esteTest,
-      }}
-      titlu={categorie.nume}
-      text={dict.comun.paginaInConstructie}
-      grupuri={[
-        {
-          titlu: dict.sectiuni.articole,
-          legaturi: articole.map((a) => ({
-            href: `${rute.blog.cale}/${a.slug}`,
-            text: a.titlu,
-            nota: a.esteTest ? dict.comun.articolDeTest : undefined,
-          })),
-        },
-      ]}
-    >
+    <>
+      {dict.limba === "ro" && <link rel="alternate" type="application/rss+xml" title={dict.blog.rss.titlu} href="/blog/rss.xml" />}
+      <CapBlog
+        urma={{
+          ...urmaDe(dict, { nume: dict.navigare.blog, href: rute.blog.cale }, { nume: categorie.nume }),
+          structurat: !categorie.esteTest,
+        }}
+        titlu={categorie.nume}
+        text={categorie.introducere}
+        imagine={fotografieTema(categorie.slug)}
+      />
+      <div className="cadru space-y-6 py-8 lg:py-14">
+        <TemeBlog dict={dict} categorii={cuArticole(categorii, toate)} curenta={slug} />
+        {articole.length ? <ListaArticole articole={articole} dict={dict} /> : <FaraArticole dict={dict} />}
+      </div>
       {/* o categorie fără articole nu se indexează */}
       <DateStructurate
         noduri={[
@@ -71,6 +71,6 @@ export default async function CategorieBlog({
               }),
         ]}
       />
-    </PaginaSchelet>
+    </>
   );
 }

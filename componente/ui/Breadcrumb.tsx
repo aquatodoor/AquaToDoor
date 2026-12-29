@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
 import { DateStructurate } from "@/componente/seo/DateStructurate";
 import { Iconita } from "@/componente/ui/Iconita";
 import { firimituri } from "@/lib/seo/date-structurate";
@@ -24,7 +24,7 @@ export function Breadcrumb({
             {element.href && i < elemente.length - 1 ? (
               <Link
                 href={element.href}
-                className="inline-flex min-h-11 min-w-11 items-center wrap-anywhere text-ink underline-offset-4 hover:text-primary hover:underline active:text-primary-hover"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center wrap-anywhere text-ink underline-offset-4 hover:text-primary hover:underline active:text-primary-hover"
               >
                 {element.nume}
               </Link>

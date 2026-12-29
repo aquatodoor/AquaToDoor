@@ -16,6 +16,7 @@ export const categorii = [
 export const produse = [
   {
     slug: "produs-de-test-9-litri",
+    descriere: "Text de probă pentru bidonul de 9 litri. Produsul nu este de vânzare.",
     nume: "Produs de test, 9 litri",
     categorie: "apa-9-litri",
     sku: "TEST-9L",
@@ -30,6 +31,7 @@ export const produse = [
   },
   {
     slug: "produs-de-test-sticla-mica",
+    descriere: "Text de probă pentru baxul de sticle mici: douăsprezece sticle de o jumătate de litru. Nu este de vânzare.",
     nume: "Produs de test, sticlă mică",
     categorie: "sticle-mici",
     sku: "TEST-05L",
@@ -44,6 +46,7 @@ export const produse = [
   },
   {
     slug: "produs-de-test-pachet",
+    descriere: "Text de probă pentru pachetul cu două bidoane. Nu se poate comanda.",
     nume: "Produs de test, pachet",
     categorie: "pachete",
     sku: "TEST-PACHET",

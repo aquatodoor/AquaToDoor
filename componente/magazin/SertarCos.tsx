@@ -5,14 +5,16 @@
  * focusul revine la butonul care l-a deschis. După ștergerea unei linii focusul
  * trece la linia următoare. Mesajele toast se mută în sertar cât e deschis,
  * altfel ar sta sub voal și nu ar putea fi închise: au loc în flux, sub antet,
- * deci nu acoperă nimic. Pe ecrane scunde se derulează tot sertarul. Sumele vin calculate de la server
- * (Task 15); componenta doar le afișează.
+ * deci nu acoperă nimic. Pe ecrane scunde se derulează tot sertarul. Sumele vin
+ * calculate de la server; componenta doar le afișează (legarea de coș este în
+ * componente/cos/CosSertar.tsx).
  */
 import { useContext, useEffect, useId, useRef } from "react";
+import { LiniiCos, type LinieSertar } from "@/componente/cos/LiniiCos";
 import { BaraLivrare, type TexteBaraLivrare } from "@/componente/magazin/BaraLivrare";
 import { Buton } from "@/componente/ui/Buton";
 import { Iconita } from "@/componente/ui/Iconita";
-import { SelectorCantitate, type TexteCantitate } from "@/componente/ui/SelectorCantitate";
+import type { TexteCantitate } from "@/componente/ui/SelectorCantitate";
 import { Incarcare, StareEroare, StareGoala } from "@/componente/ui/Stari";
 import { GazdaToast } from "@/componente/ui/Toast";
 import { formatLei } from "@/lib/preturi/format";
@@ -31,18 +33,12 @@ export type TexteSertar = {
   recomandare: string;
   cantitate: TexteCantitate;
   livrare: TexteBaraLivrare;
+  reducere?: string;
+  garantie?: string;
+  total?: string;
 };
 
-export type LinieSertar = {
-  id: string;
-  nume: string;
-  detalii: string;
-  /** Fotografia produsului, mică. */
-  imagine: React.ReactNode;
-  /** Totalul liniei, în bani. */
-  total: number;
-  cantitate: number;
-};
+export type { LinieSertar };
 
 export function SertarCos({
   deschis,
@@ -50,7 +46,11 @@ export function SertarCos({
   stare = "gata",
   linii,
   subtotal,
+  reducere = 0,
+  garantii = 0,
+  avis,
   pragGratuit,
+  zonaPrag,
   hrefComanda,
   hrefProduse,
   laCantitate,
@@ -63,9 +63,17 @@ export function SertarCos({
   laInchidere: () => void;
   stare?: "gata" | "incarcare" | "eroare";
   linii: LinieSertar[];
+  /** Produsele, cu reducerile scăzute. */
   subtotal: number;
+  reducere?: number;
+  /** Garanția ambalajului returnabil, în plus față de produse. */
+  garantii?: number;
+  /** Ce s-a schimbat în coș față de ce s-a cerut (stoc). */
+  avis?: string;
   /** Lipsește când zona nu are prag de livrare gratuită. */
   pragGratuit?: number;
+  /** Numele zonei, când pragul e numai al ei. */
+  zonaPrag?: string | null;
   hrefComanda: string;
   hrefProduse: string;
   laCantitate: (id: string, cantitate: number) => void;
@@ -179,49 +187,29 @@ export function SertarCos({
 
         {stare === "gata" && !gol && (
           <>
+            {avis && (
+              <p role="status" className="mt-3 rounded-camp bg-fundal-avertizare px-4 py-3 text-sm font-bold">
+                {avis}
+              </p>
+            )}
             {pragGratuit !== undefined && (
               <div className="pt-2 pb-4">
-                <BaraLivrare subtotal={subtotal} prag={pragGratuit} texte={texte.livrare} />
+                <BaraLivrare
+                  subtotal={subtotal}
+                  prag={pragGratuit}
+                  texte={zonaPrag ? { ...texte.livrare, pana: `${zonaPrag}: ${texte.livrare.pana}` } : texte.livrare}
+                />
               </div>
             )}
-            <ul>
-              {linii.map((linie, pozitie) => (
-                <li key={linie.id} data-linie tabIndex={-1} className="flex gap-4 border-b py-4 -outline-offset-2!">
-                  <div className="h-20 w-16 shrink-0 overflow-hidden rounded-camp bg-spuma [&>img]:size-full [&>img]:object-cover">
-                    {linie.imagine}
-                  </div>
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="font-titlu leading-snug">{linie.nume}</p>
-                        <p className="text-sm text-ink-slab">{linie.detalii}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          stearsa.current = { id: linie.id, pozitie };
-                          laStergere(linie.id);
-                        }}
-                        aria-label={`${texte.elimina}: ${linie.nume}`}
-                        className="-mt-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-slab hover:bg-fundal-eroare hover:text-eroare active:scale-90"
-                      >
-                        <Iconita nume="sterge" className="size-4" />
-                      </button>
-                    </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <SelectorCantitate
-                        texte={texte.cantitate}
-                        valoare={linie.cantitate}
-                        laSchimbare={(n) => laCantitate(linie.id, n)}
-                      />
-                      <p className="font-titlu text-lg whitespace-nowrap tabular-nums">
-                        {formatLei(linie.total)} {texte.moneda}
-                      </p>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <LiniiCos
+              linii={linii}
+              texte={texte}
+              laCantitate={laCantitate}
+              laStergere={(id, pozitie) => {
+                stearsa.current = { id, pozitie };
+                laStergere(id);
+              }}
+            />
             {recomandare && (
               <div className="mb-4 space-y-2 rounded-card bg-nisip p-4">
                 <p className="text-sm font-bold">{texte.recomandare}</p>
@@ -233,15 +221,43 @@ export function SertarCos({
       </div>
 
       {stare === "gata" && !gol && (
-        <div className="shrink-0 space-y-3 border-t px-6 py-4">
+        <div className="shrink-0 space-y-2 border-t px-6 py-3 sm:space-y-3 sm:py-4">
+          {(reducere > 0 || garantii > 0) && (
+            <dl className="space-y-1 text-sm tabular-nums">
+              {reducere > 0 && (
+                <div className="flex justify-between gap-4 text-succes">
+                  <dt>{texte.reducere}</dt>
+                  <dd className="whitespace-nowrap">
+                    −{formatLei(reducere)} {texte.moneda}
+                  </dd>
+                </div>
+              )}
+              {garantii > 0 && (
+                <>
+                  <div className="flex justify-between gap-4">
+                    <dt>{texte.subtotal}</dt>
+                    <dd className="whitespace-nowrap">
+                      {formatLei(subtotal)} {texte.moneda}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt>{texte.garantie}</dt>
+                    <dd className="whitespace-nowrap">
+                      {formatLei(garantii)} {texte.moneda}
+                    </dd>
+                  </div>
+                </>
+              )}
+            </dl>
+          )}
           <div className="flex items-baseline justify-between gap-4">
-            <p className="font-bold">{texte.subtotal}</p>
-            <p className="font-titlu text-2xl tabular-nums">
-              {formatLei(subtotal)} {texte.moneda}
+            <p className="font-bold">{garantii > 0 ? texte.total : texte.subtotal}</p>
+            <p data-total className="font-titlu text-2xl tabular-nums">
+              {formatLei(subtotal + garantii)} {texte.moneda}
             </p>
           </div>
-          <p className="text-sm text-ink-slab">{texte.livrareLaComanda}</p>
-          <Buton href={hrefComanda} varianta="cumpara" marime="mare" iconitaDupa="sageata" className="w-full">
+          <p className="text-xs text-ink-slab sm:text-sm">{texte.livrareLaComanda}</p>
+          <Buton href={hrefComanda} varianta="cumpara" marime="mare" iconitaDupa="sageata" className="w-full px-4! text-base! sm:px-8! sm:text-lg!">
             {texte.comanda}
           </Buton>
         </div>

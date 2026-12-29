@@ -1,5 +1,5 @@
 /** Numai recenzii reale, aprobate. Fără ele, secțiunea nu apare. */
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
 import { TitluSectiune } from "@/componente/acasa/Titlu";
 import type { Dictionar } from "@/dictionare/ro";
 import type { listaRecenzii } from "@/lib/date/recenzii";

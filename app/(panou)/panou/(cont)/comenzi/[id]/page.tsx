@@ -61,6 +61,8 @@ export default async function PaginaComanda({ params }: PageProps<"/panou/comenz
               [t.client.telefon, c.telefon],
               [t.client.email, c.email],
               [t.comenzi.firma, c.firma ? `${c.firma.denumire}, IDNO ${c.firma.idno}` : null],
+              [t.companie.codTva, c.firma?.codTva],
+              [t.companie.adresaJuridica, c.firma?.adresaJuridica],
             ])}
           </Caseta>
           <Caseta titlu={t.comenzi.livrare}>

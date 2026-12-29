@@ -6,10 +6,11 @@ import { toString as qr } from "qrcode";
 import { panou as t } from "@/dictionare/panou";
 import { auth } from "@/lib/auth/auth";
 import { PAROLA_MINIMA } from "@/lib/auth/constante";
-import { noteazaEsec, preaMulte, uita } from "@/lib/auth/limita";
+import { noteazaEsec, preaMulte, scade, uita } from "@/lib/auth/limita";
 import { cereUtilizator, contValid } from "@/lib/auth/sesiune";
 import { hex } from "@/lib/culoare";
 import { prisma } from "@/lib/date/client";
+import { adresaClient } from "@/lib/http/adresa";
 
 type Esec = { ok: false; mesaj: string };
 const esec = (mesaj: string): Esec => ({ ok: false, mesaj });
@@ -17,13 +18,12 @@ const esec = (mesaj: string): Esec => ({ ok: false, mesaj });
 export async function intra(email: string, parola: string): Promise<{ ok: true; cod: boolean } | Esec> {
   const adresa = String(email).trim().toLowerCase().slice(0, 200);
   const antete = await headers();
-  const ip = antete.get("x-forwarded-for")?.split(",")[0].trim() || "local";
+  const ip = adresaClient(antete);
   if (preaMulte(`cont:${adresa}`, 8) || preaMulte(`ip:${ip}`, 30)) return esec(t.intrare.preaMulte);
-  const gresit = () => {
-    noteazaEsec(`cont:${adresa}`);
-    noteazaEsec(`ip:${ip}`);
-    return esec(t.intrare.gresit);
-  };
+  // se numără înainte de verificare: cu numărarea după, încercări simultane treceau toate
+  noteazaEsec(`cont:${adresa}`);
+  noteazaEsec(`ip:${ip}`);
+  const gresit = () => esec(t.intrare.gresit);
 
   // un cont dezactivat sau de test în producție primește același răspuns ca o parolă greșită
   const cont = await prisma.user.findUnique({ where: { email: adresa } });
@@ -31,6 +31,7 @@ export async function intra(email: string, parola: string): Promise<{ ok: true; 
   try {
     const raspuns = await auth.api.signInEmail({ body: { email: adresa, password: String(parola) }, headers: antete });
     uita(`cont:${adresa}`);
+    scade(`ip:${ip}`);
     return { ok: true, cod: "twoFactorRedirect" in raspuns && Boolean(raspuns.twoFactorRedirect) };
   } catch (eroare) {
     unstable_rethrow(eroare);

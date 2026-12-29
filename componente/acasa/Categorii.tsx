@@ -2,7 +2,7 @@
  * Categoriile ca un raft: prima mare, celelalte mai mici, toate așezate pe
  * aceeași linie de jos, cu numele sub fotografie.
  */
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
 import { TitluSectiune } from "@/componente/acasa/Titlu";
 import type { CategorieMeniu } from "@/componente/magazin/ListaCategorii";
 import { Fotografie } from "@/componente/magazin/Vitrina";

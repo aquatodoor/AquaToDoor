@@ -49,9 +49,11 @@ export const inexistente = [
   // cu majuscule ar fi întâi redirecționat la litere mici
   "/produs/slug_gresit",
   "/produs/__gol__",
-  "/ru",
-  "/ru/produse",
+  // rusa: numai ce este tradus; datele de test nu au traducere
+  "/ru/design-system",
+  `/ru/${nou()}`,
   "/ru/produs/produs-de-test-9-litri",
+  "/ru/produse/apa-9-litri",
   "/en/produse",
   "/sitemap.xml/cos",
   "/api",

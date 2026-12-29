@@ -10,18 +10,21 @@ export type TexteConfirmare = {
   titlu: string;
   /** Conține `{numar}`, `{nume}` și `{suma}`. */
   text: string;
+  /** Când stocul nu ajunge; `{numar}` e câte sunt acum în coș. */
+  limitatTitlu: string;
+  limitatText: string;
 };
 
 /** Adaugă și anunță; folosit și de calculatorul de consum. */
 export function useAdaugaCuMesaj(confirmare: TexteConfirmare) {
   const arata = useToast();
   return async (slug: string, nume: string, cantitate: number) => {
-    const { total } = await adaugaInCos(slug, cantitate);
+    const { total, limitat, inCos } = await adaugaInCos(slug, cantitate);
     arata({
-      ton: "succes",
-      titlu: confirmare.titlu,
-      text: confirmare.text
-        .replace("{numar}", String(cantitate))
+      ton: limitat ? "info" : "succes",
+      titlu: limitat ? confirmare.limitatTitlu : confirmare.titlu,
+      text: (limitat ? confirmare.limitatText : confirmare.text)
+        .replace("{numar}", String(limitat ? inCos : cantitate))
         .replace("{nume}", () => nume)
         .replace("{suma}", formatLei(total)),
     });

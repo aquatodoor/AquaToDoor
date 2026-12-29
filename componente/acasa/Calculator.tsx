@@ -8,8 +8,10 @@ import Image from "next/image";
 import { useState } from "react";
 import { useAdaugaCuMesaj, type TexteConfirmare } from "@/componente/magazin/ButonCos";
 import { BaraLivrare, type TexteBaraLivrare } from "@/componente/magazin/BaraLivrare";
+import { Alegere } from "@/componente/ui/Alegere";
 import { Buton } from "@/componente/ui/Buton";
 import { SelectorCantitate, type TexteCantitate } from "@/componente/ui/SelectorCantitate";
+import { useCos, useDetaliiCos } from "@/lib/cos/depozit";
 import { MAXIM_BUCATI } from "@/lib/cos/reguli";
 import { formatLei } from "@/lib/preturi/format";
 
@@ -46,38 +48,6 @@ export type TexteCalculator = {
 
 const zecimal = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
 
-/** Butoane radio arătate ca segmente; tastatura și cititoarele le văd ca radio. */
-function Alegere<V extends string | number>({
-  nume,
-  legenda,
-  optiuni,
-  valoare,
-  laAlegere,
-}: {
-  nume: string;
-  legenda: string;
-  optiuni: { valoare: V; text: string }[];
-  valoare: V;
-  laAlegere: (v: V) => void;
-}) {
-  return (
-    <fieldset className="min-w-0">
-      <legend className="mb-2 text-sm font-bold">{legenda}</legend>
-      <div className="flex flex-wrap gap-2">
-        {optiuni.map((o) => (
-          <label
-            key={o.valoare}
-            className="inline-flex min-h-11 min-w-16 cursor-pointer items-center justify-center rounded-control border border-linie-camp bg-suprafata px-4 text-center text-sm font-bold hover:bg-spuma has-checked:border-ink has-checked:bg-ink has-checked:text-suprafata has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
-          >
-            <input type="radio" name={nume} className="sr-only" checked={o.valoare === valoare} onChange={() => laAlegere(o.valoare)} />
-            {o.text}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
 export function Calculator({
   produse,
   ipoteza,
@@ -102,6 +72,10 @@ export function Calculator({
   const [slug, setSlug] = useState(produse[0].slug);
   const [stare, setStare] = useState<"liber" | "lucru" | "adaugat" | "eroare">("liber");
   const adauga = useAdaugaCuMesaj(confirmare);
+  const cos = useCos();
+  const detalii = useDetaliiCos();
+  // ce e deja în coș contează pentru pragul de livrare gratuită
+  const inCos = cos.linii.length ? (detalii.date?.produse ?? cos.total) : 0;
 
   const produs = produse.find((p) => p.slug === slug) ?? produse[0];
   const litri = persoane * peZi * zile;
@@ -194,7 +168,7 @@ export function Calculator({
           </div>
         )}
 
-        {prag !== null && <BaraLivrare subtotal={suma} prag={prag} texte={textePrag} />}
+        {prag !== null && <BaraLivrare subtotal={stare === "adaugat" ? inCos : inCos + suma} prag={prag} texte={textePrag} />}
 
         <div className="mt-auto space-y-2">
           <Buton

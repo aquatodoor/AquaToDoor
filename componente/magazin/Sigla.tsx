@@ -3,7 +3,7 @@
  * domeniul scris cu literele titlurilor. Logo-ul real se pune aici și apare în
  * antet, în meniu și în subsol.
  */
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
 import { rute } from "@/config/rute";
 import { site } from "@/config/site";
 import type { Dictionar } from "@/dictionare/ro";

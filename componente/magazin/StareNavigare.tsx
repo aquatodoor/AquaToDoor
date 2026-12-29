@@ -7,7 +7,9 @@
  * toate legăturile și meniurile merg.
  */
 import { usePathname } from "next/navigation";
+import { useLimba } from "@/componente/magazin/Legatura";
 import { useEffect, useLayoutEffect } from "react";
+import { localizeaza } from "@/lib/seo/limbi";
 
 const panouri = () => document.querySelectorAll<HTMLDetailsElement>("details[data-meniu][open]");
 const foi = () => document.querySelectorAll<HTMLElement>("[data-meniu-mobil]:popover-open");
@@ -19,6 +21,7 @@ function inchideTot() {
 
 export function StareNavigare() {
   const cale = usePathname();
+  const limba = useLimba();
 
   // pagina ascunsă de Next.js (cacheComponents) nu rămâne cu meniul deschis
   useLayoutEffect(() => inchideTot, [cale]);
@@ -26,14 +29,14 @@ export function StareNavigare() {
   useEffect(() => {
     for (const legatura of document.querySelectorAll<HTMLAnchorElement>("a[data-nav]")) {
       const tinta = legatura.getAttribute("href")!;
-      const sectiune = legatura.dataset.sectiune;
+      const sectiune = legatura.dataset.sectiune && localizeaza(legatura.dataset.sectiune, limba);
       // „/” conține tot, deci nu marchează decât pagina principală
-      const inauntru = (tinta !== "/" && cale.startsWith(`${tinta}/`)) || (sectiune && cale.startsWith(`${sectiune}/`));
+      const inauntru = (tinta !== localizeaza("/", limba) && cale.startsWith(`${tinta}/`)) || (sectiune && cale.startsWith(`${sectiune}/`));
       if (cale === tinta) legatura.setAttribute("aria-current", "page");
       else if (inauntru) legatura.setAttribute("aria-current", "true");
       else legatura.removeAttribute("aria-current");
     }
-  }, [cale]);
+  }, [cale, limba]);
 
   useEffect(() => {
     const antete = () => document.querySelectorAll<HTMLElement>("[data-antet]");

@@ -149,6 +149,10 @@ Scurtă și discretă (`ease-apa`), numai pe `transform` și `opacity`: `animate
 - Produsele populare se trag cu degetul pe telefon; categoriile stau ca pe un raft, cu lățimi 5/4/3 și aceeași linie de jos.
 - Pe tabletă în picioare (`tableta:`) fotografia de sus stă jos, la 28rem, ca stropii să nu fie tăiați; la 1024-1279 px produsul e la 30% în `object-position`.
 
+**Pentru companii (`componente/companii/`)**
+- Scena de sus este randarea de birou, fără 3D: stă în dreapta, iese din grilă și se pierde în fond. Fondul secțiunii urmează culorile randării.
+- Calculatorul desenează nivelul apei din stoc pe patru săptămâni (dinți de fierăstrău); reducerile la volum coboară în trepte.
+
 **Lista de produse și categoriile (`componente/catalog/`)**
 - Capul paginii: titlu, introducere, trei cifre din date și randarea care seamănă cu ce e în listă (sau fotografia categoriei din panou). Sub 30rem fotografia lipsește, ca primul produs să fie pe primul ecran.
 - Filtrele și sortarea se aplică în pagină, cu CSS (`lib/catalog.ts`): fără parametri în adresă, fără cereri, și fără JavaScript. Un filtru apare numai dacă are cel puțin două valori. O pagină cu grilă își cere lățimea cu `data-lat`.

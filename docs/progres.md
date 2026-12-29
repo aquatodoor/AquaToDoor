@@ -18,19 +18,19 @@ Decizia proprietarului: fără commit-uri. Se execută toate task-urile, în ord
 | 10 Antet, subsol, navigație | acceptat | 2 | 298 teste trec. Runda 2 cu verificare ușoară |
 | 11 Pagina principală | acceptat | 2 | Verificare ușoară. Coș minim în lib/cos |
 | 12 Lista de produse și categoriile | acceptat | 1 | Verificare ușoară. Textele categoriilor completate |
-| 13 Pagina de produs | neînceput | 0 | |
-| 14 Oferte și bannere | neînceput | 0 | |
-| 15 Coș și comandă | neînceput | 0 | |
-| 16 Pentru companii | neînceput | 0 | |
+| 13 Pagina de produs | acceptat | 2 | Verificare ușoară |
+| 14 Oferte și bannere | acceptat | 2 | Verificare ușoară |
+| 15 Coș și comandă | acceptat | 2 | Verificare completă |
+| 16 Pentru companii | acceptat | 1 | Verificare completă |
 | 17 Anulat (abonament) | anulat | 0 | Proprietarul nu vrea abonament |
-| 18 Contact | neînceput | 0 | |
-| 19 Livrare și returnare | neînceput | 0 | |
-| 20 Pagini legale și consimțământ | neînceput | 0 | Se fac paginile din site, fără documente separate |
-| 21 Blog și plan de conținut | neînceput | 0 | Plan și 3 ciorne gata în docs/ (neverificate). Rămâne blogul din site |
-| 22 Analiză și conversii | neînceput | 0 | |
-| 23 Performanță, accesibilitate, securitate | neînceput | 0 | |
-| 24 Testare și lansare | neînceput | 0 | |
-| 25 Versiunea în rusă | neînceput | 0 | |
+| 18 Contact | acceptat | 1 | Verificare ușoară |
+| 19 Livrare și returnare | acceptat | 1 | Verificare ușoară |
+| 20 Pagini legale și consimțământ | acceptat | 1 | Verificare ușoară. Textele legale: de verificat de jurist |
+| 21 Blog și plan de conținut | acceptat | 1 | Verificare ușoară |
+| 22 Analiză și conversii | acceptat | 1 | Verificare ușoară. Email de coș abandonat neconstruit (cron, chei, acord) |
+| 23 Performanță, accesibilitate, securitate | acceptat | 1 | Verificare completă. Ținte de viteză neatinse parțial, motive în note |
+| 24 Testare și lansare | acceptat | 1 | Cod și documentație acceptate. Lista din docs/lansare.md rămâne blocată de datele proprietarului; lipsește adaptorul R2 |
+| 25 Versiunea în rusă | acceptat | 2 | Verificare ușoară. Traducerile cer revizie nativă |
 | 26 Anulat (lista de după lansare) | anulat | 0 | Proprietarul nu vrea documente în plus |
 
 ## De transmis la task-urile următoare
@@ -79,3 +79,22 @@ Decizia proprietarului: fără commit-uri. Se execută toate task-urile, în ord
 - Task 15: cantitatea din coș de limitat la stoc; /cos e încă schelet; coșul are deja lib/cos/ (curataLinii validează ce e salvat în browser).
 - next.config.ts are allowedDevOrigins cu adresele din rețeaua locală, ca proprietarul să vadă site-ul de pe telefon.
 - Task 13/14: căutarea și pagina de produs arată prețul fără ofertă.
+- Task 23: limita de cereri ia adresa din primul x-forwarded-for, care se poate falsifica; cu limita globală, formularul poate fi blocat pentru toți.
+- Task 23: pagina de produs și cardurile deschise arată prețul redus și după termen, până la reîncărcare; pe /produse la 360 px bannerul compact coboară produsele și jumătatea stângă a fotografiei e goală.
+- Task 15: limită de 999 pe produs după adunarea liniilor în socotesteCos (o cerere falsificată cu 40 de linii x 999 dă RangeError în cauta, lib/preturi/calcul.ts); cererile „Comandă într-un click” nu trimit notificare; garanția de ambalaj în totalul coșului.
+- Task 20: mesajul de pe Telegram conține nume, telefon și localitate; de trecut în politica de confidențialitate.
+- Task 23: fără CAPTCHA, comenzi false pot bloca stocul; limitele sunt în memorie.
+- Task 23: limita globală de 200 de comenzi numără și cererile refuzate; „Reducere la pachet” apare și la „cumperi X, primești Y”.
+- Task 23/24: emailConfigurat() nu ține cont de MEDIU (cu chei reale și MEDIU=test pagina promite un email care nu pleacă); textul de sub câmpul Email se fixează la build; app/(panou)/actiuni.ts:30 scrie în jurnal obiectul de eroare întreg.
+- De raportat la final (feedback Next.js): cu next start în Chromium, a doua navigare sau reîncărcare în aceeași filă lasă preîncărcările RSC neterminate (networkidle nu mai apare); cauza neinvestigată.
+- Task 23: next dev jurnalizează implicit argumentele Server Functions (inclusiv date din formulare), numai local.
+- Task 23: cererea de ofertă corectată (email, persoană, angajați) în 10 minute se pierde ca dublură, iar verificarea nu e atomică; costul orientativ din calculatorul firmelor ignoră „cumperi X, primești Y” peste 99 de bucăți; H1 pe trei rânduri la 1024 px pe /pentru-companii.
+- Task 23: la cererile de retur, emailul corectat și retrimis în 10 minute se pierde ca dublură; ecranul promite confirmarea doar pe baza configurării; în tabelul de zone, la 1440, coloanele se rup pe două rânduri (componente/magazin/TabelZone.tsx).
+- Task 23: banda de consimțământ acoperă la prima vedere „Continuă spre comandă” pe /cos la 768x1024 și „Adaugă în coș” din pagina de produs la 360x640; termenele de păstrare a datelor sunt vagi (jurist).
+- Task 22: GA4 numai după useAcord("analiza"); domeniile în CSP, ștergerea cookie-urilor la retragere, VERSIUNE_ACORD mărit.
+- Task 23: regula IMAGINE din lib/blog/markdown.ts acceptă //alt-domeniu (imagine externă, numai din panou); gol vizibil după „Blog” în firimituri.
+- Task 23: filtrul de date personale din lib/analiza/adresa.ts nu prinde un telefon de 8 cifre fără prefix în utm_* și nici emailul codat de două ori.
+- Task 23, ținte neatinse (mobil, simulat): acasă 79, articol 85 (ținta 90), LCP 3,6-4,3 s (ținta 2,5). Acasă: LCP e fotografia mare, TBT vine din pornirea scenei 3D (variază 71-88). Categorie: LCP e paragraful de introducere. Produs: fotografia principală. Articol de test: fotografia din subsol (lazy), de remăsurat cu un articol real. Cu throttling devtools: 93/98/97/95 și LCP 2,0-2,6 s.
+- Task 24: fetchpriority="high" la fotografia principală de produs; test nestatornic teste/panou.spec.ts:184 (o dată 200 în loc de 308 după redenumire, jurnal .verificare/v23/teste.log); depozitul GitHub e public, de confirmat de proprietar.
+- La final: docs/lansare.md secțiunea 4 pasul 3 nu amintește categoriile; check:seo ignoră linkurile absolute spre domeniul propriu.
+- La final (rusă): 404 din /ru e în română; „леев” fără acord, de dat vorbitorului nativ.

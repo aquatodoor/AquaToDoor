@@ -8,6 +8,7 @@ import { rute, type DefinitieRuta, type IdRuta } from "@/config/rute";
 import { slugPagina } from "@/lib/cai";
 import { urlFisier } from "@/lib/stocare/url";
 import { prisma } from "./client";
+import { articolInLimba, categorieBlogInLimba, categorieInLimba, ofertaInLimba, produsInLimba } from "./traducere";
 
 export type IntrareSitemap = {
   cale: string;
@@ -46,6 +47,13 @@ export async function intrariSitemap(): Promise<IntrareSitemap[]> {
     (o) => !o.retrasaLa && o.incepeLa <= acum && (!o.seTerminaLa || o.seTerminaLa > acum || o.recurenta),
   );
 
+  // aceleași condiții ca ale paginilor (traducere.ts)
+  const tradusCategorii = new Set(categoriiBlog.filter((c) => categorieBlogInLimba(c, "ru")).map((c) => c.id));
+  const rusesti = {
+    produse: new Set(produse.filter((p) => produsInLimba(p, "ru")).map((p) => p.id)),
+    articole: new Set(articole.filter((a) => articolInLimba(a, "ru") && tradusCategorii.has(a.categorieId)).map((a) => a.id)),
+  };
+
   const actualizate = (lista: { actualizatLa: Date }[]) => lista.map((e) => e.actualizatLa);
   const listari: Partial<Record<IdRuta, string | null>> = {
     acasa: ultima(...actualizate([...produse, ...categorii, ...oferte, ...articole])),
@@ -77,26 +85,26 @@ export async function intrariSitemap(): Promise<IntrareSitemap[]> {
         cale: `${rute.produse.cale}/${c.slug}`,
         modificat: ultima(c.actualizatLa, ...actualizate(ale)),
         imagini: imagini(c.imagine?.cheie, ...ale.map((p) => p.imagini[0]?.cheie)),
-        ru: Boolean(c.ru?.publicat),
+        ru: Boolean(categorieInLimba(c, "ru")),
       };
     }),
     ...produse.map((p) => ({
       cale: `/produs/${p.slug}`,
       modificat: ultima(p.actualizatLa),
       imagini: imagini(...p.imagini.map((i) => i.cheie)),
-      ru: Boolean(p.ru?.publicat),
+      ru: rusesti.produse.has(p.id),
     })),
     ...oferte.map((o) => ({
       cale: `${rute.oferte.cale}/${o.slug}`,
       modificat: ultima(o.actualizatLa),
       imagini: imagini(o.imagine?.cheie),
-      ru: Boolean(o.ru?.publicat),
+      ru: Boolean(ofertaInLimba(o, "ru")) && o.produseIds.every((id) => rusesti.produse.has(id)),
     })),
     ...articole.map((a) => ({
       cale: `${rute.blog.cale}/${a.slug}`,
       modificat: ultima(a.actualizatLa),
       imagini: imagini(a.imagine?.cheie),
-      ru: Boolean(a.ru?.publicat),
+      ru: rusesti.articole.has(a.id),
     })),
     ...categoriiBlog.flatMap((c) => {
       const ale = articole.filter((a) => a.categorieId === c.id);
@@ -106,7 +114,7 @@ export async function intrariSitemap(): Promise<IntrareSitemap[]> {
         cale: `${rute.blog.cale}/categorie/${c.slug}`,
         modificat: ultima(...actualizate(ale)),
         imagini: [],
-        ru: Boolean(c.ru?.publicat),
+        ru: Boolean(categorieBlogInLimba(c, "ru")) && ale.some((a) => rusesti.articole.has(a.id)),
       };
     }),
   ];

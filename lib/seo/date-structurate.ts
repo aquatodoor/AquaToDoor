@@ -10,7 +10,7 @@
  * - fără `FAQPage`.
  */
 import { site } from "@/config/site";
-import { completat } from "@/lib/contacte";
+import { completat, punct } from "@/lib/contacte";
 import { faSlug } from "@/lib/slug";
 import { urlFisier } from "@/lib/stocare/url";
 
@@ -91,11 +91,13 @@ export const siteWeb = (s: Site = site): Nod =>
 export function afacereLocala(s: Site = site): Nod | null {
   const strada = completat(s.contact.adresaPunctLucru);
   if (!strada) return null;
+  const loc = punct(s.contact.coordonate);
   return nod("Store", {
     "@id": `${absolut("/")}/#magazin`,
     name: numeFirma(s),
     url: absolut("/contact"),
     address: adresa(strada),
+    geo: loc ? nod("GeoCoordinates", { latitude: loc.lat, longitude: loc.lon }) : undefined,
     telephone: completat(s.contact.telefon),
     email: completat(s.contact.email),
     parentOrganization: organizatieScurta(s),
@@ -159,6 +161,22 @@ export type ReturStructurat = {
   gratuit?: boolean;
   metoda?: "ReturnByMail" | "ReturnInStore" | "ReturnAtKiosk";
 };
+
+/** Localitățile din zonele de livrare care au un cod ISO 3166-2 sigur. */
+const coduriRegiuni: Record<string, string> = { chisinau: "MD-CU", balti: "MD-BA" };
+
+/**
+ * Livrarea de declarat din zonele pe care le arată pagina: numai cele reale și
+ * numai unde toate localitățile au un cod. Un cost fără regiune ar spune că
+ * livrăm așa în toată țara.
+ */
+export function livrareDinZone(zone: { localitati: string[]; cost: number; esteTest: boolean }[]): LivrareStructurata[] {
+  return zone.flatMap((z) => {
+    const coduri = z.localitati.map((l) => coduriRegiuni[faSlug(l)]);
+    if (z.esteTest || !coduri.length || coduri.some((c) => !c)) return [];
+    return [{ cost: z.cost, regiuni: [...new Set(coduri)] }];
+  });
+}
 
 const zile = (interval?: [number, number]) =>
   interval ? nod("QuantitativeValue", { minValue: interval[0], maxValue: interval[1], unitCode: "DAY" }) : undefined;

@@ -346,6 +346,31 @@
     }
   }
 
+  /* cât întrebarea despre cookie-uri e deschisă, ultimul rând și elementul focalizat nu rămân sub ea */
+  :root:has([data-consimtamant]) {
+    scroll-padding-bottom: 18rem;
+  }
+
+  body:has([data-consimtamant]) [data-subsol-sfarsit] {
+    margin-bottom: 12rem;
+  }
+
+  /* pagina de produs: bara de cumpărare stă deasupra barei de jos */
+  @media (width < 64rem) {
+    :root:has([data-cadru-continut] > [data-pagina-produs]:not([style*="display: none"])) {
+      scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+    }
+
+    body:has([data-cadru-continut] > [data-pagina-produs]:not([style*="display: none"])) {
+      [data-subsol-sfarsit] {
+        padding-bottom: calc(8.5rem + env(safe-area-inset-bottom));
+      }
+
+      /* mesajele de jos (de la 40rem) urcă deasupra ambelor bare */
+      --peste-bare: 9rem;
+    }
+  }
+
   /* filtrele listei de produse: pe telefon urcă de jos (popover, fără JavaScript),
      pe ecran lat stau în pagină */
   @media (width < 64rem) {

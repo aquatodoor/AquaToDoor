@@ -5,7 +5,8 @@
  * `imagine` este fotografia 4:5 pe fond deschis; `actiuni`, de regulă
  * <AdaugaInCos>.
  */
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
+import { PanaLa } from "@/componente/oferte/PanaLa";
 import { Disponibilitate, Epuizat, Reducere } from "@/componente/ui/Etichete";
 import { Schelet } from "@/componente/ui/Stari";
 import { cx } from "@/lib/cx";
@@ -24,7 +25,17 @@ export type TexteCardProdus = {
   deTest: string;
 };
 
-export function CardProdus({
+export function CardProdus(proprietati: Parameters<typeof Card>[0] & { /** Când se încheie oferta din `pret`. */ expiraLa?: number | null }) {
+  const { expiraLa, ...card } = proprietati;
+  if (!expiraLa || card.pretVechi === undefined) return <Card {...card} />;
+  return (
+    <PanaLa moment={expiraLa} dupa={<Card {...card} pret={card.pretVechi} pretVechi={undefined} />}>
+      <Card {...card} />
+    </PanaLa>
+  );
+}
+
+function Card({
   nume,
   href,
   volumMl,

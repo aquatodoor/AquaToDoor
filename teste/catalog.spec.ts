@@ -102,7 +102,7 @@ test("dublura cu un produs ascuns spune că pagina lui este ascunsă", async ({ 
     await page.getByLabel("Categorie").selectOption({ label: categorie.nume });
     await page.getByLabel("Volumul unei sticle").fill("9000");
     await page.getByLabel("Preț (lei)").fill("50");
-    await page.getByLabel("Rezumat").fill("Test.");
+    await page.getByLabel("Rezumat").first().fill("Test.");
     await page.getByLabel("Descriere", { exact: false }).first().fill("Test.");
     await page.getByRole("button", { name: "Adaugă", exact: true }).click();
     await expect(page.getByText(`/produs/ascuns-${nr} (pagină ascunsă`).first()).toBeVisible();

@@ -65,6 +65,7 @@ type TraducereRu {
   nume      String?
   rezumat   String?
   continut  String?
+  conditii  String? // numai la oferte
   seo       Seo?
   intrebari Intrebare[]
 }
@@ -390,6 +391,8 @@ model ZonaLivrare {
   pragGratuit   Int?
   comandaMinima Int               @default(0)
   termen        String
+  numeRu        String?
+  termenRu      String?
   intervale     IntervalLivrare[]
   implicita     Boolean           @default(false)
   activa        Boolean           @default(true)

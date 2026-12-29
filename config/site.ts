@@ -22,14 +22,18 @@ export const site = {
   limbi: {
     /** Fără prefix în URL. */
     implicita: "ro",
-    /** Rusa se publică la /ru după ce e adăugată aici (Task 25). */
-    active: ["ro"],
+    /** Rusa se publică la /ru; datele din bază apar acolo numai cu traducere publicată. */
+    active: ["ro", "ru"],
+    /** `true` după ce un vorbitor nativ a revăzut dictionare/ru.ts și legal-ru.ts; până atunci check:launch eșuează. */
+    rusaRevizuita: false,
   },
   contact: {
     telefon: DE_COMPLETAT,
     email: DE_COMPLETAT,
     program: DE_COMPLETAT,
     adresaPunctLucru: DE_COMPLETAT,
+    /** Pentru harta de pe /contact: "latitudine, longitudine", de exemplu din Google Maps (clic dreapta). */
+    coordonate: DE_COMPLETAT,
   },
   retele: {
     facebook: DE_COMPLETAT,

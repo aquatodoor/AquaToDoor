@@ -124,7 +124,7 @@ test.describe("fără JavaScript", () => {
   test("bara de sus își arată textul", async ({ page }) => {
     for (const fereastra of [telefon, desktop]) {
       await page.setViewportSize(fereastra);
-      for (const cale of ["/", "/contact", `/produse/${categorii[0].slug}`, "/nu-exista", "/produs/nu-exista"]) {
+      for (const cale of ["/", "/contact", "/cautare", `/produse/${categorii[0].slug}`, "/nu-exista", "/produs/nu-exista"]) {
         await page.goto(cale);
         const mesaj = page.locator("[data-bara-sus] p").first();
         await expect(mesaj, cale).toBeVisible();
@@ -247,27 +247,20 @@ test("pe ecran lat nu există bară de jos, iar antetul rămâne sus la derulare
   await expect.poll(async () => (await page.locator("header").boundingBox())!.y).toBe(0);
 });
 
-/** Scena de sus vine pe prima pagină în Task 11; aici regula ei, cu o scenă de probă. */
-const puneScena = (page: Page) =>
-  page.evaluate(() => {
-    const scena = document.createElement("section");
-    scena.dataset.locScena = "proba";
-    scena.style.height = "600px";
-    document.querySelector("[data-cadru-continut]")!.prepend(scena);
-  });
-
 test("peste scena de sus antetul n-are fond, iar lipit la derulare îl capătă", async ({ page }) => {
   await page.setViewportSize(desktop);
-  await page.goto("/contact", { waitUntil: "networkidle" });
   const antet = page.locator("header");
+  // fondul obișnuit, de pe o pagină fără scenă
+  await page.goto("/produse", { waitUntil: "networkidle" });
   const plin = await antet.evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(plin).not.toMatch(/, 0\)$/);
+  await page.goto("/contact", { waitUntil: "networkidle" });
   // culoarea calculată a unui element fără fond are opacitatea zero
   const faraFond = /, 0\)$/;
 
-  await puneScena(page);
   await expect(antet).toHaveCSS("background-color", faraFond);
   // scena urcă sub antet, pe toată lățimea
-  const scena = (await page.locator("[data-loc-scena]").boundingBox())!;
+  const scena = (await page.locator("main [data-loc-scena]").boundingBox())!;
   expect([scena.x, scena.y]).toEqual([0, (await antet.boundingBox())!.y]);
   expect(scena.width).toBe(await page.evaluate(() => document.documentElement.clientWidth));
 
@@ -316,7 +309,7 @@ test("vizitatorul nu vede valori necompletate", async ({ page }) => {
 test("contactele apar numai când sunt completate", () => {
   const gol = contacte({
     ...site,
-    contact: { telefon: DE_COMPLETAT, email: "", program: DE_COMPLETAT, adresaPunctLucru: "" },
+    contact: { telefon: DE_COMPLETAT, email: "", program: DE_COMPLETAT, adresaPunctLucru: "", coordonate: DE_COMPLETAT },
     retele: { facebook: DE_COMPLETAT, instagram: "", viber: "+373 00 000 000", telegram: "", whatsapp: "" },
   });
   expect([gol.telefon, gol.email, gol.program, gol.adresaPunctLucru]).toEqual([undefined, undefined, undefined, undefined]);
@@ -325,7 +318,7 @@ test("contactele apar numai când sunt completate", () => {
 
   const plin = contacte({
     ...site,
-    contact: { telefon: "+373 (00) 000-000", email: "a@exemplu.test", program: "L–V 9–18", adresaPunctLucru: "" },
+    contact: { telefon: "+373 (00) 000-000", email: "a@exemplu.test", program: "L–V 9–18", adresaPunctLucru: "", coordonate: "" },
     retele: { ...site.retele, facebook: "https://exemplu.test/p", instagram: "", viber: "", telegram: "", whatsapp: "" },
   });
   expect(plin.telefon).toEqual({ text: "+373 (00) 000-000", href: "tel:+37300000000" });

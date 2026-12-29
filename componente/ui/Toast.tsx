@@ -127,7 +127,7 @@ export function FurnizorToast({
       className={
         gazda
           ? "flex flex-col [&:not(:empty)]:px-4 [&:not(:empty)]:py-2"
-          : "pointer-events-none fixed inset-x-4 top-4 z-50 flex flex-col items-center gap-3 sm:top-auto sm:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] sm:left-auto sm:items-end lg:bottom-4"
+          : "pointer-events-none fixed inset-x-4 top-4 z-50 flex flex-col items-center gap-3 sm:top-auto sm:bottom-[calc(var(--peste-bare,4.5rem)+env(safe-area-inset-bottom))] sm:left-auto sm:items-end lg:bottom-4"
       }
     >
       {vizibile.map((mesaj) => (

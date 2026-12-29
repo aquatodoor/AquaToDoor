@@ -14,6 +14,12 @@ const legatura = (valoare: string) => {
   return adresa && /^(https:\/\/|viber:|tg:)/.test(adresa) ? adresa : undefined;
 };
 
+/** "47.01, 28.83" -> numere; orice altceva lipsește, ca harta să nu arate alt loc. */
+export function punct(valoare: string) {
+  const [, lat, lon] = valoare.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/) ?? [];
+  return lat && Math.abs(Number(lat)) <= 90 && Math.abs(Number(lon)) <= 180 ? { lat: Number(lat), lon: Number(lon) } : undefined;
+}
+
 export function contacte(s: typeof site = site) {
   const telefon = completat(s.contact.telefon);
   return {
@@ -21,6 +27,7 @@ export function contacte(s: typeof site = site) {
     email: completat(s.contact.email),
     program: completat(s.contact.program),
     adresaPunctLucru: completat(s.contact.adresaPunctLucru),
+    coordonate: punct(s.contact.coordonate),
     retele: Object.entries({
       Facebook: s.retele.facebook,
       Instagram: s.retele.instagram,

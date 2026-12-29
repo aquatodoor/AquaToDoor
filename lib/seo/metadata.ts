@@ -4,13 +4,13 @@
  * există traducere, `hreflang`.
  */
 import type { Metadata } from "next";
-import { limba } from "next/root-params";
 import { rute, type DefinitieRuta, type IdRuta } from "@/config/rute";
 import { site } from "@/config/site";
 import { getDictionar } from "@/dictionare";
 import type { Dictionar } from "@/dictionare/ro";
 import { getSeoPagina } from "@/lib/date/pagini";
 import { slugPagina } from "@/lib/cai";
+import { limbaCurenta } from "@/lib/limba-curenta";
 import { adresaImagineOg, dimensiuneOg, esteRutaCuImagine } from "@/lib/seo/imagine-og";
 import { efectiv, textRuta } from "@/lib/seo/compune";
 import { alternativeLimbi, caleInLimba } from "@/lib/seo/limbi";
@@ -45,7 +45,8 @@ export async function metadataPagina({
   // o pagină care nu se indexează nu primește canonical și nici alternative
   if (!indexare) return { title: titlu, description: descriere, robots: { index: false, follow: urmarire } };
 
-  const adresa = caleInLimba(cale, (await limba()) ?? site.limbi.implicita);
+  const cod = await limbaCurenta();
+  const adresa = caleInLimba(cale, cod);
   const alternative = alternativeLimbi(cale, traduceri);
   const imagini = [{ url: imagine, ...dimensiuneOg, alt: titlu }];
   const comune = {
@@ -53,7 +54,7 @@ export async function metadataPagina({
     description: descriere,
     url: adresa,
     siteName: numeSite(),
-    locale: "ro_MD",
+    locale: cod === "ru" ? "ru_MD" : "ro_MD",
     images: imagini,
   };
   return {
@@ -90,7 +91,7 @@ export async function metadataRuta(id: keyof Dictionar["seo"]["pagini"] & IdRuta
 
   return metadataPagina({
     cale: ruta.cale,
-    ...efectiv(await getSeoPagina(slugPagina(ruta.cale)), textRuta(id, dict)),
+    ...efectiv(await getSeoPagina(slugPagina(ruta.cale), await limbaCurenta()), textRuta(id, dict)),
     imagine: esteRutaCuImagine(id) ? adresaImagineOg("pagina", id, ogPagina(dict.pagini[id])) : "",
     // paginile fixe au traducere odată cu dicționarul limbii
     traduceri: Object.fromEntries(site.limbi.active.map((cod) => [cod, true])),

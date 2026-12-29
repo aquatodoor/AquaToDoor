@@ -10,23 +10,24 @@ import { listaArticole } from "./articole";
 import { listaCategorii } from "./categorii";
 import { listaOferte } from "./oferte";
 import { listaProduse } from "./produse";
+import type { Limba } from "./traducere";
 
-export async function cauta(termen: string) {
+export async function cauta(termen: string, limba: Limba = "ro") {
   const [produse, categorii, oferte, articole] = await Promise.all([
-    listaProduse(),
-    listaCategorii(),
-    listaOferte(),
-    listaArticole(),
+    listaProduse(undefined, limba),
+    listaCategorii(limba),
+    listaOferte(limba),
+    listaArticole(undefined, limba),
   ]);
   const gasit = potriveste(termen);
   // „apă 9 l” găsește și un produs al cărui nume nu spune „apă”, dar categoria da
   const categoria = new Map<string, string>();
   await Promise.all(
-    categorii.map(async (c) => (await listaProduse(c.slug)).forEach((p) => categoria.set(p.slug, c.nume))),
+    categorii.map(async (c) => (await listaProduse(c.slug, limba)).forEach((p) => categoria.set(p.slug, c.nume))),
   );
   return {
     produse: produse.filter((p) =>
-      gasit(`${p.nume} ${categoria.get(p.slug) ?? ""} ${formatLitri(p.volumMl)} l ${formatLitri(p.volumMl)} litri`),
+      gasit(`${p.nume} ${categoria.get(p.slug) ?? ""} ${formatLitri(p.volumMl)} l ${formatLitri(p.volumMl)} litri ${formatLitri(p.volumMl)} л`),
     ),
     categorii: categorii.filter((c) => gasit(c.nume)).map((c) => ({ href: `${rute.produse.cale}/${c.slug}`, text: c.nume })),
     oferte: oferte

@@ -27,7 +27,9 @@ async function incearca<T extends object = object>(lucru: () => Promise<T | void
     unstable_rethrow(eroare);
     if (eroare instanceof Refuz) return { ok: false, mesaj: eroare.message, erori: eroare.erori };
     if (eroare instanceof FaraDrept) return { ok: false, mesaj: t.interzis.text };
-    console.error(eroare);
+    // fără mesaj și fără obiect: o eroare de la bază poate cuprinde datele clientului
+    const { code, name, stack } = eroare as Error & { code?: string };
+    console.error("Acțiunea din panou nu a reușit:", code ?? name, stack?.split("\n").filter((r) => /^\s+at /.test(r)).join("\n"));
     return { ok: false, mesaj: t.comun.eroareGenerala };
   }
 }

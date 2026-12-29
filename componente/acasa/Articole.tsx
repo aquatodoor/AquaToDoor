@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
 import { LegaturaSectiune, TitluSectiune } from "@/componente/acasa/Titlu";
 import { Fotografie } from "@/componente/magazin/Vitrina";
 import { rute } from "@/config/rute";
@@ -23,7 +23,7 @@ export function ArticoleRecente({ articole, dict }: { articole: Awaited<ReturnTy
               <span className="min-w-0 flex-1">
                 {a.publicatLa && (
                   <time dateTime={a.publicatLa} className="text-sm text-ink-slab">
-                    {formatData(new Date(a.publicatLa))}
+                    {formatData(new Date(a.publicatLa), dict.limba)}
                   </time>
                 )}
                 <h3 className="text-xl group-hover:text-primary">{a.titlu}</h3>

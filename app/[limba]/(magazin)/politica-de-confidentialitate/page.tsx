@@ -1,6 +1,6 @@
-import { paginaSimpla } from "@/componente/magazin/PaginaSimpla";
+import { paginaLegala } from "@/componente/legal/PaginaLegala";
 
-const { generateMetadata, Pagina } = paginaSimpla("confidentialitate");
+const { generateMetadata, Pagina } = paginaLegala("confidentialitate");
 
 export { generateMetadata };
 export default Pagina;

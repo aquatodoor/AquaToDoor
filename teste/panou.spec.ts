@@ -129,7 +129,7 @@ test.describe.serial("din panou pe site, fără redeploy", () => {
     await page.getByLabel("Stoc (bucăți)").fill("10");
     await page.locator('input[type="file"]').first().setInputFiles("resurse/randari/produs-bax.webp");
     await expect(page.getByLabel("Text alternativ")).toBeVisible();
-    await page.getByLabel("Rezumat").fill("Bax adăugat de un test.");
+    await page.getByLabel("Rezumat").first().fill("Bax adăugat de un test.");
     await page.getByLabel("Descriere", { exact: false }).first().fill("Descriere scrisă în panou.");
 
     // fără text alternativ nu se publică
@@ -168,9 +168,9 @@ test.describe.serial("din panou pe site, fără redeploy", () => {
     await page.getByLabel("Reducerea (%)").fill("25");
     await page.getByRole("group", { name: "Produsele ofertei" }).getByRole("button", { name: "Adaugă rând" }).click();
     await page.getByRole("group", { name: "Produsele ofertei" }).getByLabel("Produs").selectOption({ label: nume });
-    await page.getByLabel("Rezumat").fill("Un sfert mai ieftin.");
+    await page.getByLabel("Rezumat").first().fill("Un sfert mai ieftin.");
     await page.getByLabel("Descriere", { exact: false }).first().fill("Ofertă adăugată de un test.");
-    await page.getByLabel("Condiții").fill("Numai în teste.");
+    await page.getByLabel("Condiții").first().fill("Numai în teste.");
     await page.getByRole("button", { name: "Adaugă", exact: true }).click();
     await salvat(page, "A fost adăugat");
 
@@ -265,7 +265,7 @@ test("o adresă cerută înainte să existe apare imediat după salvare", async 
     await intraCa(page, "editor");
     await page.goto("/panou/categorii-articole/nou");
     await page.getByLabel("Nume", { exact: false }).first().fill(`Temă din test ${id}`);
-    await page.getByLabel("Introducere", { exact: false }).fill(`Introducerea temei ${id}.`);
+    await page.getByLabel("Introducere", { exact: false }).first().fill(`Introducerea temei ${id}.`);
     await page.getByRole("button", { name: "Adaugă", exact: true }).click();
     await expect(page).toHaveURL(/\/panou\/categorii-articole\/[0-9a-f]{24}$/);
     expect((await request.get(cale)).status()).toBe(200);
@@ -298,7 +298,7 @@ test("rolurile: operatorul și editorul nu pot mai mult decât le este dat", asy
   await page.goto("/panou/produse");
   await page.getByRole("link", { name: /Produs de test, 9 litri/ }).click();
   await expect(page.getByLabel("Preț (lei)")).toBeDisabled();
-  await expect(page.getByLabel("Rezumat")).toBeEnabled();
+  await expect(page.getByLabel("Rezumat").first()).toBeEnabled();
 });
 
 test("panoul încape pe un telefon de 360 px", async ({ page }) => {

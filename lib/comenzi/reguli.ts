@@ -4,7 +4,8 @@
  */
 import { pentruCampData, pentruCampDataOra } from "../timp.ts";
 
-export const emailValid = (email: string) => email.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+/** Fără virgule, ghilimele sau paranteze ascuțite: o singură adresă, nu o listă. */
+export const emailValid = (email: string) => email.length <= 200 && /^[^\s@,;<>"()]+@[^\s@,;<>"()]+\.[^\s@,;<>"()]+$/.test(email);
 
 /** Cât de departe în viitor se poate programa o livrare. */
 export const ZILE_IN_AVANS = 60;
@@ -43,3 +44,34 @@ export function verificaLivrarea(data: Date, interval: string, zona: ZonaLivrare
   if (zi === azi && alese.every((i) => i.panaLa <= ora)) return { camp: "interval", cod: "intervalTrecut" };
   return null;
 }
+
+/** `2026-03-06` mutat cu atâtea zile, ca dată de calendar. */
+function peste(zi: string, zile: number) {
+  const [an, luna, numar] = zi.split("-").map(Number);
+  return new Date(Date.UTC(an, luna - 1, numar + zile)).toISOString().slice(0, 10);
+}
+
+export type ZiDeLivrare = { data: string; intervale: string[] };
+
+/**
+ * Primele zile în care zona mai poate livra, cu intervalele lor: ce se oferă în
+ * formularul de comandă. Aceleași reguli ca la verificarea de pe server.
+ */
+export function zileDeLivrare(zona: ZonaLivrare, cate: number, acum = new Date()): ZiDeLivrare[] {
+  const azi = pentruCampData(acum);
+  const zile: ZiDeLivrare[] = [];
+  for (let i = 0; i <= ZILE_IN_AVANS && zile.length < cate; i++) {
+    const data = peste(azi, i);
+    // miezul zilei: aceeași dată la Chișinău, oricare ar fi ora de vară
+    const moment = new Date(`${data}T12:00:00Z`);
+    const intervale = [...new Set(zona.intervale.map(etichetaInterval))]
+      .filter((interval) => !verificaLivrarea(moment, interval, zona, acum))
+      .sort();
+    if (intervale.length) zile.push({ data, intervale });
+  }
+  return zile;
+}
+
+/** Zona care livrează într-o localitate; prima din listă, dacă sunt mai multe. */
+export const zonaPentru = <Z extends { localitati: string[] }>(zone: Z[], localitate: string) =>
+  zone.find((zona) => zona.localitati.includes(localitate));

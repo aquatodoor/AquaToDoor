@@ -3,6 +3,8 @@ import { tiparSlug } from "@/config/rute";
 
 export const MAXIM_LINII = 40;
 export const MAXIM_BUCATI = 999;
+/** Câte bucăți intră într-o comandă de pe site; peste, se comandă la telefon. */
+export const MAXIM_COMANDA = 200;
 
 export type LinieCerere = { slug: string; cantitate: number };
 

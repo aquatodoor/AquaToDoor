@@ -46,6 +46,7 @@ export function CardOferta({
   incheiata = false,
   imagine,
   texte,
+  beneficiu,
   nivel = 3,
 }: Pret & {
   nume: string;
@@ -58,6 +59,8 @@ export function CardOferta({
   /** Fotografie pe orizontală, pe fond deschis. */
   imagine: React.ReactNode;
   texte: TexteCardOferta;
+  /** Ce aduce o ofertă care nu schimbă prețul, de exemplu livrarea gratuită. */
+  beneficiu?: string;
   /** Nivelul titlului: depinde de ce e deasupra cardului în pagină. */
   nivel?: 2 | 3;
 }) {
@@ -71,14 +74,14 @@ export function CardOferta({
   // Contează lățimea cardului, nu a ecranului: într-o coloană îngustă textul stă dedesubt
   return (
     <div className="@container min-w-0">
-      <article className="grid min-w-0 overflow-hidden rounded-panou border bg-suprafata @3xl:grid-cols-[3fr_2fr] @6xl:grid-cols-[7fr_5fr]">
+      <article className="grid min-w-0 overflow-hidden rounded-panou border bg-suprafata @2xl:grid-cols-2 @3xl:grid-cols-[3fr_2fr] @6xl:grid-cols-[7fr_5fr]">
         <div className="relative min-h-0 bg-spuma">
           {/* alături de text fotografia umple coloana, dar nu devine mai lată de 3:2: altfel, lângă un text
               scurt, ar rămâne fără capacele și bazele recipientelor */}
-          <div aria-hidden className="hidden @3xl:block @3xl:aspect-3/2" />
+          <div aria-hidden className="hidden @2xl:block @2xl:aspect-3/2" />
           <div
             className={cx(
-              "aspect-5/4 @3xl:absolute @3xl:inset-0 @3xl:aspect-auto [&>img]:size-full [&>img]:object-cover",
+              "aspect-5/4 @2xl:absolute @2xl:inset-0 @2xl:aspect-auto [&>img]:size-full [&>img]:object-cover",
               incheiata && "opacity-55",
             )}
           >
@@ -138,8 +141,16 @@ export function CardOferta({
                   {texte.economisesti} {formatLei(economie)} {texte.moneda}
                 </p>
               )}
+              {/* nivelul apei: cât plătești din prețul fără ofertă; golul este economia */}
+              {economie > 0 && (
+                <div aria-hidden className="h-2 max-w-xs overflow-hidden rounded-full border border-dashed border-succes">
+                  <div className="h-full rounded-full bg-secondary" style={{ width: `${(pret / pretFaraOferta!) * 100}%` }} />
+                </div>
+              )}
             </div>
           )}
+
+          {beneficiu && <p className="font-bold text-succes">{beneficiu}</p>}
 
           {incheiata ? (
             <Buton href={hrefAlternative} varianta="secundar" iconitaDupa="sageata">

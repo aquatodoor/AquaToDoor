@@ -2,13 +2,13 @@
  * Categoriile ca drum mai departe (404, căutare fără rezultate): fotografia
  * primului produs, numele și prețul de pornire, din date.
  */
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
 import { Fotografie } from "@/componente/magazin/Vitrina";
 import { Iconita } from "@/componente/ui/Iconita";
 import { rute } from "@/config/rute";
 import type { Dictionar } from "@/dictionare/ro";
-import { listaCategorii } from "@/lib/date/categorii";
-import { listaProduse } from "@/lib/date/produse";
+import { listaCategorii } from "@/lib/date/in-limba";
+import { listaProduse } from "@/lib/date/in-limba";
 import { incape } from "@/lib/incape";
 import { formatLei } from "@/lib/preturi/format";
 import { cx } from "@/lib/cx";

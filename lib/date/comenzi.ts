@@ -165,6 +165,7 @@ const campRefuz: Partial<Record<EroareComanda["cod"], string>> = {
   ziNelivrata: "data",
   interval: "interval",
   intervalTrecut: "interval",
+  intervalPlin: "interval",
 };
 
 function mesajComanda(cod: EroareComanda["cod"], detalii: string) {

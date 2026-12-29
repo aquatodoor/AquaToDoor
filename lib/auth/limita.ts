@@ -1,8 +1,8 @@
 import "server-only";
 /**
- * Limită pentru parolele greșite, în memoria procesului (un singur server,
- * docs/arhitectura.md, secțiunea 5). Codul din aplicație are blocare proprie,
- * în Better Auth.
+ * Limita cererilor (parole greșite și formularele publice), în memoria
+ * procesului (un singur server, docs/arhitectura.md, secțiunea 5). Codul din
+ * aplicație are blocare proprie, în Better Auth.
  */
 const FEREASTRA = 15 * 60_000;
 const incercari = new Map<string, { n: number; pana: number }>();
@@ -22,3 +22,9 @@ export function noteazaEsec(cheie: string) {
 }
 
 export const uita = (cheie: string) => incercari.delete(cheie);
+
+/** Ia înapoi o încercare numărată dinainte, când n-a avut niciun efect. */
+export function scade(cheie: string) {
+  const stare = incercari.get(cheie);
+  if (stare && stare.n > 0) stare.n--;
+}

@@ -3,8 +3,9 @@
  * grila cu filtre, apoi prețul pe litru, livrarea și textele din panou.
  */
 import { getImageProps } from "next/image";
-import Link from "next/link";
+import Link from "@/componente/magazin/Legatura";
 import { cuPretAcum, fapteComanda, textAdauga, textConfirmare, type ProdusAcasa } from "@/componente/acasa/date";
+import { BannerPrincipal } from "@/componente/acasa/BannerPrincipal";
 import { TitluSectiune } from "@/componente/acasa/Titlu";
 import { FiltreProduse } from "@/componente/catalog/FiltreProduse";
 import { fotografii } from "@/componente/grafica/fotografii";
@@ -19,10 +20,11 @@ import { Buton } from "@/componente/ui/Buton";
 import { StareGoala } from "@/componente/ui/Stari";
 import { rute } from "@/config/rute";
 import type { Dictionar } from "@/dictionare/ro";
-import { listaCategorii } from "@/lib/date/categorii";
-import { preturiCuOferta } from "@/lib/date/oferte";
-import type { ProdusLista } from "@/lib/date/produse";
-import { listaZone, pragLivrare } from "@/lib/date/zone";
+import { bannerActiv } from "@/lib/date/in-limba";
+import { listaCategorii } from "@/lib/date/in-limba";
+import { preturiCuOferta } from "@/lib/date/in-limba";
+import type { ProdusLista } from "@/lib/date/in-limba";
+import { listaZone, pragLivrare } from "@/lib/date/in-limba";
 import { cx } from "@/lib/cx";
 import { incape } from "@/lib/incape";
 import { formatLei, formatLitri, pretPeLitru } from "@/lib/preturi/format";
@@ -69,7 +71,13 @@ export async function PaginaListare({
   intrebari?: { intrebare: string; raspuns: string }[];
   titluIntrebari?: string;
 }) {
-  const [preturi, categorii, zone, prag] = await Promise.all([preturiCuOferta(), listaCategorii(), listaZone(), pragLivrare()]);
+  const [preturi, categorii, zone, prag, banner] = await Promise.all([
+    preturiCuOferta(),
+    listaCategorii(),
+    listaZone(),
+    pragLivrare(),
+    bannerActiv("produse-sus"),
+  ]);
   const t = dict.catalog;
   const c = dict.componente;
   const produse = cuPretAcum(lista, preturi);
@@ -177,6 +185,8 @@ export async function PaginaListare({
           </ul>
         </nav>
 
+      {banner && <BannerPrincipal banner={banner} dict={dict} compact />}
+
       <section aria-labelledby="lista-titlu">
         {/* titlul cardurilor este h3: între el și h1 trebuie un h2 */}
         <h2 id="lista-titlu" className="sr-only">
@@ -204,6 +214,7 @@ export async function PaginaListare({
                   unitati={p.unitati}
                   pret={p.pretAcum}
                   pretVechi={p.pretAcum < p.pret ? p.pret : undefined}
+                  expiraLa={p.expiraLa}
                   inStoc={p.inStoc}
                   deTest={p.esteTest}
                   texte={texteCard}
