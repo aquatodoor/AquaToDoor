@@ -2,7 +2,6 @@
 /**
  * Trimiterea comenzii. Adresă publică: nimic din ce primește nu e de încredere.
  */
-import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { z } from "zod";
@@ -11,6 +10,7 @@ import { valoareCurata, type Atribuire } from "@/lib/analiza/adresa";
 import { noteazaEsec as noteaza, preaMulte, scade } from "@/lib/auth/limita";
 import { MAXIM_BUCATI, MAXIM_LINII } from "@/lib/cos/reguli";
 import { eticheteComanda, trimiteComandaSite, type RefuzComanda } from "@/lib/date/comanda-publica";
+import { goleste } from "@/lib/date/goleste";
 import { adresaClient } from "@/lib/http/adresa";
 import { notificaComanda } from "@/lib/notificari";
 import { valideazaComanda, type CampComanda, type EroareCamp, type FormularComandaSite } from "./formular";
@@ -79,7 +79,7 @@ export async function trimiteComanda(intrare: IntrareComanda): Promise<RaspunsCo
     const { comanda, noua } = rezultat;
     if (!noua) faraComanda();
     else {
-      for (const eticheta of await eticheteComanda(comanda)) updateTag(eticheta);
+      goleste(await eticheteComanda(comanda));
       // după răspuns: o problemă la email nu atinge comanda deja scrisă
       after(() => notificaComanda(comanda));
     }

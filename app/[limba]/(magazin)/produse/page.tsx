@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PaginaListare } from "@/componente/catalog/PaginaListare";
+import { AjutorCantitate } from "@/componente/magazin/AjutorCantitate";
 import { urmaDe } from "@/componente/magazin/PaginaSchelet";
 import { DateStructurate } from "@/componente/seo/DateStructurate";
 import { rute } from "@/config/rute";
@@ -35,6 +36,7 @@ export default async function Produse() {
         produse={produse}
         intrebari={intrebari}
       />
+      <AjutorCantitate dict={dict} asezare="panou" className="mt-12 lg:mt-24" />
     </>
   );
 }

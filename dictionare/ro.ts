@@ -481,6 +481,13 @@ export const ro = {
       faraOferta: "Fără ofertă:",
     },
     popular: { titlu: "Produse populare" },
+    vale: { titlu: "Apa de băut, grija noastră", text: "Tu alegi cât și când. Noi o aducem la ușă.", buton: "Alege apa" },
+    izvor: {
+      titlu: "36 de pahare într-un bidon",
+      text: "Un bidon de 9 litri umple 36 de pahare de 250 ml. Socotește câtă apă îți trebuie pentru toată casa.",
+      buton: "Vezi bidoanele și sticlele",
+      calculeaza: "Calculează",
+    },
     oferte: { titlu: "Oferte curente", toate: "Toate ofertele" },
     categorii: {
       titlu: "Apă în bidoane, sticle și pachete",
@@ -1139,6 +1146,18 @@ export const ro = {
       oferta: "Un bidon de 9 litri și două baxuri de sticle de 1,5 litri",
       bidoane: "Două bidoane de 9 litri cu apă potabilă",
       banner: "Două baxuri de câte șase sticle de 1,5 litri",
+    },
+    /** Imagini de prezentare: nu arată locul de unde vine apa vândută. */
+    peisaje: {
+      vale: "Pârâu limpede printre pietre, cu brazi și un munte stâncos în spate",
+      izvor: "Izvor care cade peste o stâncă cu mușchi într-un ochi de apă limpede",
+      lac: "Lac de munte dimineața, cu pădurea și vârfurile oglindite în apă",
+    },
+    ajutor: {
+      titlu: "Nu știi cât să comanzi?",
+      text: "Spune-ne câți sunteți și îți zicem câte bidoane sau pachete ajung.",
+      buton: "Întreabă-ne",
+      produse: "Toate produsele",
     },
     breadcrumb: "Ești aici",
     cantitate: { eticheta: "Cantitate", scade: "Scade cantitatea", creste: "Crește cantitatea" },

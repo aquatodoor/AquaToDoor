@@ -7,9 +7,8 @@
  * fotografia randată de dedesubt, la aceleași dimensiuni.
  */
 import { useEffect, useRef } from "react";
-
-/** Cel mult o scenă activă în tot site-ul. */
-let ocupata = false;
+import { anuntaPeCeilalti, elibereaza, inscrie, ocupa, type Scena } from "./coordonator";
+import type { NumePeisaj } from "./peisaj/peisaje";
 
 type Navigator_ = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
 
@@ -26,7 +25,7 @@ function areGrafica(oriceFel: boolean): boolean {
 
 const miscareRedusa = () => matchMedia("(prefers-reduced-motion: reduce)");
 
-export function PornitorScena({ permiteForta = false }: { permiteForta?: boolean }) {
+export function PornitorScena({ permiteForta = false, peisaj }: { permiteForta?: boolean; /** Fără nume pornește scena de sus. */ peisaj?: NumePeisaj }) {
   const gazda = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,10 +57,11 @@ export function PornitorScena({ permiteForta = false }: { permiteForta?: boolean
       opreste?.();
       opreste = null;
       clearTimeout(primulCadru);
-      if (anulare) ocupata = false;
+      const eraActiva = anulare !== null;
       anulare = null;
       element.style.opacity = "0";
       element.dataset.scena = "statica";
+      if (eraActiva) elibereaza(scena);
     };
     const renunta = () => {
       renuntat = true;
@@ -69,18 +69,16 @@ export function PornitorScena({ permiteForta = false }: { permiteForta?: boolean
     };
 
     const deschide = async () => {
-      if (anulare || renuntat || !aproape || ocupata) return;
+      if (anulare || renuntat || !aproape) return;
       if (!areGrafica(fortat)) {
         renuntat = true;
         return;
       }
-      ocupata = true;
+      if (!ocupa(scena)) return;
       const control = (anulare = new AbortController());
       try {
         await img.decode();
-        const { porneste } = await import("./motor/porneste");
-        if (control.signal.aborted) return;
-        const oprire = await porneste({
+        const optiuni = {
           gazda: element,
           img,
           semnal: control.signal,
@@ -91,7 +89,12 @@ export function PornitorScena({ permiteForta = false }: { permiteForta?: boolean
           },
           laRenuntare: renunta,
           ignoraCadenta,
-        });
+        };
+        // două motoare: cel al scenei de sus (three) și cel al peisajelor, de câțiva KB
+        const oprire = peisaj
+          ? await import("./peisaj/porneste").then((m) => (control.signal.aborted ? null : m.porneste({ ...optiuni, peisaj })))
+          : await import("./motor/porneste").then((m) => (control.signal.aborted ? null : m.porneste(optiuni)));
+        if (!oprire) return;
         if (control.signal.aborted) return oprire();
         opreste = oprire;
         // dacă nu apare niciun cadru (pagină în fundal, grafică blocată), nu se arată nimic
@@ -102,12 +105,25 @@ export function PornitorScena({ permiteForta = false }: { permiteForta?: boolean
       }
     };
 
+    const scena: Scena = {
+      vizibil: () => {
+        const { top, bottom } = img.getBoundingClientRect();
+        return Math.max(0, Math.min(bottom, window.innerHeight) - Math.max(top, 0)) / window.innerHeight;
+      },
+      sePoateInchide: () => !aproape,
+      inchide,
+      incearca: () => void deschide(),
+    };
+    const retrage = inscrie(scena);
+
     const observator = new IntersectionObserver(
       ([intrare]) => {
         aproape = intrare.isIntersecting;
         if (aproape) void deschide();
+        else if (anulare) anuntaPeCeilalti(scena);
       },
-      { rootMargin: "200px" },
+      // și treptele de pe drum: o scenă care așteaptă lângă alta mai încearcă pe măsură ce intră în ecran
+      { rootMargin: "200px", threshold: [0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] },
     );
 
     // după conținutul paginii: `load`, apoi un moment liber
@@ -145,8 +161,9 @@ export function PornitorScena({ permiteForta = false }: { permiteForta?: boolean
       else clearTimeout(liber);
       // la plecarea de pe pagină (și când Next.js doar o ascunde) contextul grafic se eliberează
       inchide();
+      retrage();
     };
-  }, [permiteForta]);
+  }, [permiteForta, peisaj]);
 
   return (
     <div

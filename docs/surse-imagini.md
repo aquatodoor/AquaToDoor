@@ -9,4 +9,11 @@ Imaginile din `resurse/randari/` sunt randări proprii (modele construite în co
 | `ganges_river_pebbles` (textură) | fundul apei | polyhaven.com/a/ganges_river_pebbles | CC0 |
 | `rt_hdr_alb_nrm.tza` (Open Image Denoise) | curățarea de zgomot la randare | github.com/RenderKit/oidn-weights | Apache-2.0 |
 
+Peisajele din `resurse/peisaje/` sunt tot randări proprii (`scripts/peisaje/`), cu aceste resurse:
+
+| Resursă | Folosire | Sursă | Licență |
+|---|---|---|---|
+| Modele, texturi și ceruri Poly Haven (lista în `scripts/peisaje/descarca.py`) | brazi, iarbă, ferigi, mușchi, pietre, cer | polyhaven.com | CC0 |
+| Terrain Tiles (altitudini, zona Tatra) | forma munților | registry.opendata.aws/terrain-tiles | date deschise; pentru Europa conține EU-DEM, produs cu finanțarea Uniunii Europene (Copernicus), și SRTM |
+
 CC0 permite folosirea comercială fără atribuire. Nu se folosesc fotografii de stoc.

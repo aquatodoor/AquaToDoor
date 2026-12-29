@@ -12,7 +12,7 @@ Regulile după care arată site-ul. Toate componentele sunt vizibile la `/design
 | Fotografiile de produs | fond deschis albăstrui, aceeași lumină și același unghi, format 4:5, umbră de contact și oglindire în apă; o poză cu paharul, ca reper de mărime |
 | Interfața | suprafețe albe, linii subțiri, colțuri mici și egale, fără ornamente |
 
-Nu facem: frunze sau alt decor vegetal, ilustrații vectoriale (sticle, pietre, picături desenate), gradiente decorative și pete difuze, sticlă mată, rânduri de trei carduri identice cu iconiță, temă întunecată, emoji.
+Nu facem: frunze sau alt decor vegetal desenat (vegetația apare numai în peisajele randate, la fel de reală ca restul), ilustrații vectoriale (sticle, pietre, picături desenate), gradiente decorative și pete difuze, sticlă mată, rânduri de trei carduri identice cu iconiță, temă întunecată, emoji.
 
 ## 1.1 Imaginile
 
@@ -141,7 +141,13 @@ Scurtă și discretă (`ease-apa`), numai pe `transform` și `opacity`: `animate
 - Din aceeași scenă ies: măștile (apă, produs, zona stropilor), placa, harta luminii, filmele și `erou-scena.json` (`resurse/randari/`). `npm run randari` le reface; `npm run check:3d` verifică tema și mărimea (filmele unui cadru de ecran sub 500 KB). Cadrul panoramic folosește filmele celui lat.
 - Valuri care trec, cercuri unde cad picăturile, picături mici din când în când, cercuri la cursor și atingere. Totul pornește de la zero și crește în circa 2,5 s.
 - Rămâne fotografia: mișcare redusă, economisire de date, sub 4 GB sau 4 nuclee, fără WebGL2 cu placă grafică reală, dacă browserul nu redă singur filmele sau dacă se pierde contextul. Sub 45 de cadre pe secundă scena trece pe treapta redusă (75% din rezoluție, fără undele cele mai mici, un singur strat de lumină, mai puține picături), iar sub 40 pe treapta redusă rămâne fotografia. `?scena=3d|static` forțează varianta (nu în producție).
-- O scenă se pune cu `<PornitorScena />` lângă `<picture>`; e activă cel mult una.
+- O scenă se pune cu `<PornitorScena />` lângă `<picture>`; e activă cel mult una (`componente/3d/coordonator.ts`): următoarea pornește când cea veche s-a depărtat de ecran sau i se mai vede doar o margine.
+
+**Peisajele (`componente/magazin/Peisaj.tsx`, `componente/3d/peisaj/`)**
+- Cerute de proprietar: munți, verdeață și izvor, realiste. Valea și izvorul sunt pe prima pagină; lacul încheie prima pagină, `/produse` și `/blog` (`AjutorCantitate`). Textul nu stă niciodată peste brazi sau stânci: `componente/magazin/Peisaj.tsx` are pentru asta patru așezări.
+- Sunt scene Blender construite în cod (`scripts/peisaje/`), cu modele scanate, relief real și, la izvor, apă simulată fizic. Browserul primește fotografia randată, o hartă mică (adâncime, frunziș, apă) și filmul apei. Motorul e WebGL direct, fără three.
+- Mișcarea: camera alunecă puțin la derulare și după cursor, frunzișul tremură, umbrele norilor trec, apa curge. Pornește de la zero, după topire. Condițiile în care rămâne fotografia sunt cele de mai sus.
+- Sunt imagini de prezentare. Textul de lângă ele nu spune și nu sugerează că apa vândută vine de acolo.
 
 **Prima pagină (`app/[limba]/(magazin)/page.tsx`, `componente/acasa/`)**
 - O secțiune fără date reale nu apare. Capul unei secțiuni: `TitluSectiune` (linie, titlu, o frază concretă).

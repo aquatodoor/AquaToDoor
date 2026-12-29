@@ -12,6 +12,9 @@ const randari = (nume: string) => fileURLToPath(new URL(`../resurse/randari/${nu
 /** Plafonul din PROMPT.md pentru o resursă a scenei; la filme, pentru toate ale unui cadru de ecran. */
 const PLAFON = 500 * 1024;
 
+/** Un peisaj se încarcă numai când ajunge aproape de ecran. */
+const PLAFON_PEISAJ = 900 * 1024;
+
 const scena = JSON.parse(readFileSync(randari("erou-scena.json"), "utf8"));
 const probleme: string[] = [];
 
@@ -37,6 +40,16 @@ for (const cadru of ["lat", "inalt"]) {
   const total = marime(`erou-${cadru}-strop-0.mp4`) + marime(`erou-${cadru}-strop-1.mp4`);
   if (total > PLAFON) probleme.push(`filmele cadrului ${cadru} au ${Math.round(total / 1024)} KB, peste 500 KB`);
   else console.log(`Filmele cadrului ${cadru}: ${Math.round(total / 1024)} KB.`);
+}
+
+// peisajele: harta și filmul apei, pentru fiecare cadru de ecran
+for (const peisaj of ["vale", "izvor", "lac"]) {
+  for (const cadru of ["lat", "inalt"]) {
+    const straturi = [`${peisaj}-${cadru}-harta.webp`, ...(peisaj === "lac" ? [] : [`${peisaj}-${cadru}-apa.mp4`])];
+    const total = straturi.reduce((suma, nume) => suma + marime(`../peisaje/${nume}`), 0);
+    if (total > PLAFON_PEISAJ) probleme.push(`peisajul ${peisaj}, cadrul ${cadru}: ${Math.round(total / 1024)} KB, peste plafon`);
+    else console.log(`Peisajul ${peisaj}, cadrul ${cadru}: ${Math.round(total / 1024)} KB pe lângă fotografie.`);
+  }
 }
 
 if (probleme.length) {

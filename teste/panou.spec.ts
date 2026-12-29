@@ -151,8 +151,11 @@ test.describe.serial("din panou pe site, fără redeploy", () => {
     const imagine = page.getByRole("img", { name: "Bax de șase sticle" });
     await expect(imagine).toBeVisible();
     await expect.poll(() => imagine.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
-    await page.goto("/produse/sticle-mici");
-    await expect(page.getByRole("link", { name: nume })).toBeVisible();
+    // o pagină pe care alt vizitator tocmai o genera la salvare se corectează după a doua golire (lib/date/goleste.ts)
+    await expect(async () => {
+      await page.goto("/produse/sticle-mici");
+      await expect(page.getByRole("link", { name: nume })).toBeVisible({ timeout: 500 });
+    }).toPass({ timeout: 10_000 });
   });
 
   test("o ofertă nouă apare la oferte, cu prețul calculat de server", async ({ page, request }) => {

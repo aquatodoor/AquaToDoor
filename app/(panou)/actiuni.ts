@@ -4,11 +4,11 @@
  * primește. Rolul și datele se verifică în lib/date; aici se traduc refuzurile
  * și se golesc etichetele de cache.
  */
-import { updateTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { panou as t } from "@/dictionare/panou";
 import { FaraDrept } from "@/lib/auth/sesiune";
 import * as comenzi from "@/lib/date/comenzi";
+import { goleste } from "@/lib/date/goleste";
 import { previzualizareSeo, Refuz, salveaza, sterge } from "@/lib/date/panou";
 import { salveazaSetari } from "@/lib/date/setari";
 import * as conturi from "@/lib/date/utilizatori";
@@ -32,11 +32,6 @@ async function incearca<T extends object = object>(lucru: () => Promise<T | void
     console.error("Acțiunea din panou nu a reușit:", code ?? name, stack?.split("\n").filter((r) => /^\s+at /.test(r)).join("\n"));
     return { ok: false, mesaj: t.comun.eroareGenerala };
   }
-}
-
-/** Golește etichetele atinse: următoarea cerere vede datele noi, fără redeploy. */
-function goleste(etichete: string[]) {
-  for (const eticheta of new Set(etichete)) updateTag(eticheta);
 }
 
 function sectiuneValida(sectiune: string) {

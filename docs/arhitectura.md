@@ -417,7 +417,7 @@ Profilurile se definesc în `next.config.ts`. `ensureStatic` cere `expire` de mi
 | Început sau sfârșit de ofertă ori banner | `instrumentation.ts` cheamă la 30 s `/api/sarcini/oferte`, care face `revalidateTag(eticheta, { expire: 0 })`; în browser, `PanaLa` ascunde la termen | `oferte`, `bannere`, `produse` |
 | Pornirea serverului, publicare, import direct în bază | apel la `/api/invalideaza`, `revalidateTag("tot", { expire: 0 })` | `tot` |
 
-`updateTag` merge numai în acțiuni de server și face ca următoarea cerere să aștepte datele noi. În rutele API se folosește `revalidateTag` cu `{ expire: 0 }`. Site-ul arată starea stocului, nu numărul de bucăți, ca să nu se regenereze pagina la fiecare comandă.
+Acțiunile de server golesc prin `lib/date/goleste.ts`, nu direct: `updateTag` imediat și `revalidateTag` încă o dată după 3 secunde, fiindcă Next.js datează pagina la sfârșitul randării și una începută înainte de salvare ar rămâne veche. `updateTag` merge numai în acțiuni de server și face ca următoarea cerere să aștepte datele noi. În rutele API se folosește `revalidateTag` cu `{ expire: 0 }`. Site-ul arată starea stocului, nu numărul de bucăți, ca să nu se regenereze pagina la fiecare comandă.
 
 Probă: după salvarea din panou, prețul nou apare la următoarea cerere, produsul nou apare în listă, iar adresa lui trece din 404 în 200, fără redeploy **[probat]**.
 
@@ -456,6 +456,8 @@ Ghiduri: `guides/authentication-with-cache-components.md`, `guides/data-security
 Ghiduri: `guides/lazy-loading.md`, `api-reference/components/image.md`, `guides/preserving-ui-state.md`.
 
 Modificat în Task 06: o singură scenă animată, pe prima pagină (decizia proprietarului), făcută ca fotografie animată. Pânza WebGL desenează numai apa peste randarea statică, iar stropii sunt filme randate dinainte cu același trasor (`docs/design.md`, secțiunea 8). Nu există modele încărcate în browser, deci nici `public/3d/`. Unde textul de mai jos descrie scene cu transmisie reală, caustice calculate sau mai multe componente 3D, nu se mai aplică. Greutatea codului 3D o măsoară `teste/scena.spec.ts`; `npm run check:3d` verifică straturile și amprenta temei.
+
+Modificat ulterior, la cererea proprietarului: pe lângă scena de sus există trei peisaje (vale, izvor, lac), cu motor propriu, de câțiva KB (`componente/3d/peisaj/`; `docs/design.md`, secțiunea 8). Rămâne activă cel mult o scenă.
 
 ### 7.1 Principiul
 

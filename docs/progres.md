@@ -53,7 +53,7 @@ Decizia proprietarului: fără commit-uri. Se execută toate task-urile, în ord
 - Proprietarul, după ce a văzut componentele: nu îi plac frunzele; vrea design mai real și mai serios. Se aplică la Task 05 (PROMPT.md actualizat) și în toate paginile de după.
 - Referința vizuală a proprietarului: d-ora.md (realism fotografic, sobrietate). La noi în variantă luminoasă, albastră; fără a copia imagini, texte sau identitate. Detalii în PROMPT.md, Task 05. Capturi de referință: scratchpad, folderul ref/.
 - Task 21: ciornele au frontmatter și H1 în corp (șablonul nu dublează H1 și „Surse”). De adăugat în lista proprietarului: autor real, foto pe articol, verificarea HG 57/2019 în vigoare. Sursele legale și EFSA au fost doar parțial accesibile: de verificat la Task 21.
-- Proprietarul a aprobat: la Task 06 o singură scenă animată, pe prima pagină; în rest randări statice. Task 25 (rusă) rămâne ultimul.
+- Proprietarul a aprobat: la Task 06 o singură scenă animată, pe prima pagină; în rest randări statice. Task 25 (rusă) rămâne ultimul. Ulterior a cerut și peisaje cu munți, verdeață și izvor: trei scene (vale, izvor, lac), câte una activă; vezi docs/design.md, secțiunea 8.
 - Task 08: `?v=` de la imaginile OG se calculează doar din temă, iar ele sunt `immutable`; de adăugat amprenta titlului și a fotografiei sau de renunțat la `immutable`.
 - Task 06: în scena de sus, 2-3 arcuri ale stropului din stânga se opresc în bidon și mărite par tuburi de sticlă; de rupt în picături sau desprins.
 - Task 14: la 768-1023 px cardul de ofertă stă pe o coloană și prețul cade sub o fotografie de 751 px.

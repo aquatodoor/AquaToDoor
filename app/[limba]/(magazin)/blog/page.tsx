@@ -3,6 +3,7 @@ import { cuArticole, FaraArticole, ListaArticole, TemeBlog } from "@/componente/
 import { CapBlog } from "@/componente/blog/CapBlog";
 import { fotografii } from "@/componente/grafica/fotografii";
 import { urmaDe } from "@/componente/magazin/PaginaSchelet";
+import { AjutorCantitate } from "@/componente/magazin/AjutorCantitate";
 import { DateStructurate } from "@/componente/seo/DateStructurate";
 import { rute } from "@/config/rute";
 import { getDictionar } from "@/dictionare";
@@ -25,6 +26,7 @@ export default async function Blog() {
         <TemeBlog dict={dict} categorii={cuArticole(categorii, articole)} />
         {articole.length ? <ListaArticole articole={articole} dict={dict} /> : <FaraArticole dict={dict} />}
       </div>
+      <AjutorCantitate dict={dict} />
       <DateStructurate
         noduri={[
           paginaColectie({

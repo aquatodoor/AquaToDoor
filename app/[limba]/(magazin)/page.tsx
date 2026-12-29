@@ -19,6 +19,8 @@ import { Populare } from "@/componente/acasa/Populare";
 import { Recenzii } from "@/componente/acasa/Recenzii";
 import { TitluSectiune } from "@/componente/acasa/Titlu";
 import { Erou } from "@/componente/magazin/Erou";
+import { AjutorCantitate } from "@/componente/magazin/AjutorCantitate";
+import { Peisaj } from "@/componente/magazin/Peisaj";
 import { categoriiCuPret } from "@/componente/magazin/ListaCategorii";
 import { DateStructurate } from "@/componente/seo/DateStructurate";
 import { rute } from "@/config/rute";
@@ -118,10 +120,29 @@ export default async function Acasa() {
       {oferteActive.length > 0 && <OferteCurente oferte={oferteActive} dict={dict} />}
       {categoriiPline.length > 0 && <Categorii categorii={categoriiPline} dict={dict} />}
 
+      <Peisaj
+        peisaj="vale"
+        asezare="sub"
+        titlu={t.vale.titlu}
+        text={t.vale.text}
+        alt={dict.componente.peisaje.vale}
+        buton={{ eticheta: t.vale.buton, href: rute.produse.cale }}
+      />
+
       <CumFunctioneaza zone={zone} dict={dict} />
 
+      <Peisaj
+        peisaj="izvor"
+        asezare="alaturi"
+        titlu={t.izvor.titlu}
+        text={t.izvor.text}
+        alt={dict.componente.peisaje.izvor}
+        buton={{ eticheta: t.izvor.buton, href: rute.produse.cale }}
+        legatura={ieftin.length > 0 ? { eticheta: t.izvor.calculeaza, href: "#calculator" } : undefined}
+      />
+
       {ieftin.length > 0 && (
-        <section aria-labelledby="calculator-titlu" className="bg-spuma py-12 lg:py-24">
+        <section id="calculator" aria-labelledby="calculator-titlu" className="scroll-mt-4 bg-spuma py-12 lg:py-24">
           <div className="cadru">
             <TitluSectiune id="calculator-titlu" titlu={t.calculator.titlu} text={t.calculator.text} className="mb-8 lg:mb-12" />
             <Calculator
@@ -148,6 +169,7 @@ export default async function Acasa() {
       {recenzii.length > 0 && <Recenzii recenzii={recenzii} dict={dict} />}
       {articole.length > 0 && <ArticoleRecente articole={articole.slice(0, 3)} dict={dict} />}
       <Intrebari intrebari={intrebari} dict={dict} />
+      <AjutorCantitate dict={dict} className="mt-12 lg:mt-24" />
 
       <DateStructurate noduri={[organizatie(site, { cuDateleFirmei: true }), siteWeb()]} />
     </>
