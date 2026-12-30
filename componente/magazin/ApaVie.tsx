@@ -3,8 +3,9 @@
 /**
  * Apa care se mișcă peste fotografia de sus: un film mut, în buclă, care începe
  * exact din momentul fotografiei. Se descarcă după ce pagina e gata; cine cere
- * mișcare redusă sau economie de date rămâne cu fotografia, la fel și unde
- * telefonul nu pornește singur filmele. Cum s-a făcut: docs/surse-imagini.md.
+ * mișcare redusă sau economie de date rămâne cu fotografia. Un iPhone pe
+ * economisire de baterie nu pornește singur filmele: acolo apa pornește la prima
+ * atingere. Cum s-a făcut: docs/surse-imagini.md.
  */
 import { useEffect, useRef } from "react";
 
@@ -13,6 +14,9 @@ const FILME = {
   panoramic: new URL("../../resurse/erou/apa-panoramic.mp4", import.meta.url).href,
   inalt: new URL("../../resurse/erou/apa-inalt.mp4", import.meta.url).href,
 };
+
+/** iPhone-ul trimite `click` numai de pe butoane și linkuri; `touchend`, de oriunde. */
+const GESTURI = ["touchend", "click"] as const;
 
 /** Ce cadru arată acum `<picture>`, după proporția imaginii încărcate. */
 function filmul(img: HTMLImageElement): string {
@@ -44,8 +48,10 @@ export function ApaVie({ className }: { className: string }) {
         video.style.opacity = "0";
         video.src = url;
       }
-      // refuzat (economie de baterie): rămâne fotografia
-      video.play().catch(() => {});
+      // refuzat (economie de baterie): fotografia rămâne până la prima atingere
+      video.play().catch((e: DOMException) => {
+        if (e.name === "NotAllowedError") for (const gest of GESTURI) document.addEventListener(gest, regleaza, { once: true });
+      });
     };
     const porneste = () => {
       gata = true;
@@ -71,6 +77,7 @@ export function ApaVie({ className }: { className: string }) {
       video.removeEventListener("playing", arata);
       img.removeEventListener("load", regleaza);
       document.removeEventListener("visibilitychange", regleaza);
+      for (const gest of GESTURI) document.removeEventListener(gest, regleaza);
       miscareRedusa.removeEventListener("change", regleaza);
       observator.disconnect();
       video.pause();

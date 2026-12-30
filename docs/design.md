@@ -129,7 +129,7 @@ Scurtă și discretă (`ease-apa`), numai pe `transform` și `opacity`: `animate
 ## 8. Ce urmează
 
 **Peisajele (`componente/magazin/Peisaj.tsx`)**
-- Valea și bidonul cu cele 36 de pahare (`pahare-36-*`) sunt pe prima pagină; lacul încheie prima pagină, `/produse` și `/blog` (`AjutorCantitate`). Textul nu stă peste brazi sau stânci: componenta are pentru asta trei așezări.
+- Valea și bidonul cu cele 36 de pahare (`pahare-36-*`) sunt pe prima pagină; lacul încheie prima pagină, `/produse` și `/blog` (`AjutorCantitate`). Textul nu stă peste brazi sau stânci: componenta are pentru asta două așezări. Lacul stă pe toată lățimea, lipit de subsol, pe toate cele trei pagini; subsolul nu mai are fâșie de apă (cerut de proprietar, 30 decembrie 2026).
 - Textul de lângă ele nu spune și nu sugerează că apa vândută vine de acolo.
 
 **Prima pagină (`app/[limba]/(magazin)/page.tsx`, `componente/acasa/`)**

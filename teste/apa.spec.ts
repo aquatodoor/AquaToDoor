@@ -25,3 +25,19 @@ test("cine cere mișcare redusă vede numai fotografia, fără să descarce film
   await expect(page.locator("[data-apa]")).toHaveCSS("opacity", "0");
   expect(filme).toEqual([]);
 });
+
+test("telefonul pe economisire de baterie: apa pornește la prima atingere", async ({ page }) => {
+  // ca pe iPhone: `play()` e refuzat până la o atingere
+  await page.addInitScript(() => {
+    const porneste = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      return navigator.userActivation.hasBeenActive ? porneste.call(this) : Promise.reject(new DOMException("", "NotAllowedError"));
+    };
+  });
+  await page.goto("/");
+  const video = page.locator("[data-apa]");
+  await expect(video).toHaveAttribute("src", /apa-/);
+  await expect(video).toHaveCSS("opacity", "0");
+  await page.locator("h1").click();
+  await expect(video).toHaveCSS("opacity", "1", { timeout: 15_000 });
+});

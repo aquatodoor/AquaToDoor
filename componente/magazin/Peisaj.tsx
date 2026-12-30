@@ -5,8 +5,6 @@
  * - `sub`: pe toată lățimea ferestrei, cu textul centrat deasupra imaginii, al
  *   cărei cer urcă sub el și se pierde în fondul paginii.
  * - `alaturi`: imaginea într-un panou, lângă text.
- * - `panou`: în lățimea conținutului, pentru paginile care au deja `cadru`; pe
- *   ecran lat textul stă în stânga și imaginea se pierde spre el.
  */
 import { getImageProps, type StaticImageData } from "next/image";
 import { Buton } from "@/componente/ui/Buton";
@@ -53,20 +51,18 @@ export function Peisaj({
   credit?: string;
   buton: Actiune;
   legatura?: Actiune;
-  asezare?: "sub" | "alaturi" | "panou";
+  asezare?: "sub" | "alaturi";
   className?: string;
 }) {
   const id = `peisaj-${peisaj}`;
   const alaturi = asezare === "alaturi";
-  const sub = asezare === "sub";
-  const panou = asezare === "panou";
   const comun = { alt, quality: 75, loading: "lazy" } as const;
   const { props: lat } = getImageProps({
     ...comun,
     src: imagini[peisaj].lat,
-    sizes: alaturi ? "(width >= 80rem) 46rem, (width >= 64rem) 57vw, 92vw" : panou ? "(width >= 80rem) 58rem, 70vw" : "max(100vw, 72rem)",
+    sizes: alaturi ? "(width >= 80rem) 46rem, (width >= 64rem) 57vw, 92vw" : "max(100vw, 72rem)",
   });
-  const { props: inalt } = getImageProps({ ...comun, src: imagini[peisaj].inalt, sizes: sub ? "100vw" : "92vw" });
+  const { props: inalt } = getImageProps({ ...comun, src: imagini[peisaj].inalt, sizes: alaturi ? "92vw" : "100vw" });
 
   const fotografie = (
     <>
@@ -77,9 +73,7 @@ export function Peisaj({
           alt={alt}
           className={cx(
             "block aspect-4/5 w-full object-cover culcat:aspect-2/1",
-            alaturi && "md:aspect-3/2",
-            panou && "md:aspect-3/2 lg:aspect-2/1 lg:object-[50%_70%]",
-            sub && "md:aspect-auto md:h-[clamp(34rem,50vw,min(60rem,94svh))] md:object-[50%_60%]",
+            alaturi ? "md:aspect-3/2" : "md:aspect-auto md:h-[clamp(34rem,50vw,min(60rem,94svh))] md:object-[50%_60%]",
           )}
         />
       </picture>
@@ -92,11 +86,11 @@ export function Peisaj({
   );
   const continut = (
     <>
-      <h2 id={id} className={cx("max-w-[16ch] text-3xl text-balance", sub && "md:max-w-none")}>
+      <h2 id={id} className={cx("max-w-[16ch] text-3xl text-balance", !alaturi && "md:max-w-none")}>
         {titlu}
       </h2>
-      <p className={cx("mt-2 max-w-md text-lg text-pretty lg:mt-4", sub && "md:mx-auto md:max-w-xl")}>{text}</p>
-      <div className={cx("mt-5 flex flex-wrap gap-3 lg:mt-6", sub && "md:justify-center")}>
+      <p className={cx("mt-2 max-w-md text-lg text-pretty lg:mt-4", !alaturi && "md:mx-auto md:max-w-xl")}>{text}</p>
+      <div className={cx("mt-5 flex flex-wrap gap-3 lg:mt-6", !alaturi && "md:justify-center")}>
         <Buton href={buton.href} varianta="cumpara" iconitaDupa="sageata">
           {buton.eticheta}
         </Buton>
@@ -118,29 +112,10 @@ export function Peisaj({
     );
   }
   return (
-    <section
-      aria-labelledby={id}
-      data-peisaj={peisaj}
-      data-lat
-      className={cx("relative overflow-hidden", panou && "rounded-panou bg-spuma md:flex md:items-center", className)}
-    >
+    <section aria-labelledby={id} data-peisaj={peisaj} data-lat className={cx("relative overflow-hidden", className)}>
       {/* textul stă deasupra și cerul imaginii urcă sub el */}
-      <div
-        className={cx(
-          "relative z-10",
-          sub && "md:text-center",
-          sub ? "cadru pt-10 md:pt-[clamp(2.5rem,6vw,6rem)]" : "p-6 md:w-[42%] md:flex-none md:py-10 md:pr-0 lg:pl-10",
-        )}
-      >
-        {continut}
-      </div>
-      <div className={cx(
-          "relative -mt-[22vw]",
-          panou ? "max-md:mask-t-from-75% md:-ml-[12%] md:mt-0 md:flex-1 md:mask-l-from-65%" : "mask-t-from-75%",
-          sub && "md:-mt-[8vw] culcat:-mt-[8vw]",
-        )}>
-        {fotografie}
-      </div>
+      <div className="cadru relative z-10 pt-10 md:pt-[clamp(2.5rem,6vw,6rem)] md:text-center">{continut}</div>
+      <div className="relative -mt-[22vw] mask-t-from-75% md:-mt-[8vw] culcat:-mt-[8vw]">{fotografie}</div>
     </section>
   );
 }

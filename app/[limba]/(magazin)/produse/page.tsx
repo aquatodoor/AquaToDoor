@@ -36,7 +36,7 @@ export default async function Produse() {
         produse={produse}
         intrebari={intrebari}
       />
-      <AjutorCantitate dict={dict} asezare="panou" className="mt-12 lg:mt-24" />
+      <AjutorCantitate dict={dict} dinCadru className="mt-12 lg:mt-24" />
     </>
   );
 }

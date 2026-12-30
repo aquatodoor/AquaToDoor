@@ -10,7 +10,7 @@ import { cx } from "@/lib/cx";
 
 export function Continut({ children, lat = false }: { children: React.ReactNode; lat?: boolean }) {
   return (
-    <main id="continut" tabIndex={-1} className="flex-1">
+    <main id="continut" tabIndex={-1} className="flex-1 overflow-x-clip">
       <div data-cadru-continut className={cx("cadru py-6 sm:py-10 cu-scena:max-w-none cu-scena:p-0", !lat && "fara-scena:[&>:not([data-lat])]:max-w-3xl")}>
         {children}
       </div>
