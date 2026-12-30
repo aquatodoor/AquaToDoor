@@ -128,7 +128,6 @@ export default async function Acasa() {
         titlu={t.vale.titlu}
         text={t.vale.text}
         alt={dict.componente.peisaje.vale}
-        credit={dict.componente.crediteFoto.vale}
         buton={{ eticheta: t.vale.buton, href: rute.produse.cale }}
       />
 

@@ -138,7 +138,7 @@ export async function Subsol({ dict: primit }: { dict?: Dictionar }) {
               ]}
             />
             <Coloana titlu={t.informatii} legaturi={informatii.map(ruta)} />
-            <Coloana titlu={t.legal} legaturi={documente.map(ruta)} />
+            <Coloana titlu={t.legal} legaturi={[...documente.map(ruta), { href: `${rute.termeni.cale}#fotografii`, text: t.crediteFoto }]} />
           </nav>
         </div>
 

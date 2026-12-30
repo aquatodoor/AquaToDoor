@@ -2,12 +2,12 @@
 
 ## Fotografii
 
-Peisajele din `resurse/peisaje/` sunt fotografii adevărate, decupate (`scripts/produse/peisaje.mts`). Unde licența cere, numele autorului stă pe pagină, lângă fotografie (`componente/magazin/Peisaj.tsx`).
+Peisajele din `resurse/peisaje/` sunt fotografii adevărate, decupate (`scripts/produse/peisaje.mts`). Unde licența cere, autorul, sursa și licența stau în termeni, la „Credite foto” (`dictionare/legal.ts` și `legal-ru.ts`), cu link în subsol; proprietarul nu vrea eticheta pe fotografie. Nu șterge secțiunea cât timp fotografia e pe site.
 
 | Imagine | Ce arată | Sursă | Autor | Licență |
 |---|---|---|---|---|
 | `lac-*`, fundalul produselor | Lake Sherburne, SUA | commons.wikimedia.org/wiki/File:Lake-sherburne-964855.jpg | Glacier National Park (NPS) | domeniu public |
-| `vale-*` | Lac de Cap-de-Long, Franța | commons.wikimedia.org/wiki/File:Lac_de_Cap-de-Long_(22).jpg | Tournasol7 | CC BY 4.0, cu nume pe pagină |
+| `vale-*` | Lac de Cap-de-Long, Franța | commons.wikimedia.org/wiki/File:Lac_de_Cap-de-Long_(22).jpg | Tournasol7 | CC BY 4.0, cu nume în „Credite foto” |
 
 Sunt imagini de prezentare: textul de lângă ele nu spune că apa vândută vine de acolo.
 

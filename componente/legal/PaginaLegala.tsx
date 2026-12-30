@@ -128,7 +128,7 @@ export function paginaLegala(id: IdDocument) {
                 <h2 id={`${s.id}-titlu`} className="mt-1 text-2xl lg:text-3xl">
                   {s.titlu}
                 </h2>
-                <div className="mt-4 max-w-prose space-y-3">
+                <div className="mt-4 max-w-prose space-y-3 wrap-break-word">
                   {s.paragrafe?.map((p) => (
                     <p key={p}>{pune(p)}</p>
                   ))}

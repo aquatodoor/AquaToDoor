@@ -241,6 +241,14 @@ const termeni: DocumentLegal = {
       ],
       legaturi: [{ ruta: "confidentialitate", text: "Politica de confidențialitate" }],
     },
+    {
+      id: "fotografii",
+      titlu: "Credite foto",
+      paragrafe: [
+        "Fotografia de pe prima pagină cu Lac de Cap-de-Long: Tournasol7, licență CC BY 4.0 (creativecommons.org/licenses/by/4.0), decupată.",
+        "Sursa: commons.wikimedia.org/wiki/File:Lac_de_Cap-de-Long_(22).jpg",
+      ],
+    },
   ],
 };
 

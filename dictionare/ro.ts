@@ -223,6 +223,7 @@ export const ro = {
     idno: "IDNO {v}",
     codTva: "Cod TVA {v}",
     retele: "Rețele sociale",
+    crediteFoto: "Credite foto",
   },
   /** Titlul (H1 și <title>) al fiecărei rute fără date proprii. */
   pagini: {
@@ -1231,7 +1232,6 @@ export const ro = {
       pahare: "Bidon de 9 litri AquaToDoor și 36 de pahare pline cu apă, pe o masă",
       lac: "Lac de munte albastru și liniștit, cu vârfuri înzăpezite oglindite în apă",
     },
-    crediteFoto: { vale: "Foto: Tournasol7, CC BY 4.0, decupată" },
     ajutor: {
       titlu: "Nu știi cât să comanzi?",
       text: "Spune-ne câți sunteți și îți zicem câte bidoane sau pachete ajung.",

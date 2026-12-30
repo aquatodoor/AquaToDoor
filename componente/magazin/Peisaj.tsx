@@ -1,7 +1,8 @@
 /**
  * O secțiune cu o imagine mare: un peisaj (munte, lac) sau bidonul cu cele 36 de
  * pahare. Textul e HTML.
- * Sursele și licențele fotografiilor: docs/surse-imagini.md.
+ * Sursele și licențele fotografiilor: docs/surse-imagini.md. Autorii ceruți de
+ * licență sunt numiți în termeni, la „Credite foto” (link în subsol).
  * - `sub`: pe toată lățimea ferestrei, cu textul centrat deasupra imaginii, al
  *   cărei cer urcă sub el și se pierde în fondul paginii.
  * - `alaturi`: imaginea într-un panou, lângă text.
@@ -23,10 +24,6 @@ const imagini: Record<NumePeisaj, { lat: StaticImageData; inalt: StaticImageData
   pahare: { lat: pahareLat, inalt: pahareInalt },
   lac: { lat: lacLat, inalt: lacInalt },
 };
-/** Paginile fotografiilor cu licență, unde sunt și autorul, și licența; textul creditului vine prin `credit`. */
-const surse: Partial<Record<NumePeisaj, string>> = {
-  vale: "https://commons.wikimedia.org/wiki/File:Lac_de_Cap-de-Long_(22).jpg",
-};
 /** Aceeași condiție ca `md:` plus `culcat:`. */
 const LAT = "(width >= 48rem), (width >= 30rem) and (orientation: landscape)";
 
@@ -37,7 +34,6 @@ export function Peisaj({
   titlu,
   text,
   alt,
-  credit,
   buton,
   legatura,
   asezare = "sub",
@@ -47,8 +43,6 @@ export function Peisaj({
   titlu: string;
   text: string;
   alt: string;
-  /** Autorul și licența, unde licența le cere lângă fotografie. */
-  credit?: string;
   buton: Actiune;
   legatura?: Actiune;
   asezare?: "sub" | "alaturi";
@@ -65,8 +59,7 @@ export function Peisaj({
   const { props: inalt } = getImageProps({ ...comun, src: imagini[peisaj].inalt, sizes: alaturi ? "92vw" : "100vw" });
 
   const fotografie = (
-    <>
-      <picture>
+    <picture>
         <source media={LAT} srcSet={lat.srcSet} sizes={lat.sizes} width={lat.width} height={lat.height} />
         <img
           {...inalt}
@@ -76,13 +69,7 @@ export function Peisaj({
             alaturi ? "md:aspect-3/2" : "md:aspect-auto md:h-[clamp(34rem,50vw,min(60rem,94svh))] md:object-[50%_60%]",
           )}
         />
-      </picture>
-      {credit && (
-        <a href={surse[peisaj]} rel="noopener" className="absolute right-0 bottom-0 inline-flex min-h-11 items-end p-2 text-xs text-ink">
-          <span className="rounded bg-suprafata px-2 py-0.5">{credit}</span>
-        </a>
-      )}
-    </>
+    </picture>
   );
   const continut = (
     <>

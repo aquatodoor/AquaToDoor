@@ -219,6 +219,14 @@ const termeni: DocumentLegal = {
       ],
       legaturi: [{ ruta: "confidentialitate", text: "Политика конфиденциальности" }],
     },
+    {
+      id: "fotografii",
+      titlu: "Авторы фото",
+      paragrafe: [
+        "Фотография озера Lac de Cap-de-Long на главной странице: Tournasol7, лицензия CC BY 4.0 (creativecommons.org/licenses/by/4.0), кадрировано.",
+        "Источник: commons.wikimedia.org/wiki/File:Lac_de_Cap-de-Long_(22).jpg",
+      ],
+    },
   ],
 };
 
