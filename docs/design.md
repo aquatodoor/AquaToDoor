@@ -16,7 +16,7 @@ Nu facem: frunze sau alt decor vegetal desenat (vegetația apare numai în fotog
 
 ## 1.1 Imaginile
 
-Numai imagini statice: proprietarul a cerut poze foarte bune, fără animații și fără scene 3D în pagină (29 decembrie 2026). Sursele și licențele: `docs/surse-imagini.md`.
+Imagini statice: proprietarul a cerut poze foarte bune, fără animații și fără scene 3D în pagină (29 decembrie 2026). Singura excepție, cerută pe 30 decembrie: apa din scena de sus se mișcă, printr-un film (`ApaVie`). Sursele și licențele: `docs/surse-imagini.md`.
 
 - **Scena de sus** rămâne cea de la început, bidonul pe piatra udă în apă simplă: proprietarul a încercat altele și a cerut-o înapoi. A fost randată cu un trasor propriu, scos din proiect odată cu animația; codul e în istoricul git (`scripts/randare`, commit 8748981).
 - **Peisajele** sunt fotografii adevărate, cu apă albastră sau turcoaz și limpede, nu verde de la oglindirea pădurii.

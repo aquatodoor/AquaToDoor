@@ -6,10 +6,11 @@
  *   nimic să nu se piardă pe înălțime;
  * - pe telefon, textul stă deasupra, iar cadrul 4:5 se vede întreg sub el;
  * - pe telefon culcat (`culcat:`), cadrul 2:1 ține toată lățimea, cu textul peste cer, ca pe ecran lat.
- * Textul e HTML, nu face parte din imagine.
+ * Textul e HTML, nu face parte din imagine. Peste fotografie apa se mișcă (`ApaVie`).
  */
 import { getImageProps } from "next/image";
 import { fotografii } from "@/componente/grafica/fotografii";
+import { ApaVie } from "@/componente/magazin/ApaVie";
 import { Buton } from "@/componente/ui/Buton";
 
 /** Înălțimea secțiunii de la tabletă în sus; aceeași ca în clasa imaginii. */
@@ -18,6 +19,10 @@ const INALTIME = "clamp(36rem, 56.25vw, min(56rem, 88svh))";
 const LAT = "(width >= 48rem), (width >= 30rem) and (orientation: landscape)";
 /** Ferestrele la care secțiunea poate fi mai lată de 2:1. */
 const PANORAMIC = "(width >= 112rem), (width >= 48rem) and (min-aspect-ratio: 44/25)";
+
+/** Cum stă fotografia în secțiune; filmul apei stă la fel, peste ea. */
+const ASEZARE =
+  "block aspect-4/5 w-full object-cover md:aspect-auto md:h-[clamp(36rem,56.25vw,min(56rem,88svh))] md:object-[55%_50%] lg:max-xl:object-[30%_50%] xl:object-[68%_50%] jos:h-[max(20rem,100svh)] tableta:h-112 culcat:aspect-auto culcat:h-[max(21rem,50vw)] culcat:object-[68%_50%]";
 
 export function Erou({
   supratitlu,
@@ -81,9 +86,10 @@ export function Erou({
           <img
             {...inalt}
             alt={alt}
-            className="block aspect-4/5 w-full object-cover md:aspect-auto md:h-[clamp(36rem,56.25vw,min(56rem,88svh))] md:object-[55%_50%] lg:max-xl:object-[30%_50%] xl:object-[68%_50%] jos:h-[max(20rem,100svh)] tableta:h-112 culcat:aspect-auto culcat:h-[max(21rem,50vw)] culcat:object-[68%_50%]"
+            className={ASEZARE}
           />
         </picture>
+        <ApaVie className={ASEZARE} />
         {/* pe tabletă fotografia stă jos, mai mică; cerul ei se pierde în fond */}
         <div aria-hidden className="absolute inset-x-0 top-32 hidden h-24 bg-linear-to-b from-spuma to-transparent tableta:block" />
         <div aria-hidden className="absolute inset-x-0 top-0 h-[18%] bg-linear-to-b from-spuma to-transparent md:hidden culcat:hidden" />

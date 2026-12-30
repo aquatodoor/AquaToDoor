@@ -15,6 +15,8 @@ Sunt imagini de prezentare: textul de lângă ele nu spune că apa vândută vin
 
 Imaginile din `resurse/randari/` sunt randări proprii: produsele sunt construite în cod (`scripts/produse/`). Sigla de pe etichete este a proprietarului; textul lor e scris cu Montserrat (OFL). Se înlocuiesc cu fotografiile produselor reale, când există.
 
+Filmele `resurse/erou/apa-*.mp4` (12 s, 30 de cadre pe secundă, H.264, fără sunet) sunt scena animată veche, din commitul 8748981, înregistrată cadru cu cadru și așezată peste `erou-*.webp`. Primul cadru e momentul din fotografie, iar ultima secundă se topește în prima, ca bucla să nu se vadă. Dacă se schimbă fotografia de sus, filmele trebuie refăcute sau scoase (`componente/magazin/ApaVie.tsx`).
+
 | Resursă | Folosire | Sursă | Licență |
 |---|---|---|---|
 | `coast_rocks_05` | stânca | polyhaven.com | CC0 |

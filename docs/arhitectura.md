@@ -452,7 +452,7 @@ Ghiduri: `guides/authentication-with-cache-components.md`, `guides/data-security
 
 ## 7. Imaginile
 
-Site-ul a avut scene animate cu WebGL (Task 06 și peisajele). Proprietarul le-a înlocuit cu fotografii (29 decembrie 2026), deci codul, bibliotecile și testele lor au fost scoase; rămân în istoricul git (commit 8748981).
+Site-ul a avut scene animate cu WebGL (Task 06 și peisajele). Proprietarul le-a înlocuit cu fotografii (29 decembrie 2026), deci codul, bibliotecile și testele lor au fost scoase; rămân în istoricul git (commit 8748981). Apa din scena de sus se mișcă printr-un film scurt, fără bibliotecă (`componente/magazin/ApaVie.tsx`): se descarcă după `load`, stă pe loc când nu se vede și lipsește la mișcare redusă sau economie de date.
 
 - Imaginile paginilor stau în `resurse/` și se importă static: adresa lor are amprenta conținutului, iar lățimea și înălțimea vin cu importul, deci CLS rămâne 0.
 - Scena de sus folosește `loading="eager"` și `fetchPriority="high"`; `priority` este depreciat în Next.js 16. Cu decupaje diferite pe telefon și ecran lat, `<picture>` încarcă una singură.
